@@ -1,0 +1,11 @@
+kokoro-onnx
+soundfile
+imageio-ffmpeg
+requests
+pyyaml
+python-dotenv
+pillow
+google-api-python-client
+google-auth-oauthlib
+tzdata
+langgraph

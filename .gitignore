@@ -1,0 +1,15 @@
+# Private / generated
+.env
+secrets/
+.venv/
+__pycache__/
+models/
+output/
+logs/
+
+# Separate projects kept in this folder (not part of the Shorts bot)
+livekit-server/
+livekit-egress/
+livekit-bin/
+egress/
+site/

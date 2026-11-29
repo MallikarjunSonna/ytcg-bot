@@ -1,0 +1,68 @@
+"""CLI:
+  python -m ytcg auth              one-time YouTube login
+  python -m ytcg make              make one Short (no upload)
+  python -m ytcg run [--count N]   make N Shorts and upload them (daily job)
+"""
+import argparse
+import logging
+import sys
+import traceback
+
+from .config import ROOT, load_config
+from .pipeline import make_short, upload_record
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="ytcg")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("auth")
+    sub.add_parser("make")
+    run = sub.add_parser("run")
+    run.add_argument("--count", type=int, default=None)
+    args = parser.parse_args()
+
+    (ROOT / "logs").mkdir(exist_ok=True)
+    logging.basicConfig(filename=ROOT / "logs" / "ytcg.log", level=logging.INFO,
+                        format="%(asctime)s %(message)s")
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+        logging.info(msg)
+
+    cfg = load_config()
+    if args.cmd == "auth":
+        from .upload import authorize
+        authorize(cfg)
+        log("YouTube authorized; token saved.")
+        return 0
+    def make_with_retries():
+        for attempt in range(3):
+            try:
+                return make_short(cfg, log)
+            except Exception:
+                log(f"Attempt {attempt + 1} failed (trying a new topic):\n{traceback.format_exc()}")
+        return None
+
+    if args.cmd == "make":
+        return 0 if make_with_retries() else 1
+
+    count = args.count or cfg["channel"]["shorts_per_day"]
+    failures = 0
+    for n in range(count):
+        log(f"=== Short {n + 1}/{count} ===")
+        record = make_with_retries()
+        if record is None:
+            failures += 1
+            continue
+        if cfg["upload"]["enabled"]:
+            try:
+                upload_record(cfg, record, log)
+            except Exception:
+                # The video is kept in output/ and history; it can be uploaded on a later run.
+                log(f"Upload failed:\n{traceback.format_exc()}")
+                failures += 1
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

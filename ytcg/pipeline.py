@@ -1,0 +1,115 @@
+"""One end-to-end run: script -> voice -> visuals -> captions -> video -> upload."""
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from .captions import write_ass
+from .config import resolve
+from .render import render
+from .agents import write_script
+from .visuals import pick_visual
+from .voice import narrate
+
+
+def _load_history(cfg) -> list[dict]:
+    path = resolve(cfg["paths"]["history_file"])
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
+def _save_history(cfg, history: list[dict]) -> None:
+    path = resolve(cfg["paths"]["history_file"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(history, indent=2), encoding="utf-8")
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:50]
+
+
+def make_short(cfg: dict, log=print) -> dict:
+    history = _load_history(cfg)
+    v = cfg["video"]
+
+    log("1/5 Agents writing script...")
+    script = write_script(cfg, [h["title"] for h in history], log)
+    log(f"    Title: {script['title']}")
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    work = resolve(cfg["paths"]["output_dir"]) / f"{stamp}-{_slug(script['title'])}"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+
+    log("2/5 Recording narration...")
+    voice_wav = work / "voice.wav"
+    durations = narrate(cfg, script["scenes"], voice_wav)
+    total = sum(durations)
+    if total > v["max_seconds"]:
+        speed = cfg["voice"]["speed"] * total / (v["max_seconds"] - 1)
+        if speed > 1.35:
+            raise RuntimeError(f"Script too long ({total:.0f}s); regenerate")
+        durations = narrate(cfg, script["scenes"], voice_wav, speed=speed)
+        total = sum(durations)
+    log(f"    Length: {total:.1f}s")
+    if total < v["min_seconds"]:
+        raise RuntimeError(f"Script too short ({total:.0f}s); regenerate")
+
+    log("3/5 Fetching visuals...")
+    past_ids = {nid for h in history for nid in h.get("nasa_ids", [])}
+    used = set(past_ids)  # each pick is added, so no image or clip repeats across videos
+    images = []
+    for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):
+        images.append(pick_visual(scene.get("search") or script["title"], work, i, used, dur,
+                                  v["width"], v["height"]))
+    log(f"    {sum(p.suffix == '.mp4' for p in images)} video clip(s), "
+        f"{sum(p.suffix == '.jpg' for p in images)} image(s)")
+    fresh_ids = sorted(used - past_ids)
+
+    log("4/5 Rendering video...")
+    ass = work / "captions.ass"
+    write_ass(cfg, script["scenes"], durations, ass)
+    video = render(cfg, work, images, durations, voice_wav, ass, work / "short.mp4")
+    log(f"    Saved: {video}")
+
+    record = {
+        "title": script["title"],
+        "created": datetime.now().isoformat(timespec="seconds"),
+        "seconds": round(total, 1),
+        "file": str(video),
+        "nasa_ids": fresh_ids,
+        "video_id": None,
+        "publish_at": None,
+    }
+    history.append(record)
+    _save_history(cfg, history)
+    return record
+
+
+def upload_record(cfg: dict, record: dict, log=print) -> dict:
+    from .upload import next_slot, upload
+
+    history = _load_history(cfg)
+    work = Path(record["file"]).parent
+    script = json.loads((work / "script.json").read_text(encoding="utf-8"))
+    sources = "".join(f"\n- {s['title']}: {s['url']}" for s in script.get("sources", []))
+    credit = (f"\n\nSources:{sources}" if sources else "") + \
+        "\n\nVisuals: NASA Image and Video Library (public domain) and Pixabay."
+    meta = {
+        "title": f"{script['title']} #shorts",
+        "description": f"{script['description']}{credit}\n\n#shorts #space #science",
+        "tags": script["tags"],
+    }
+    taken = {h["publish_at"] for h in history if h.get("publish_at")}
+    slot = next_slot(cfg, taken)
+    log("5/5 Uploading to YouTube...")
+    video_id = upload(cfg, record["file"], meta, slot)
+    scheduled = cfg["upload"]["privacy"] == "public"
+    for h in history:
+        if h["file"] == record["file"]:
+            h["video_id"] = video_id
+            h["publish_at"] = slot.isoformat() if scheduled else None
+            record = h
+    _save_history(cfg, history)
+    when = f"goes public {slot:%a %d %b %H:%M %Z}" if scheduled else f"uploaded as {cfg['upload']['privacy']}"
+    log(f"    https://youtube.com/shorts/{video_id} ({when})")
+    return record

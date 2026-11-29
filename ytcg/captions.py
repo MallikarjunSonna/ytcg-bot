@@ -1,0 +1,47 @@
+"""Bold, word-chunked captions as an ASS subtitle file."""
+
+
+def _ts(t: float) -> str:
+    h, rem = divmod(t, 3600)
+    m, s = divmod(rem, 60)
+    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+
+
+def _chunks(text: str, size: int = 3) -> list[str]:
+    words = text.split()
+    return [" ".join(words[i : i + size]) for i in range(0, len(words), size)]
+
+
+def write_ass(cfg: dict, scenes: list[dict], durations: list[float], out_path) -> None:
+    v = cfg["video"]
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {v['width']}
+PlayResY: {v['height']}
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,{v['font_name']},{v['caption_size']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,80,80,0,1
+Style: Hot,{v['font_name']},{v['caption_size']},&H0000E5FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines, t = [], 0.0
+    for scene, dur in zip(scenes, durations):
+        chunks = _chunks(scene["text"])
+        weights = [len(c) + 2 for c in chunks]
+        total = sum(weights)
+        speak = dur * 0.97
+        start = t
+        for i, (chunk, w) in enumerate(zip(chunks, weights)):
+            end = start + speak * w / total
+            style = "Hot" if i % 4 == 1 else "Cap"  # occasional yellow chunk keeps eyes moving
+            pop = r"{\fscx80\fscy80\t(0,90,\fscx100\fscy100)}"
+            text = chunk.upper().replace("{", "(").replace("}", ")")
+            lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},{style},,0,0,0,,{pop}{text}")
+            start = end
+        t += dur
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(header + "\n".join(lines) + "\n")

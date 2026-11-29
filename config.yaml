@@ -1,0 +1,63 @@
+# YTCG — automated YouTube Shorts pipeline
+channel:
+  concept: "Science & Space What-Ifs and mind-blowing facts"
+  audience: "US first, India second, English-speaking global"
+  shorts_per_day: 2
+
+llm:
+  # Tried in order; any OpenAI-compatible endpoint works. All models are open-weight.
+  providers:
+    - name: groq
+      base_url: "https://api.groq.com/openai/v1"
+      model: "openai/gpt-oss-120b"   # Apache-2.0 open weights, free tier
+      api_key_env: "GROQ_API_KEY"
+      role_models:                   # tried in order; free-tier token limits are per model
+        planner:    ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+        researcher: ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+        editor:     ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+        writer:     ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        checker:    ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+        story:      ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+    - name: ollama                    # local fallback, fully offline
+      base_url: "http://localhost:11434/v1"
+      model: "qwen2.5:3b"
+  temperature: 0.8
+
+agents:
+  max_rewrites: 4          # editor <-> fact-checker fix rounds before giving up
+  max_topic_retries: 3     # planner retries when a topic repeats past videos
+
+voice:
+  model_path: "models/kokoro-v1.0.onnx"
+  voices_path: "models/voices-v1.0.bin"
+  voice: "am_michael"           # Kokoro voices: am_michael, am_adam, af_heart, bf_emma, ...
+  speed: 1.05
+  lang: "en-us"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  min_seconds: 30
+  max_seconds: 58               # stay under 60 s for Shorts
+  font_file: "assets/fonts/Anton-Regular.ttf"  # open source (SIL OFL)
+  font_name: "Anton"            # family name inside font_file
+  caption_size: 132
+  music_dir: "assets/music"     # optional royalty-free tracks (.mp3/.wav); empty = no music
+  music_volume: 0.12
+
+upload:
+  enabled: true
+  client_secret: "secrets/client_secret.json"
+  token_file: "secrets/token.json"
+  # "private" while you review quality; switch to "public" for fully hands-off.
+  privacy: "private"
+  category_id: "28"             # Science & Technology
+  contains_synthetic_media: false  # real NASA imagery + AI narration; set true if visuals become AI-generated
+  # Publish slots in US Eastern time (prime Shorts viewing). Scheduled uploads go live automatically.
+  schedule_timezone: "America/New_York"
+  publish_times: ["12:00", "19:00"]
+
+paths:
+  output_dir: "output"
+  history_file: "data/history.json"

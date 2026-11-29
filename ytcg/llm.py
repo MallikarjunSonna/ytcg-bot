@@ -1,0 +1,82 @@
+"""OpenAI-compatible chat calls with model and provider fallback (Groq free tier -> local Ollama)."""
+import json
+import logging
+import os
+import re
+import time
+
+import requests
+
+log = logging.getLogger(__name__)
+
+
+class RateLimited(RuntimeError):
+    """This model's quota is used up for a while; try the next model."""
+
+
+def _call(provider: dict, model: str, system: str, user: str, temperature: float) -> str:
+    headers = {}
+    key_env = provider.get("api_key_env")
+    if key_env:
+        key = os.getenv(key_env, "").strip().strip('"')
+        if not key:
+            raise RuntimeError(f"{key_env} is not set")
+        headers["Authorization"] = f"Bearer {key}"
+    body = {
+        "model": model,
+        "temperature": temperature,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+    }
+    for attempt in range(4):
+        resp = requests.post(provider["base_url"].rstrip("/") + "/chat/completions",
+                             headers=headers, json=body, timeout=600)
+        if resp.status_code == 429:
+            wait = float(resp.headers.get("retry-after", 0) or 0) or 10 * (attempt + 1)
+            if wait > 60 or attempt == 3:  # daily quota gone: switch models rather than stall
+                raise RateLimited(f"{model} rate limited (retry in {wait:.0f}s)")
+            time.sleep(wait)  # per-minute limit: short pause
+            continue
+        if resp.status_code == 400 and "json_validate_failed" in resp.text and attempt < 3:
+            # Strict JSON mode sometimes yields an empty generation; retry and parse JSON ourselves.
+            body.pop("response_format", None)
+            continue
+        if not resp.ok:
+            raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:500]}")
+        return resp.json()["choices"][0]["message"]["content"]
+    raise RuntimeError(f"{model}: no valid reply after retries")
+
+
+def _models(provider: dict, role: str | None) -> list[str]:
+    chosen = provider.get("role_models", {}).get(role) if role else None
+    if chosen is None:
+        return [provider["model"]]
+    return [chosen] if isinstance(chosen, str) else list(chosen)
+
+
+def chat_json(cfg: dict, system: str, user: str, temperature: float | None = None,
+              role: str | None = None) -> dict:
+    """Ask each provider/model in order until one returns a JSON object.
+
+    `role` picks the agent's model list from the provider's `role_models`. Free-tier limits are
+    per model, so when one model's daily quota runs out the next one takes over.
+    """
+    llm = cfg["llm"]
+    temp = llm.get("temperature", 0.8) if temperature is None else temperature
+    errors = []
+    for provider in llm["providers"]:
+        for model in _models(provider, role):
+            try:
+                text = _call(provider, model, system, user, temp)
+                text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+                match = re.search(r"\{.*\}", text, re.S)
+                if not match:
+                    raise ValueError(f"no JSON in reply: {text[:200]}")
+                return json.loads(match.group(0))
+            except Exception as e:  # fall through to the next model / provider
+                errors.append(f"{provider['name']}/{model}: {e}")
+                log.warning("LLM %s/%s failed: %s", provider["name"], model, e)
+    raise RuntimeError("All LLM providers failed: " + " | ".join(errors))
