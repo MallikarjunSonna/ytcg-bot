@@ -103,5 +103,22 @@
     ],
     "video_id": null,
     "publish_at": null
+  },
+  {
+    "title": "If the Moon Vanished for 24 Hours",
+    "created": "2026-11-29T18:36:11",
+    "seconds": 54.0,
+    "file": "/home/runner/work/ytcg-bot/ytcg-bot/output/20261129-183116-if-the-moon-vanished-for-24-hours/short.mp4",
+    "nasa_ids": [
+      "PIA11659",
+      "pixabay-v150886",
+      "pixabay-v160367",
+      "pixabay-v16160",
+      "pixabay-v272820",
+      "pixabay-v283431",
+      "pixabay-v39959"
+    ],
+    "video_id": "h8-y2YnEh28",
+    "publish_at": null
   }
 ]
