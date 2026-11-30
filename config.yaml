@@ -5,6 +5,33 @@ channel:
   shorts_per_day: 2
   name: "What If Cosmos"        # rename in Studio > Customization (the API can't)
   banner: "assets/branding/banner.jpg"   # profile photo (assets/branding/profile.png) is Studio-only too
+  # Format engine: every Short uses a different storytelling format (least-recently-used rotation),
+  # so the channel keeps one brand but no two videos feel like the same script.
+  formats:
+    - name: "what_if"
+      structure: "A bold 'What if...' scenario. Hook = the impossible moment itself. Escalate consequence by consequence; end on a twist."
+      title_style: "What If the Moon Fell Into the Ocean?"
+    - name: "countdown"
+      structure: "Ranked countdown of exactly 3 items (#3, #2, #1), each more shocking; #1 is the jaw-dropper. Hook teases #1 without revealing it."
+      title_style: "3 Places in Space That Would Kill You Instantly"
+    - name: "second_by_second"
+      structure: "A timeline: what happens in the first second, then minute, hour, day, year... Each scene jumps further in time and raises the stakes."
+      title_style: "What Happens the First Hour After Earth Stops Spinning"
+    - name: "pov"
+      structure: "Immersive POV: 'You are standing on...'. Second person, present tense, sensory details (what you see, hear, feel). The surprise is what you would experience."
+      title_style: "POV: You Wake Up on Titan"
+    - name: "myth_buster"
+      structure: "Start with something almost everyone believes, then reveal the real science step by step. Hook: 'Everything you know about X is wrong.'"
+      title_style: "The Sun Isn't Actually Yellow"
+    - name: "scale_shock"
+      structure: "Make an enormous size, distance or time feel real through vivid everyday comparisons (only with numbers from the facts). Each scene zooms out further."
+      title_style: "How Big Is a Black Hole, Really?"
+    - name: "mystery"
+      structure: "An unexplained or surprising space mystery told like a detective story: the strange clue, the suspects (theories), what scientists found, the open question."
+      title_style: "Something Is Pulling the Milky Way, and No One Knows What"
+    - name: "versus"
+      structure: "Head-to-head: X vs Y over 3 rounds (size, power, danger...). Build suspense; the winner is surprising."
+      title_style: "Jupiter vs the Sun: Which Would Win?"
   playlist:
     title: "What If? Space Shorts"
     description: "Every What If Cosmos Short in one place: the wildest space and science what-ifs, under 60 seconds each."

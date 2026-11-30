@@ -15,6 +15,7 @@
 """
 import difflib
 import json
+import random
 import re
 from typing import Callable, TypedDict
 
@@ -26,6 +27,7 @@ from .research import wikipedia
 
 class State(TypedDict, total=False):
     past_titles: list[str]
+    fmt: dict
     rejected: list[str]
     plan: dict
     novel: bool
@@ -43,9 +45,12 @@ class State(TypedDict, total=False):
 
 PLANNER = """You plan videos for a faceless YouTube Shorts channel.
 Concept: {concept}. Audience: {audience}.
-Pick ONE fresh, specific, highly clickable topic for a 40-second Short. Favor "What if...?", "What happens when...?"
-and "The real reason..." angles about planets, moons, stars, black holes, astronauts, spaceflight and physics.
-It must be clearly different from every past video and every rejected idea below.
+Pick ONE fresh, specific, highly clickable topic for a 40-second Short about planets, moons, stars, black holes,
+astronauts, spaceflight or physics, told in THIS FORMAT:
+  Format: {format_name} - {format_structure}
+  Title style example (match the style, not the topic): "{format_title}"
+It must be clearly different from every past video and every rejected idea below, in topic AND in title wording
+(don't start the title the same way as recent titles).
 
 Past videos:
 {past}
@@ -66,14 +71,17 @@ Return JSON: {{"facts": [{{"id": 1, "fact": "...", "source": <source number>}}]}
 WRITER = """You write narration for a 35-50 second YouTube Short. Audience: {audience}.
 Title: {title}
 Angle: {angle}
+Format: {format_name} - {format_structure}
+Follow this format's structure exactly; it's what makes this video feel different from the channel's others.
 
 You may ONLY use these verified facts (cite them by id):
 {facts}
 
 Rules:
 - 6 to 9 scenes, 100 to 135 words total. Plain, punchy American English; talk to the viewer as "you".
-- Scene 1 is a 2-second hook: a dramatic, visual "what if" or a shocking claim. Never open with a dry statistic or comparison.
-- Every scene states at least one fact from the list and moves the "what if" story forward — stay on the title's
+- Scene 1 is a 2-second hook in the style of the format above (not always "what if"): a dramatic image, a bold claim,
+  a direct "you" moment or a tease. Never open with a dry statistic, and never with "Did you know".
+- Every scene states at least one fact from the list and moves the story forward — stay on the title's
   topic; don't drift into unrelated trivia. No two scenes may say the same thing.
 - Only the last scene ends with a question that makes people comment.
 - The audience is American: use miles, mph and degrees Fahrenheit (convert metric: 1 km = 0.62 miles, round sensibly,
@@ -132,6 +140,7 @@ Return JSON: {{"edits": [{{"scene": <number>, "text": "new narration for that sc
 
 STORY = """You are the story editor of a viral science YouTube Shorts channel (audience: {audience}).
 Title: {title}
+Format: {format_name} - {format_structure} (keep this structure; it keeps the channel from feeling repetitive)
 
 Verified facts (the only facts allowed):
 {facts}
@@ -141,7 +150,7 @@ Fact-checked script (numbered scenes):
 
 Make it a story, not a list of trivia. Revise so that:
 - Every scene serves the title's exact premise (if the title says "half", the script is about half — no switching premise).
-- Scene 1 is a gripping hook that makes a viewer stop scrolling.
+- Scene 1 is a gripping hook in this format's style that makes a viewer stop scrolling.
 - Scenes build on each other toward a payoff/twist, with a natural flow ("but", "so", "and then").
 - The LAST scene ends with a short question inviting comments.
 - 6 to 9 scenes, 100 to 130 words in total; short, spoken sentences.
@@ -216,8 +225,10 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
     def planner(state: State) -> State:
         attempts = state.get("topic_attempts", 0) + 1
         past = state.get("past_titles", [])
+        f = state["fmt"]
         plan = chat_json(cfg, "Reply with JSON only.", PLANNER.format(
-            concept=ch["concept"], audience=ch["audience"],
+            concept=ch["concept"], audience=ch["audience"], format_name=f["name"],
+            format_structure=f["structure"], format_title=f["title_style"],
             past="\n".join(f"- {t}" for t in past[-80:]) or "- (none)",
             rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)",
         ), temperature=1.0, role="planner")
@@ -254,6 +265,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         fb = state.get("feedback", "") if redraft else ""
         script = chat_json(cfg, "Reply with JSON only.", WRITER.format(
             audience=ch["audience"], title=plan["title"], angle=plan.get("angle", ""),
+            format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
             facts=_fmt_facts(state["facts"]),
             feedback=f"\nYour previous draft was rejected. Fix these problems:\n{fb}\n" if fb else "",
         ), role="writer")
@@ -287,6 +299,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         try:
             revised = chat_json(cfg, "Reply with JSON only.", STORY.format(
                 audience=ch["audience"], title=script.get("title") or state["plan"]["title"],
+                format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
                 facts=_fmt_facts(state["facts"]), scenes=numbered,
             ), temperature=0.7, role="story")
         except RuntimeError as e:
@@ -353,9 +366,23 @@ def _clean(text) -> str:
     return re.sub(r"\s{2,}", " ", text).strip(" -–—")
 
 
-def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print) -> dict:
+def pick_format(cfg: dict, recent_formats: list[str]) -> dict:
+    """Least-recently-used format (so every format is used before any repeats), never the previous one."""
+    formats = cfg["channel"]["formats"]
+    last_used = {f["name"]: -1 for f in formats}
+    for i, name in enumerate(recent_formats):
+        if name in last_used:
+            last_used[name] = i
+    oldest = min(last_used.values())
+    return random.choice([f for f in formats if last_used[f["name"]] == oldest])
+
+
+def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print,
+                 recent_formats: list[str] | None = None) -> dict:
+    fmt = pick_format(cfg, recent_formats or [])
+    log(f"    [Format] {fmt['name']}")
     graph = build_graph(cfg, log)
-    final = graph.invoke({"past_titles": past_titles}, {"recursion_limit": 40})
+    final = graph.invoke({"past_titles": past_titles, "fmt": fmt}, {"recursion_limit": 40})
     if final.get("approved"):
         script = final["script"]
     elif final.get("pre_story"):  # story polish never passed fact-check; use the approved version
@@ -369,4 +396,5 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
                         for s in script["scenes"] if _clean(s.get("text", ""))]
     script["tags"] = [_clean(t).lower() for t in script.get("tags", []) if _clean(t)][:15]
     script["sources"] = [{"title": s["title"], "url": s["url"]} for s in final["sources"]]
+    script["format"] = fmt["name"]
     return script

@@ -23,7 +23,8 @@ def make_short(cfg: dict, log=print) -> dict:
     v = cfg["video"]
 
     log("1/5 Agents writing script...")
-    script = write_script(cfg, [h["title"] for h in history], log)
+    recent = [(h.get("script") or {}).get("format") for h in history if h.get("kind", "short") == "short"]
+    script = write_script(cfg, [h["title"] for h in history], log, recent_formats=[f for f in recent if f])
     log(f"    Title: {script['title']}")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
