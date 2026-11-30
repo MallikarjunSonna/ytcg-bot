@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from .agents import CHECKER, EDITOR, _clean, _fmt_facts, _similar, to_us_units
+from .agents import CHECKER, EDITOR, _clean, _fmt_facts, _similar, banned_opener, to_us_units
 from .config import resolve
 from .llm import chat_json
 from .render import FFMPEG, render
@@ -74,6 +74,8 @@ You may ONLY use these verified facts (cite them by id):
 Rules:
 - {words} words in total, split into {scenes} scenes. Each scene is 1-2 spoken sentences (12-28 words).
 - Cinematic documentary tone, plain American English, speak to the viewer as "you". Vivid, visual language.
+- Never start any scene with "Imagine", "Picture this", "Have you ever", "Ever wondered", "Did you know",
+  "What if", "In a world", "Let's" or "Today" - overused clichés. Open mid-action, like a film.
 - Flow naturally from the previous chapter; no recap, no "in this chapter".
 - Every scene moves the story forward; no filler, no repetition.
 - American units: miles, mph, degrees Fahrenheit (1 km = 0.62 miles; round sensibly).
@@ -149,9 +151,11 @@ def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list
                   for s in out.get("scenes", []) if _clean(s.get("text", ""))]
         count = sum(len(s["text"].split()) for s in scenes)
         lo, hi = map(int, words.split("-"))
-        if len(scenes) >= 3 and lo * 0.8 <= count <= hi * 1.25:
+        cliche = [i + 1 for i, s in enumerate(scenes) if banned_opener(s["text"])]
+        if len(scenes) >= 3 and lo * 0.8 <= count <= hi * 1.25 and not cliche:
             break
-        feedback = f"it had {len(scenes)} scenes and {count} words; write {n_scenes} scenes and {words} words."
+        feedback = (f"it had {len(scenes)} scenes and {count} words; write {n_scenes} scenes and {words} words."
+                    + (f" Scenes {cliche} start with a banned cliché (Imagine/What if/...)." if cliche else ""))
     for round_ in range(cfg["long"]["max_fix_rounds"]):
         problems = _check_chapter(cfg, facts, scenes, log)
         if not problems:

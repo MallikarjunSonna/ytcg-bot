@@ -80,7 +80,10 @@ You may ONLY use these verified facts (cite them by id):
 Rules:
 - 6 to 9 scenes, 100 to 135 words total. Plain, punchy American English; talk to the viewer as "you".
 - Scene 1 is a 2-second hook in the style of the format above (not always "what if"): a dramatic image, a bold claim,
-  a direct "you" moment or a tease. Never open with a dry statistic, and never with "Did you know".
+  a direct "you" moment or a tease. Never open with a dry statistic.
+- BANNED first words (overused AI clichés that make viewers swipe): "Imagine", "Picture this", "Have you ever",
+  "Ever wondered", "Did you know", "What if", "In a world", "Let's", "Today". Start mid-action instead, like a movie:
+  a striking statement, a sound, a number from the facts, or a direct command ("Look up.", "Stop.", "Right now,").
 - Every scene states at least one fact from the list and moves the story forward — stay on the title's
   topic; don't drift into unrelated trivia. No two scenes may say the same thing.
 - Only the last scene ends with a question that makes people comment.
@@ -151,6 +154,9 @@ Fact-checked script (numbered scenes):
 Make it a story, not a list of trivia. Revise so that:
 - Every scene serves the title's exact premise (if the title says "half", the script is about half — no switching premise).
 - Scene 1 is a gripping hook in this format's style that makes a viewer stop scrolling.
+- BANNED first words (overused AI clichés that make viewers swipe): "Imagine", "Picture this", "Have you ever",
+  "Ever wondered", "Did you know", "What if", "In a world", "Let's", "Today". Start mid-action instead, like a movie:
+  a striking statement, a sound, a number from the facts, or a direct command ("Look up.", "Stop.", "Right now,").
 - Scenes build on each other toward a payoff/twist, with a natural flow ("but", "so", "and then").
 - The LAST scene ends with a short question inviting comments.
 - 6 to 9 scenes, 100 to 130 words in total; short, spoken sentences.
@@ -193,11 +199,25 @@ def _fmt_facts(facts: list[dict]) -> str:
     return "\n".join(f"[{f['id']}] {f['fact']}" for f in facts)
 
 
+BANNED_OPENERS = re.compile(
+    r"^\W*(imagine|picture (this|it|yourself)|have you ever|ever wonder|did you know|what if|in a world|let'?s|today)\b",
+    re.I)
+
+
+def banned_opener(text: str) -> bool:
+    return bool(BANNED_OPENERS.match(str(text)))
+
+
 def _style_problems(script: dict) -> list[str]:
     """Cheap rule checks that don't need an LLM."""
     scenes = script.get("scenes") or []
+    if scenes and banned_opener(scenes[0].get("text", "")):
+        problems_open = ["Scene 1 starts with a banned cliché opener (Imagine / Picture this / What if / Did you know"
+                         " / Have you ever...). Rewrite the hook to start mid-action."]
+    else:
+        problems_open = []
     words = sum(len(str(s.get("text", "")).split()) for s in scenes)
-    problems = []
+    problems = problems_open
     if not 6 <= len(scenes) <= 9:
         problems.append(f"Use 6 to 9 scenes (you used {len(scenes)}).")
     if not 95 <= words <= 145:
