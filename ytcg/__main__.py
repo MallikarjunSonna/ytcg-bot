@@ -69,11 +69,24 @@ def main() -> int:
                 return 1
         return 0
     def make_with_retries():
+        from .agents import CriticRejected
+        best = None  # best fact-checked script the Critic turned down: the channel never misses a day
         for attempt in range(3):
             try:
                 return make_short(cfg, log)
+            except CriticRejected as e:
+                log(f"Attempt {attempt + 1}: {e}")
+                if best is None or e.score > best.score:
+                    best = e
             except Exception:
                 log(f"Attempt {attempt + 1} failed (trying a new topic):\n{traceback.format_exc()}")
+        if best is not None:
+            log(f"No topic cleared the Critic; using the best fact-checked script (avg {best.score:.1f}): "
+                f"{best.script['title']}")
+            try:
+                return make_short(cfg, log, script=best.script)
+            except Exception:
+                log(f"Fallback failed:\n{traceback.format_exc()}")
         return None
 
     if args.cmd == "make":

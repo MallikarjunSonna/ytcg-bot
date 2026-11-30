@@ -25,6 +25,14 @@ from .llm import chat_json
 from .research import wikipedia
 
 
+class CriticRejected(RuntimeError):
+    """Fact-checked but below the Critic's bar; carries the finished script so the best one can still be used."""
+
+    def __init__(self, script: dict, score: float):
+        super().__init__(f"Critic rejected the script (avg {score:.1f}); trying a new topic")
+        self.script, self.score = script, score
+
+
 class State(TypedDict, total=False):
     past_titles: list[str]
     fmt: dict
@@ -44,6 +52,8 @@ class State(TypedDict, total=False):
     critic_ok: bool
     critic_rounds: int
     critic_notes: str
+    critic_avg: float
+    critic_best: float
 
 
 PLANNER = """You plan videos for a faceless YouTube Shorts channel.
@@ -173,8 +183,8 @@ Make it a story, not a list of trivia. Revise so that:
 Return JSON: {{"title": "final title, max 70 characters, no hashtags or emojis",
 "scenes": [{{"text": "...", "search": "1-3 plain words for cinematic stock video footage of this scene"}}]}}"""
 
-CRITIC = """You are the toughest producer at a top-1% YouTube Shorts science channel. Most scripts you see are
-boring and you reject them. Score this script 1-10 on each, honestly:
+CRITIC = """You are the producer of a top-1% YouTube Shorts science channel. Score this script 1-10 on each,
+honestly (7 = good enough to publish, 9-10 = viral-level):
 - hook: would a scrolling viewer stop in the first 2 seconds? (cliches, hedging or dry setup = low)
 - clarity: would a 14-year-old understand every line? (jargon, symbols, acronyms = low)
 - wow: is there a genuinely surprising, share-worthy idea or image?
@@ -184,6 +194,8 @@ Title: {title}
 Format: {format_name}
 Script:
 {scenes}
+Channel rules your fixes MUST follow: never suggest opening with "Imagine", "Picture this", "What if", "Did you know",
+"Have you ever" or "Ever wondered" (banned cliches); start mid-action instead. No new numbers or facts.
 Return JSON: {{"hook": n, "clarity": n, "wow": n, "flow": n, "ending": n,
 "notes": "specific, line-level fixes for every score below 8"}}"""
 
@@ -389,14 +401,17 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
                 scenes=numbered), temperature=0.2, role="checker")
         except RuntimeError as e:
             log(f"    [Critic] unavailable ({e}); not passing unreviewed script")
-            return {"critic_ok": False, "critic_rounds": 99, "critic_notes": ""}
+            return {"critic_ok": False, "critic_rounds": 99, "critic_notes": "", "critic_avg": 0.0}
         keys = ("hook", "clarity", "wow", "flow", "ending")
         scores = {k: int(r.get(k, 0) or 0) for k in keys}
-        ok = min(scores.values()) >= cfg["agents"].get("critic_min_score", 8)
+        avg = sum(scores.values()) / len(keys)
+        ok = avg >= ag.get("critic_min_avg", 7) and min(scores.values()) >= ag.get("critic_min_score", 6)
         n = state.get("critic_rounds", 0) + 1
         log(f"    [Critic] " + " ".join(f"{k}={v}" for k, v in scores.items())
             + ("  -> approved" if ok else f"  -> rewrite ({r.get('notes', '')[:160]})"))
-        return {"critic_ok": ok, "critic_rounds": n, "critic_notes": str(r.get("notes", ""))}
+        best = max(state.get("critic_best", 0.0), avg)
+        return {"critic_ok": ok, "critic_rounds": n, "critic_notes": str(r.get("notes", "")),
+                "critic_avg": avg, "critic_best": best}
 
     g = StateGraph(State)
     g.add_node("planner", planner)
@@ -451,8 +466,6 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
     final = graph.invoke({"past_titles": past_titles, "fmt": fmt}, {"recursion_limit": 60})
     if not final.get("approved"):
         raise RuntimeError("Fact-checker did not approve the script:\n" + final.get("feedback", ""))
-    if not final.get("critic_ok"):
-        raise RuntimeError("Critic rejected the script (not top-quality); trying a new topic")
     script = final["script"]
     script["title"] = _clean(script.get("title") or final["plan"]["title"])[:90]
     script["description"] = _clean(script.get("description", ""))
@@ -461,4 +474,7 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
     script["tags"] = [_clean(t).lower() for t in script.get("tags", []) if _clean(t)][:15]
     script["sources"] = [{"title": s["title"], "url": s["url"]} for s in final["sources"]]
     script["format"] = fmt["name"]
+    script["critic_avg"] = round(final.get("critic_avg", 0.0), 1)
+    if not final.get("critic_ok"):
+        raise CriticRejected(script, final.get("critic_avg", 0.0))
     return script

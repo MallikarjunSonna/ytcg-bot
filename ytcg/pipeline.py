@@ -18,13 +18,15 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:50]
 
 
-def make_short(cfg: dict, log=print) -> dict:
+def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
+    """Make one Short. `script` skips writing (used for the best Critic-rejected script as a last resort)."""
     history = _load_history(cfg)
     v = cfg["video"]
 
-    log("1/5 Agents writing script...")
-    recent = [(h.get("script") or {}).get("format") for h in history if h.get("kind", "short") == "short"]
-    script = write_script(cfg, [h["title"] for h in history], log, recent_formats=[f for f in recent if f])
+    if script is None:
+        log("1/5 Agents writing script...")
+        recent = [(h.get("script") or {}).get("format") for h in history if h.get("kind", "short") == "short"]
+        script = write_script(cfg, [h["title"] for h in history], log, recent_formats=[f for f in recent if f])
     log(f"    Title: {script['title']}")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
