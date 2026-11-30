@@ -1,26 +1,17 @@
 """One end-to-end run: script -> voice -> visuals -> captions -> video -> upload."""
 import json
 import re
+import shutil
 from datetime import datetime
 from pathlib import Path
 
 from .captions import write_ass
 from .config import resolve
 from .render import render
+from .store import load_history as _load_history, save_history as _save_history
 from .agents import write_script
 from .visuals import pick_visual
 from .voice import narrate
-
-
-def _load_history(cfg) -> list[dict]:
-    path = resolve(cfg["paths"]["history_file"])
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-
-
-def _save_history(cfg, history: list[dict]) -> None:
-    path = resolve(cfg["paths"]["history_file"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(history, indent=2), encoding="utf-8")
 
 
 def _slug(text: str) -> str:
@@ -60,9 +51,8 @@ def make_short(cfg: dict, log=print) -> dict:
     images = []
     for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):
         images.append(pick_visual(scene.get("search") or script["title"], work, i, used, dur,
-                                  v["width"], v["height"]))
-    log(f"    {sum(p.suffix == '.mp4' for p in images)} video clip(s), "
-        f"{sum(p.suffix == '.jpg' for p in images)} image(s)")
+                                  v["width"], v["height"], title=script["title"]))
+    log(f"    {len(images)} full-screen video clip(s)")
     fresh_ids = sorted(used - past_ids)
 
     log("4/5 Rendering video...")
@@ -77,6 +67,7 @@ def make_short(cfg: dict, log=print) -> dict:
         "seconds": round(total, 1),
         "file": str(video),
         "nasa_ids": fresh_ids,
+        "script": script,
         "video_id": None,
         "publish_at": None,
     }
@@ -90,10 +81,11 @@ def upload_record(cfg: dict, record: dict, log=print) -> dict:
 
     history = _load_history(cfg)
     work = Path(record["file"]).parent
-    script = json.loads((work / "script.json").read_text(encoding="utf-8"))
+    script_file = work / "script.json"
+    script = record.get("script") or json.loads(script_file.read_text(encoding="utf-8"))
     sources = "".join(f"\n- {s['title']}: {s['url']}" for s in script.get("sources", []))
     credit = (f"\n\nSources:{sources}" if sources else "") + \
-        "\n\nVisuals: NASA Image and Video Library (public domain) and Pixabay."
+        "\n\nFootage: Pixabay (Pixabay Content License)."
     meta = {
         "title": f"{script['title']} #shorts",
         "description": f"{script['description']}{credit}\n\n#shorts #space #science",
@@ -110,6 +102,8 @@ def upload_record(cfg: dict, record: dict, log=print) -> dict:
             h["publish_at"] = slot.isoformat() if scheduled else None
             record = h
     _save_history(cfg, history)
+    if cfg["upload"].get("delete_after_upload", True):
+        shutil.rmtree(work, ignore_errors=True)  # it's on YouTube now; script/metadata are in history
     when = f"goes public {slot:%a %d %b %H:%M %Z}" if scheduled else f"uploaded as {cfg['upload']['privacy']}"
     log(f"    https://youtube.com/shorts/{video_id} ({when})")
     return record

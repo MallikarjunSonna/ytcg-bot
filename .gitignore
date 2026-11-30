@@ -11,5 +11,5 @@ logs/
 livekit-server/
 livekit-egress/
 livekit-bin/
-egress/
+livekit/
 site/

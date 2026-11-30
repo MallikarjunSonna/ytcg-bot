@@ -14,6 +14,8 @@ def _chunks(text: str, size: int = 3) -> list[str]:
 
 def write_ass(cfg: dict, scenes: list[dict], durations: list[float], out_path) -> None:
     v = cfg["video"]
+    k = v["width"] / 1080  # caption_size, outline and margins are specified for 1080p; scale for 4K
+    size, outline, shadow, margin = round(v["caption_size"] * k), round(7 * k), round(3 * k), round(80 * k)
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {v['width']}
@@ -22,8 +24,8 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{v['font_name']},{v['caption_size']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,80,80,0,1
-Style: Hot,{v['font_name']},{v['caption_size']},&H0000E5FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,80,80,0,1
+Style: Cap,{v['font_name']},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
+Style: Hot,{v['font_name']},{size},&H0000E5FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

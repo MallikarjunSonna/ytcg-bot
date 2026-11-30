@@ -10,7 +10,8 @@ from googleapiclient.http import MediaFileUpload
 
 from .config import resolve
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube"]  # manage channel settings and video privacy
 
 
 def authorize(cfg: dict) -> Credentials:
@@ -19,7 +20,10 @@ def authorize(cfg: dict) -> Credentials:
     token_path = resolve(up["token_file"])
     creds = None
     if token_path.exists():
-        creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+        # Keep the scopes stored in the token (the cloud token is upload-only; asking for more fails refresh).
+        creds = Credentials.from_authorized_user_file(str(token_path))
+    if creds and not set(SCOPES) <= set(creds.scopes or []) and not up.get("allow_partial_scopes", True):
+        creds = None
     if creds and creds.expired and creds.refresh_token:
         creds.refresh(Request())
     elif not creds or not creds.valid:
@@ -73,4 +77,56 @@ def upload(cfg: dict, video_path, meta: dict, publish_at: datetime | None) -> st
     response = None
     while response is None:
         _, response = request.next_chunk()
+    try:  # needs the full "youtube" scope; an upload-only token just skips this
+        youtube.playlistItems().insert(part="snippet", body={"snippet": {
+            "playlistId": ensure_playlist(cfg, youtube),
+            "resourceId": {"kind": "youtube#video", "videoId": response["id"]}}}).execute()
+    except Exception as e:
+        print(f"    (not added to playlist: {str(e)[:120]})")
     return response["id"]
+
+
+def _youtube(cfg: dict):
+    return build("youtube", "v3", credentials=authorize(cfg), cache_discovery=False)
+
+
+def ensure_playlist(cfg: dict, youtube=None) -> str:
+    """Id of the channel's main Shorts playlist, created on first use (playlists drive binge-watching)."""
+    youtube = youtube or _youtube(cfg)
+    pl = cfg["channel"]["playlist"]
+    for item in youtube.playlists().list(part="snippet", mine=True, maxResults=50).execute().get("items", []):
+        if item["snippet"]["title"] == pl["title"]:
+            return item["id"]
+    return youtube.playlists().insert(part="snippet,status", body={
+        "snippet": {"title": pl["title"], "description": pl["description"], "defaultLanguage": "en"},
+        "status": {"privacyStatus": "public"},
+    }).execute()["id"]
+
+
+def setup_channel(cfg: dict) -> dict:
+    """Apply channel settings from config.yaml: description, keywords, language, country, banner, playlist."""
+    ch = cfg["channel"]
+    youtube = _youtube(cfg)
+    me = youtube.channels().list(part="brandingSettings,snippet", mine=True).execute()["items"][0]
+    branding = me.get("brandingSettings", {})
+    branding.setdefault("channel", {}).update({
+        "description": ch["description"].strip(),
+        "keywords": " ".join(f'"{k}"' if " " in k else k for k in ch["keywords"]),
+        "defaultLanguage": "en",
+        "country": ch["country"],
+    })
+    banner = resolve(ch.get("banner", ""))
+    if banner.is_file():
+        url = youtube.channelBanners().insert(
+            media_body=MediaFileUpload(str(banner), mimetype="image/jpeg")).execute()["url"]
+        branding.setdefault("image", {})["bannerExternalUrl"] = url
+    youtube.channels().update(part="brandingSettings",
+                              body={"id": me["id"], "brandingSettings": branding}).execute()
+    return {"id": me["id"], "title": me["snippet"]["title"], "playlist": ensure_playlist(cfg, youtube)}
+
+
+def make_public(cfg: dict, video_ids: list[str]) -> None:
+    youtube = build("youtube", "v3", credentials=authorize(cfg), cache_discovery=False)
+    for vid in video_ids:
+        youtube.videos().update(part="status", body={"id": vid, "status": {
+            "privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()

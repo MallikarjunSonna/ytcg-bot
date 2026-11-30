@@ -84,7 +84,9 @@ Rules:
 - If the facts show the premise can't really happen, say so early and honestly ("It can't actually happen — but if it
   did...") — that twist is a strong hook.
 - No hashtags, emojis or stage directions in narration.
-- "search" is 1-3 words for NASA's image library naming a real object (planet, moon, star, nebula, astronaut, rocket...).
+- "search" is 1-3 plain words for cinematic stock VIDEO footage showing this scene (e.g. "earth orbit", "full moon",
+  "ocean waves", "volcano eruption", "rocket launch", "galaxy stars", "storm clouds"). Use common visual words that
+  footage libraries tag, not proper names of missions or obscure objects.
 {feedback}
 Return JSON: {{"title": "...", "scenes": [{{"text": "...", "search": "...", "fact_ids": [1]}}],
 "description": "2-3 sentences", "tags": ["5-10 lowercase tags"]}}"""
@@ -145,7 +147,7 @@ Make it a story, not a list of trivia. Revise so that:
 - 6 to 9 scenes, 100 to 130 words in total; short, spoken sentences.
 - Use only the verified facts; add no new numbers or claims. Keep American units.
 Return JSON: {{"title": "final title, max 70 characters, no hashtags or emojis",
-"scenes": [{{"text": "...", "search": "1-3 word stock footage / NASA search for this scene"}}]}}"""
+"scenes": [{{"text": "...", "search": "1-3 plain words for cinematic stock video footage of this scene"}}]}}"""
 
 _HASHTAG = re.compile(r"#\w+")
 _NUM = r"(\d[\d,]*(?:\.\d+)?)"

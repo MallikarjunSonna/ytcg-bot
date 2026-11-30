@@ -3,6 +3,20 @@ channel:
   concept: "Science & Space What-Ifs and mind-blowing facts"
   audience: "US first, India second, English-speaking global"
   shorts_per_day: 2
+  name: "What If Cosmos"        # rename in Studio > Customization (the API can't)
+  banner: "assets/branding/banner.jpg"   # profile photo (assets/branding/profile.png) is Studio-only too
+  playlist:
+    title: "What If? Space Shorts"
+    description: "Every What If Cosmos Short in one place: the wildest space and science what-ifs, under 60 seconds each."
+  country: "IN"                 # where the owner lives (required to be truthful for monetization)
+  keywords: ["space", "science", "what if", "universe", "astronomy", "planets", "space facts",
+             "science facts", "nasa", "physics", "cosmos", "shorts"]
+  description: |
+    What If Cosmos: mind-blowing Science & Space "What If?" questions, answered in under 60 seconds.
+    What if the Moon vanished? What if Earth stopped spinning? New Shorts every day,
+    fact-checked against real science.
+
+    Subscribe and drop your own "What if...?" in the comments.
 
 llm:
   # Tried in order; any OpenAI-compatible endpoint works. All models are open-weight.
@@ -35,14 +49,22 @@ voice:
   lang: "en-us"
 
 video:
-  width: 1080
-  height: 1920
+  # 4K vertical. YouTube gives 2160p uploads a much higher bitrate (VP9/AV1), so even 1080p
+  # sources look visibly sharper than a 1080p upload.
+  width: 2160
+  height: 3840
   fps: 30
+  crf: 18                       # final encode quality (lower = better/larger)
+  preset: "medium"
+  crossfade: 0.4                # seconds of dissolve between scenes
+  vignette: true
+  # Cinematic grade: a touch more contrast and colour, slightly deeper blacks.
+  grade: "eq=contrast=1.07:saturation=1.18:gamma=0.97"
   min_seconds: 30
   max_seconds: 58               # stay under 60 s for Shorts
   font_file: "assets/fonts/Anton-Regular.ttf"  # open source (SIL OFL)
   font_name: "Anton"            # family name inside font_file
-  caption_size: 132
+  caption_size: 132             # at 1080p; scaled automatically for 4K
   music_dir: "assets/music"     # optional royalty-free tracks (.mp3/.wav); empty = no music
   music_volume: 0.12
 
@@ -51,13 +73,16 @@ upload:
   client_secret: "secrets/client_secret.json"
   token_file: "secrets/token.json"
   # "private" while you review quality; switch to "public" for fully hands-off.
-  privacy: "private"
+  privacy: "public"
   category_id: "28"             # Science & Technology
   contains_synthetic_media: false  # real NASA imagery + AI narration; set true if visuals become AI-generated
   # Publish slots in US Eastern time (prime Shorts viewing). Scheduled uploads go live automatically.
   schedule_timezone: "America/New_York"
   publish_times: ["12:00", "19:00"]
+  delete_after_upload: true     # remove the local video folder once it's on YouTube (saves disk)
 
+# Records (history, scripts, logs) go to PostgreSQL when DATABASE_URL is set in .env;
+# without it (GitHub cloud run) they go to history_file.
 paths:
   output_dir: "output"
   history_file: "data/history.json"

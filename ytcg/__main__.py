@@ -2,6 +2,7 @@
   python -m ytcg auth              one-time YouTube login
   python -m ytcg make              make one Short (no upload)
   python -m ytcg run [--count N]   make N Shorts and upload them (daily job)
+  python -m ytcg channel           apply channel description/keywords/language/country from config
 """
 import argparse
 import logging
@@ -10,6 +11,7 @@ import traceback
 
 from .config import ROOT, load_config
 from .pipeline import make_short, upload_record
+from .store import DBLogHandler, db_url
 
 
 def main() -> int:
@@ -17,23 +19,33 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth")
     sub.add_parser("make")
+    sub.add_parser("channel")
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=None)
     args = parser.parse_args()
 
-    (ROOT / "logs").mkdir(exist_ok=True)
-    logging.basicConfig(filename=ROOT / "logs" / "ytcg.log", level=logging.INFO,
-                        format="%(asctime)s %(message)s")
+    cfg = load_config()
+    if db_url():
+        logging.basicConfig(level=logging.INFO, handlers=[DBLogHandler()])  # logs table in Postgres
+    else:
+        (ROOT / "logs").mkdir(exist_ok=True)
+        logging.basicConfig(filename=ROOT / "logs" / "ytcg.log", level=logging.INFO,
+                            format="%(asctime)s %(message)s")
 
     def log(msg: str) -> None:
         print(msg, flush=True)
         logging.info(msg)
 
-    cfg = load_config()
     if args.cmd == "auth":
         from .upload import authorize
+        cfg["upload"]["allow_partial_scopes"] = False  # `auth` always ends with every scope granted
         authorize(cfg)
         log("YouTube authorized; token saved.")
+        return 0
+    if args.cmd == "channel":
+        from .upload import setup_channel
+        info = setup_channel(cfg)
+        log(f"Channel settings + banner applied to '{info['title']}' ({info['id']}); playlist {info['playlist']}.")
         return 0
     def make_with_retries():
         for attempt in range(3):

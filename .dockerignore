@@ -1,0 +1,11 @@
+.env
+secrets/
+.venv/
+.git/
+models/
+output/
+logs/
+data/
+site/
+livekit*/
+**/__pycache__/

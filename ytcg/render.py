@@ -1,5 +1,6 @@
 """Assemble the Short with FFmpeg: Ken Burns scenes + narration + optional music + captions."""
 import random
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,53 +19,84 @@ def _run(args: list[str], cwd: Path) -> None:
         raise RuntimeError(f"ffmpeg failed: {proc.stderr[-2000:]}")
 
 
-def _scene_clip(img: str, out: str, seconds: float, v: dict, idx: int, cwd: Path) -> None:
+def _black_border_crop(clip: str, cwd: Path) -> str:
+    """Crop filter that removes letterbox/pillarbox bars baked into a stock clip ("" if none)."""
+    proc = subprocess.run([FFMPEG, "-hide_banner", "-t", "4", "-i", clip, "-vf", "cropdetect=24:2:0",
+                           "-f", "null", "-"], cwd=cwd, capture_output=True, text=True)
+    found = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", proc.stderr)
+    if not found:
+        return ""
+    w, h, x, y = map(int, found[-1])
+    size = re.search(r", (\d{3,5})x(\d{3,5})", proc.stderr)
+    if not size:
+        return ""
+    W, H = int(size.group(1)), int(size.group(2))
+    # Only trim real bars (>2% of a side) and never more than a third of the frame.
+    if (w < W * 0.98 or h < H * 0.98) and w > W * 0.66 and h > H * 0.66:
+        return f"crop={w}:{h}:{x}:{y},"
+    return ""
+
+
+def _scene_clip(clip: str, out: str, seconds: float, v: dict, cwd: Path) -> None:
+    """One full-screen scene: fill the vertical frame, upscale with Lanczos, grade, sharpen.
+
+    Encoded near-lossless (crf 12) because the final pass encodes again.
+    """
     frames = max(1, round(seconds * v["fps"]))
     w, h = v["width"], v["height"]
-    if img.endswith(".mp4"):
-        # Stock video: fill the vertical frame (center crop), trim to the scene, drop its audio.
-        vf = (f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},"
-              f"fps={v['fps']},setsar=1,format=yuv420p")
-        _run(["-stream_loop", "-1", "-i", img, "-vf", vf, "-an", "-frames:v", str(frames),
-              "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out], cwd)
-        return
-    # Alternate zoom-in / zoom-out so consecutive scenes don't feel identical.
-    if idx % 2 == 0:
-        z = f"min(1+0.12*on/{frames},1.12)"
-    else:
-        z = f"max(1.12-0.12*on/{frames},1)"
-    vf = (f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-          f"d={frames}:s={w}x{h}:fps={v['fps']},format=yuv420p")
-    _run(["-loop", "1", "-i", img, "-vf", vf, "-frames:v", str(frames),
-          "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out], cwd)
+    vf = (f"{_black_border_crop(clip, cwd)}"
+          f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
+          f"fps={v['fps']},setsar=1,"
+          f"{v.get('grade', 'null')},"                     # cinematic colour grade
+          f"unsharp=5:5:0.6:5:5:0.0,"                      # recover detail lost in upscaling
+          f"format=yuv420p")
+    _run(["-stream_loop", "-1", "-i", clip, "-vf", vf, "-an", "-frames:v", str(frames),
+          "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", out], cwd)
 
 
-def render(cfg: dict, work: Path, images: list[Path], durations: list[float],
+def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
            voice_wav: Path, ass_file: Path, out_mp4: Path) -> Path:
     v = cfg["video"]
     font = resolve(v["font_file"])
     (work / "fonts").mkdir(exist_ok=True)
     shutil.copy(font, work / "fonts" / font.name)
 
+    fade = float(v.get("crossfade", 0.4))
+    n = len(clips)
     parts = []
-    for i, (img, dur) in enumerate(zip(images, durations)):
+    for i, (clip, dur) in enumerate(zip(clips, durations)):
         part = f"part_{i:02d}.mp4"
-        _scene_clip(img.name, part, dur, v, i, work)
+        # Every scene but the last runs `fade` seconds longer; the overlap keeps the total length = narration.
+        _scene_clip(clip.name, part, dur + (fade if i < n - 1 else 0), v, work)
         parts.append(part)
-    (work / "parts.txt").write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
 
-    inputs = ["-f", "concat", "-safe", "0", "-i", "parts.txt", "-i", voice_wav.name]
+    inputs = []
+    for part in parts:
+        inputs += ["-i", part]
+    inputs += ["-i", voice_wav.name]
+    a = n  # audio input index
+    # Crossfade chain: [0][1] -> x1, [x1][2] -> x2, ...
+    chain, prev, offset = [], "0:v", 0.0
+    for i in range(1, n):
+        offset += durations[i - 1]
+        chain.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}[x{i}]")
+        prev = f"x{i}"
     music = _pick_music(v)
     if music:
         inputs += ["-stream_loop", "-1", "-i", str(music)]
-        audio = (f"[2:a]volume={v['music_volume']}[m];"
-                 f"[1:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]")
+        audio = (f"[{a + 1}:a]volume={v['music_volume']}[m];"
+                 f"[{a}:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]")
     else:
-        audio = "[1:a]anull[a]"
+        audio = f"[{a}:a]anull[a]"
     # Relative paths avoid Windows drive-letter escaping inside the filter graph.
-    graph = f"[0:v]ass={ass_file.name}:fontsdir=fonts,scale=out_range=tv,format=yuv420p[v];{audio}"
+    vignette = "vignette=angle=PI/6," if v.get("vignette", True) else ""
+    graph = ";".join([*chain,
+                      f"[{prev}]{vignette}ass={ass_file.name}:fontsdir=fonts,scale=out_range=tv,format=yuv420p[v]",
+                      audio])
     _run([*inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
-          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-color_range", "tv",
+          "-c:v", "libx264", "-preset", v.get("preset", "medium"), "-crf", str(v.get("crf", 18)),
+          "-profile:v", "high", "-level", "5.2", "-color_range", "tv",
+          "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
           "-shortest", "-movflags", "+faststart",
           str(out_mp4.resolve())], work)

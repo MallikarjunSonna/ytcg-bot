@@ -8,17 +8,28 @@ An AI agent that writes, narrates, edits and uploads 2 Shorts a day on one conce
 | Script | LangGraph multi-agent team: Planner → Researcher (Wikipedia) → Writer → Fact-Checker ⇄ Editor ([ytcg/agents.py](ytcg/agents.py)) |
 | AI models | Open-weight models on Groq's free tier (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`), with local Ollama `qwen2.5:3b` as a fallback |
 | Voice | Kokoro TTS (open source, runs on CPU) |
-| Visuals | NASA Image and Video Library (public domain, no key) |
-| Captions + video | FFmpeg (bundled via `imageio-ffmpeg`) |
+| Visuals | Full-screen 4K stock video from Pixabay (free key), colour-graded with crossfades |
+| Captions + video | FFmpeg (bundled via `imageio-ffmpeg`), rendered at 2160x3840 (4K vertical) |
+| Storage | PostgreSQL (history, scripts, logs) when `DATABASE_URL` is set; else `data/history.json` |
 | Upload | YouTube Data API v3 |
 
-## Commands
+## Docker (recommended locally)
+Needs Docker Desktop and the shared Postgres server (`C:/Users/ADMIN/postgres`, `docker compose up -d` there).
+```powershell
+docker compose build                  # after code changes
+docker compose run --rm ytcg run      # make + upload today's Shorts
+docker compose run --rm ytcg make     # make one Short, no upload
+```
+
+## Commands (without Docker)
 ```powershell
 .\.venv\Scripts\python -m ytcg make         # make one Short locally (no upload)
 .\.venv\Scripts\python -m ytcg auth         # one-time YouTube login
 .\.venv\Scripts\python -m ytcg run          # make + upload today's Shorts
 ```
-Videos are saved to `output/`, and the run log to `logs/ytcg.log`. `data/history.json` tracks past topics and images so nothing repeats.
+Work files go to `output/` and are deleted after a successful upload. With `DATABASE_URL` set (in `.env`), history,
+scripts and logs are stored in PostgreSQL (tables `shorts` and `logs`); the cloud run's `data/history.json` is merged
+in automatically on every local run. Without it, history goes to `data/history.json` and the log to `logs/ytcg.log`.
 
 ## One-time YouTube setup
 1. Go to https://console.cloud.google.com and create a project.

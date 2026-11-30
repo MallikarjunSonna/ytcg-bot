@@ -1,0 +1,22 @@
+# YTCG bot in Docker. Needs the shared Postgres (C:/Users/ADMIN/postgres) running.
+#   docker compose build                 # after code changes
+#   docker compose run --rm ytcg run     # make + upload today's Shorts
+#   docker compose run --rm ytcg make    # make one Short, no upload
+# YouTube login (`auth`) opens a browser, so run it on the host: .venv\Scripts\python -m ytcg auth
+services:
+  ytcg:
+    build: .
+    image: ytcg-bot:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER}            # same DB, reached by container name
+      OLLAMA_BASE_URL: http://host.docker.internal:11434/v1
+    volumes:
+      - ./models:/app/models:ro                        # Kokoro voice model
+      - ./secrets:/app/secrets                         # YouTube OAuth (token refresh is written back)
+      - ./data:/app/data                               # history.json from the cloud run, merged into Postgres
+      - ./output:/app/output                           # work files; deleted after upload
+    networks: [shared]
+networks:
+  shared:
+    external: true

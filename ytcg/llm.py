@@ -32,7 +32,10 @@ def _call(provider: dict, model: str, system: str, user: str, temperature: float
         ],
     }
     for attempt in range(4):
-        resp = requests.post(provider["base_url"].rstrip("/") + "/chat/completions",
+        base = provider["base_url"]
+        if provider["name"] == "ollama":  # inside Docker, Ollama is on the host
+            base = os.getenv("OLLAMA_BASE_URL", base)
+        resp = requests.post(base.rstrip("/") + "/chat/completions",
                              headers=headers, json=body, timeout=600)
         if resp.status_code == 429:
             wait = float(resp.headers.get("retry-after", 0) or 0) or 10 * (attempt + 1)
