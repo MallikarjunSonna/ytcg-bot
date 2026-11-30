@@ -41,6 +41,9 @@ class State(TypedDict, total=False):
     structural: bool
     story_done: bool
     pre_story: dict  # last fact-checked script before the story polish (fallback)
+    critic_ok: bool
+    critic_rounds: int
+    critic_notes: str
 
 
 PLANNER = """You plan videos for a faceless YouTube Shorts channel.
@@ -51,6 +54,9 @@ astronauts, spaceflight or physics, told in THIS FORMAT:
   Title style example (match the style, not the topic): "{format_title}"
 It must be clearly different from every past video and every rejected idea below, in topic AND in title wording
 (don't start the title the same way as recent titles).
+Pick MASS-APPEAL subjects a 14-year-old already knows (the Sun, Moon, Earth, Mars, Jupiter, Saturn, black holes,
+astronauts, the ISS, asteroids, stars, gravity, light) with a surprising angle. Avoid niche or jargon-heavy topics
+(plasma physics, isotopes, magnetopause, spectroscopy, orbital mechanics terms).
 
 Past videos:
 {past}
@@ -87,6 +93,9 @@ Rules:
 - Every scene states at least one fact from the list and moves the story forward — stay on the title's
   topic; don't drift into unrelated trivia. No two scenes may say the same thing.
 - Only the last scene ends with a question that makes people comment.
+- Plain words a 14-year-old understands. No jargon, chemical symbols, isotopes, acronyms or mission trivia.
+- Sound confident and vivid. Use "may"/"could"/"might" at most twice in the whole script: set up a hypothetical
+  once ("If it happened...") and then describe the textbook consequences with certainty.
 - The audience is American: use miles, mph and degrees Fahrenheit (convert metric: 1 km = 0.62 miles, round sensibly,
   e.g. "about 239,000 miles").
 - A "what if" scenario is fine, but the consequences you describe must follow from the listed facts.
@@ -150,7 +159,7 @@ Verified facts (the only facts allowed):
 
 Fact-checked script (numbered scenes):
 {scenes}
-
+{notes}
 Make it a story, not a list of trivia. Revise so that:
 - Every scene serves the title's exact premise (if the title says "half", the script is about half — no switching premise).
 - Scene 1 is a gripping hook in this format's style that makes a viewer stop scrolling.
@@ -163,6 +172,20 @@ Make it a story, not a list of trivia. Revise so that:
 - Use only the verified facts; add no new numbers or claims. Keep American units.
 Return JSON: {{"title": "final title, max 70 characters, no hashtags or emojis",
 "scenes": [{{"text": "...", "search": "1-3 plain words for cinematic stock video footage of this scene"}}]}}"""
+
+CRITIC = """You are the toughest producer at a top-1% YouTube Shorts science channel. Most scripts you see are
+boring and you reject them. Score this script 1-10 on each, honestly:
+- hook: would a scrolling viewer stop in the first 2 seconds? (cliches, hedging or dry setup = low)
+- clarity: would a 14-year-old understand every line? (jargon, symbols, acronyms = low)
+- wow: is there a genuinely surprising, share-worthy idea or image?
+- flow: does each scene pull into the next like a story (not a list of facts)?
+- ending: does it end on a payoff plus a question people want to answer?
+Title: {title}
+Format: {format_name}
+Script:
+{scenes}
+Return JSON: {{"hook": n, "clarity": n, "wow": n, "flow": n, "ending": n,
+"notes": "specific, line-level fixes for every score below 8"}}"""
 
 _HASHTAG = re.compile(r"#\w+")
 _NUM = r"(\d[\d,]*(?:\.\d+)?)"
@@ -321,6 +344,8 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
                 audience=ch["audience"], title=script.get("title") or state["plan"]["title"],
                 format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
                 facts=_fmt_facts(state["facts"]), scenes=numbered,
+                notes=(f"\nThe channel's producer rejected the last version. Fix ALL of these:\n{state['critic_notes']}\n"
+                       if state.get("critic_notes") else ""),
             ), temperature=0.7, role="story")
         except RuntimeError as e:
             log(f"    [Story Editor] skipped ({e})")
@@ -355,6 +380,24 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
             log(f"        - {p}")
         return {"approved": approved, "structural": False, "feedback": "\n".join(f"- {p}" for p in problems)}
 
+    def critic(state: State) -> State:
+        script = state["script"]
+        numbered = "\n".join(f"{i + 1}. {s.get('text')}" for i, s in enumerate(script.get("scenes", [])))
+        try:
+            r = chat_json(cfg, "Reply with JSON only.", CRITIC.format(
+                title=script.get("title") or state["plan"]["title"], format_name=state["fmt"]["name"],
+                scenes=numbered), temperature=0.2, role="checker")
+        except RuntimeError as e:
+            log(f"    [Critic] unavailable ({e}); not passing unreviewed script")
+            return {"critic_ok": False, "critic_rounds": 99, "critic_notes": ""}
+        keys = ("hook", "clarity", "wow", "flow", "ending")
+        scores = {k: int(r.get(k, 0) or 0) for k in keys}
+        ok = min(scores.values()) >= cfg["agents"].get("critic_min_score", 8)
+        n = state.get("critic_rounds", 0) + 1
+        log(f"    [Critic] " + " ".join(f"{k}={v}" for k, v in scores.items())
+            + ("  -> approved" if ok else f"  -> rewrite ({r.get('notes', '')[:160]})"))
+        return {"critic_ok": ok, "critic_rounds": n, "critic_notes": str(r.get("notes", ""))}
+
     g = StateGraph(State)
     g.add_node("planner", planner)
     g.add_node("researcher", researcher)
@@ -370,12 +413,15 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
 
     def after_check(s: State) -> str:
         if s["approved"]:
-            return END if s.get("story_done") else "story"
+            return "critic" if s.get("story_done") else "story"
         if s["rewrites"] >= ag["max_rewrites"]:
             return END
         return "writer" if s.get("structural") else "editor"
 
     g.add_conditional_edges("checker", after_check)
+    g.add_node("critic", critic)
+    g.add_conditional_edges("critic", lambda s: END if s["critic_ok"] or
+                            s["critic_rounds"] >= ag.get("critic_rounds", 2) else "story")
     g.add_edge("story", "checker")
     g.add_edge("editor", "checker")
     return g.compile()
@@ -402,14 +448,12 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
     fmt = pick_format(cfg, recent_formats or [])
     log(f"    [Format] {fmt['name']}")
     graph = build_graph(cfg, log)
-    final = graph.invoke({"past_titles": past_titles, "fmt": fmt}, {"recursion_limit": 40})
-    if final.get("approved"):
-        script = final["script"]
-    elif final.get("pre_story"):  # story polish never passed fact-check; use the approved version
-        log("    [Story Editor] polish not approved; using the fact-checked version")
-        script = final["pre_story"]
-    else:
+    final = graph.invoke({"past_titles": past_titles, "fmt": fmt}, {"recursion_limit": 60})
+    if not final.get("approved"):
         raise RuntimeError("Fact-checker did not approve the script:\n" + final.get("feedback", ""))
+    if not final.get("critic_ok"):
+        raise RuntimeError("Critic rejected the script (not top-quality); trying a new topic")
+    script = final["script"]
     script["title"] = _clean(script.get("title") or final["plan"]["title"])[:90]
     script["description"] = _clean(script.get("description", ""))
     script["scenes"] = [{"text": _clean(s["text"]), "search": _clean(s.get("search", "")) or "space"}

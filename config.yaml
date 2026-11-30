@@ -67,6 +67,8 @@ llm:
 agents:
   max_rewrites: 4          # editor <-> fact-checker fix rounds before giving up
   max_topic_retries: 3     # planner retries when a topic repeats past videos
+  critic_min_score: 8       # Critic agent: every score (hook, clarity, wow, flow, ending) must reach this
+  critic_rounds: 2          # rewrites the Critic may request before the topic is dropped
 
 voice:
   model_path: "models/kokoro-v1.0.onnx"
