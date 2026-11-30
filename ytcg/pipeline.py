@@ -76,7 +76,8 @@ def make_short(cfg: dict, log=print) -> dict:
     return record
 
 
-def upload_record(cfg: dict, record: dict, log=print) -> dict:
+def upload_record(cfg: dict, record: dict, log=print, now: bool = False) -> dict:
+    """Upload a made Short; `now` publishes immediately instead of at the next US-time slot."""
     from .upload import next_slot, upload
 
     history = _load_history(cfg)
@@ -92,10 +93,10 @@ def upload_record(cfg: dict, record: dict, log=print) -> dict:
         "tags": script["tags"],
     }
     taken = {h["publish_at"] for h in history if h.get("publish_at")}
-    slot = next_slot(cfg, taken)
+    slot = None if now else next_slot(cfg, taken)
     log("5/5 Uploading to YouTube...")
     video_id = upload(cfg, record["file"], meta, slot)
-    scheduled = cfg["upload"]["privacy"] == "public"
+    scheduled = cfg["upload"]["privacy"] == "public" and slot is not None
     for h in history:
         if h["file"] == record["file"]:
             h["video_id"] = video_id

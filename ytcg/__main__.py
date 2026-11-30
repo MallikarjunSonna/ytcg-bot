@@ -25,6 +25,7 @@ def main() -> int:
     lng.add_argument("--no-upload", action="store_true")
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=None)
+    run.add_argument("--now", action="store_true", help="publish immediately instead of scheduling")
     args = parser.parse_args()
 
     cfg = load_config()
@@ -88,7 +89,7 @@ def main() -> int:
             continue
         if cfg["upload"]["enabled"]:
             try:
-                upload_record(cfg, record, log)
+                upload_record(cfg, record, log, now=args.now)
             except Exception:
                 # The video is kept in output/ and history; it can be uploaded on a later run.
                 log(f"Upload failed:\n{traceback.format_exc()}")
