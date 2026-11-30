@@ -68,6 +68,25 @@ video:
   music_dir: "assets/music"     # optional royalty-free tracks (.mp3/.wav); empty = no music
   music_volume: 0.12
 
+# Weekly long-form video (the ad-revenue format: ~$10 RPM vs ~$0.30 for Shorts).
+long:
+  width: 3840                   # 4K 16:9
+  height: 2160
+  chapters: 6
+  chapter_words: "160-210"      # per chapter (chapter 1 is a short cold open) -> ~8-10 min total
+  max_fix_rounds: 2             # fact-check/edit rounds per chapter; still-wrong scenes are dropped
+  voice_speed: 1.0              # calmer documentary pace than Shorts
+  crossfade: 0.6
+  chapter_fade: 0.5             # dip to black between chapters
+  chapter_pause: 0.8            # seconds of picture after each chapter's last line
+  preset: "veryfast"            # 4K x 9 min: keep the cloud render well inside the time limit
+  crf: 19
+  publish_weekday: 5            # 0=Mon ... 5=Sat
+  publish_time: "11:00"         # US Eastern (weekend late morning = long-form prime time)
+  playlist:
+    title: "What If? Deep Dives"
+    description: "Full-length What If Cosmos documentaries: the biggest space and physics what-ifs, explored in depth."
+
 upload:
   enabled: true
   client_secret: "secrets/client_secret.json"

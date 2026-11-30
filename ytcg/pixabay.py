@@ -49,6 +49,12 @@ OFF_TOPIC_TAGS = {"building", "church", "castle", "house", "city", "pier", "brid
                   "christmas", "ornament", "decoration", "bauble", "holiday", "gift", "bokeh", "snowflake", "toy"}
 
 
+# Cheap-looking motion graphics and cartoons: watchable channels use real or photoreal footage.
+CHEESY_TAGS = {"cartoon", "illustration", "drawing", "comic", "clipart", "abstract", "pattern", "lines", "tunnel",
+               "particles", "particle", "loop", "wallpaper", "glitter", "fantasy", "digital", "geometric", "neon",
+               "hyperspace", "warp", "kaleidoscope", "fractal", "intro", "logo", "text", "title"}
+
+
 def _stem(word: str) -> str:
     word = {"starry": "star", "galaxies": "galaxy", "meteorite": "meteor", "spaceship": "spacecraft"}.get(word, word)
     return word[:-1] if word.endswith("s") and len(word) > 3 else word
@@ -57,7 +63,7 @@ def _stem(word: str) -> str:
 def _space_strength(hit: dict) -> int:
     """How many distinct space concepts a clip is tagged with (star/stars/starry count once)."""
     tags = {_stem(t) for t in re.findall(r"[a-z]+", hit.get("tags", "").lower())}
-    penalty = 2 * len({_stem(t) for t in OFF_TOPIC_TAGS} & tags)
+    penalty = 2 * len({_stem(t) for t in OFF_TOPIC_TAGS} & tags) + len({_stem(t) for t in CHEESY_TAGS} & tags)
     return len({_stem(t) for t in SPACE_TAGS} & tags) - penalty
 
 
@@ -75,17 +81,19 @@ def _best_file(hit: dict) -> dict | None:
     return max(files, key=lambda f: f.get("width", 0) * f.get("height", 0), default=None)
 
 
-def _score(hit: dict) -> tuple:
-    """Rank clips: clearly-space footage first, then sharpness on the vertical frame, then popularity."""
+def _score(hit: dict, ratio: float = 9 / 16) -> tuple:
+    """Rank clips: clearly-space footage, then sharp on the target frame (`ratio` = width/height),
+    then real camera footage over animation, then pixel count and popularity."""
     f = _best_file(hit) or {}
     w, h = f.get("width", 0), f.get("height", 0)
-    # Pixels left after center-cropping to 9:16 - what actually ends up on screen.
-    crop_w = min(w, h * 9 / 16)
-    return (min(_space_strength(hit), 3), crop_w >= 1080, crop_w * min(h, w * 16 / 9), hit.get("likes", 0))
+    # Pixels left after center-cropping to the target frame - what actually ends up on screen.
+    vis_w, vis_h = min(w, h * ratio), min(h, w / ratio)
+    real = 1 if hit.get("type") == "film" else 0
+    return (min(_space_strength(hit), 3), min(vis_w, vis_h) >= 1080, real, vis_w * vis_h, hit.get("likes", 0))
 
 
 def fetch_video(query: str, dest: Path, used: set[str], min_seconds: float,
-                need: int = 2, min_width: int = 1920) -> Path | None:
+                need: int = 2, min_width: int = 1920, ratio: float = 9 / 16) -> Path | None:
     """Download the sharpest relevant Pixabay clip for `query` that is at least `min_seconds` long.
 
     `need` = how many key words of the query must appear in the clip's tags.
@@ -103,7 +111,7 @@ def fetch_video(query: str, dest: Path, used: set[str], min_seconds: float,
             if f"pixabay-v{h['id']}" not in used and h.get("duration", 0) >= min_seconds
             and _relevant(h, words, need) and _on_theme(h, words)
             and (_best_file(h) or {}).get("width", 0) >= min_width]
-    hits.sort(key=_score, reverse=True)
+    hits.sort(key=lambda h: _score(h, ratio), reverse=True)
     for h in hits[:5]:
         choice = _best_file(h)
         try:

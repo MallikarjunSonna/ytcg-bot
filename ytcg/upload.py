@@ -49,7 +49,22 @@ def next_slot(cfg: dict, taken: set[str]) -> datetime:
     raise RuntimeError("No free publish slot in the next 14 days")
 
 
-def upload(cfg: dict, video_path, meta: dict, publish_at: datetime | None) -> str:
+def next_weekly_slot(cfg: dict, taken: set[str]) -> datetime:
+    """Next free long-form slot: `long.publish_weekday` (0=Mon) at `long.publish_time`, US Eastern."""
+    lf, up = cfg["long"], cfg["upload"]
+    tz = ZoneInfo(up["schedule_timezone"])
+    now = datetime.now(tz) + timedelta(minutes=60)
+    h, m = map(int, lf["publish_time"].split(":"))
+    for day in range(0, 35):
+        date = (now + timedelta(days=day)).date()
+        slot = datetime(date.year, date.month, date.day, h, m, tzinfo=tz)
+        if slot.weekday() == lf["publish_weekday"] and slot > now and slot.isoformat() not in taken:
+            return slot
+    raise RuntimeError("No free long-form slot in the next 5 weeks")
+
+
+def upload(cfg: dict, video_path, meta: dict, publish_at: datetime | None,
+           playlist: dict | None = None, thumbnail=None) -> str:
     up = cfg["upload"]
     youtube = build("youtube", "v3", credentials=authorize(cfg), cache_discovery=False)
     status = {
@@ -77,9 +92,15 @@ def upload(cfg: dict, video_path, meta: dict, publish_at: datetime | None) -> st
     response = None
     while response is None:
         _, response = request.next_chunk()
+    if thumbnail:
+        try:  # custom thumbnails need a phone-verified channel (youtube.com/verify)
+            youtube.thumbnails().set(videoId=response["id"],
+                                     media_body=MediaFileUpload(str(thumbnail), mimetype="image/jpeg")).execute()
+        except Exception as e:
+            print(f"    (thumbnail not set: {str(e)[:160]})")
     try:  # needs the full "youtube" scope; an upload-only token just skips this
         youtube.playlistItems().insert(part="snippet", body={"snippet": {
-            "playlistId": ensure_playlist(cfg, youtube),
+            "playlistId": ensure_playlist(cfg, youtube, playlist),
             "resourceId": {"kind": "youtube#video", "videoId": response["id"]}}}).execute()
     except Exception as e:
         print(f"    (not added to playlist: {str(e)[:120]})")
@@ -90,10 +111,10 @@ def _youtube(cfg: dict):
     return build("youtube", "v3", credentials=authorize(cfg), cache_discovery=False)
 
 
-def ensure_playlist(cfg: dict, youtube=None) -> str:
-    """Id of the channel's main Shorts playlist, created on first use (playlists drive binge-watching)."""
+def ensure_playlist(cfg: dict, youtube=None, pl: dict | None = None) -> str:
+    """Id of a channel playlist (default: the Shorts playlist), created on first use."""
     youtube = youtube or _youtube(cfg)
-    pl = cfg["channel"]["playlist"]
+    pl = pl or cfg["channel"]["playlist"]
     for item in youtube.playlists().list(part="snippet", mine=True, maxResults=50).execute().get("items", []):
         if item["snippet"]["title"] == pl["title"]:
             return item["id"]

@@ -1,6 +1,6 @@
 # YTCG — automated YouTube Shorts
 
-An AI agent that writes, narrates, edits and uploads 2 Shorts a day on one concept:
+An AI agent that writes, narrates, edits and uploads 2 Shorts a day plus one 8-10 minute 4K video a week on one concept:
 **Science & Space What-Ifs**. It uses only free, open-source tools.
 
 | Step | Tool |
@@ -12,6 +12,13 @@ An AI agent that writes, narrates, edits and uploads 2 Shorts a day on one conce
 | Captions + video | FFmpeg (bundled via `imageio-ffmpeg`), rendered at 2160x3840 (4K vertical) |
 | Storage | Hosted PostgreSQL on Neon (history, scripts, logs) via `DATABASE_URL`; else `data/history.json` |
 | Upload | YouTube Data API v3 |
+
+## Weekly long video
+`python -m ytcg long` (or the **Weekly Long Video** workflow, Fridays 06:00 UTC) makes an 8-10 minute 4K (3840x2160)
+documentary: Planner -> Researcher (4-5 Wikipedia articles) -> Outliner (6 chapters) -> per-chapter Writer and
+Fact-Checker/Editor -> narration -> 4K footage per scene -> chapter segments with crossfades and fades between
+chapters -> thumbnail + YouTube chapters in the description. It's scheduled to go public Saturday 11:00 US Eastern
+and added to the "What If? Deep Dives" playlist. Custom thumbnails need a phone-verified channel (youtube.com/verify).
 
 ## Docker (recommended locally)
 Needs Docker Desktop. Data goes to the hosted PostgreSQL (Neon) in `DATABASE_URL` in `.env`.

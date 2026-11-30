@@ -3,6 +3,7 @@
   python -m ytcg make              make one Short (no upload)
   python -m ytcg run [--count N]   make N Shorts and upload them (daily job)
   python -m ytcg channel           apply channel description/keywords/language/country from config
+  python -m ytcg long [--no-upload]  make the weekly 4K long-form video and schedule it (Saturday, US Eastern)
 """
 import argparse
 import logging
@@ -20,6 +21,8 @@ def main() -> int:
     sub.add_parser("auth")
     sub.add_parser("make")
     sub.add_parser("channel")
+    lng = sub.add_parser("long")
+    lng.add_argument("--no-upload", action="store_true")
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=None)
     args = parser.parse_args()
@@ -46,6 +49,23 @@ def main() -> int:
         from .upload import setup_channel
         info = setup_channel(cfg)
         log(f"Channel settings + banner applied to '{info['title']}' ({info['id']}); playlist {info['playlist']}.")
+        return 0
+    if args.cmd == "long":
+        from .longform import make_long, upload_long
+        for attempt in range(2):
+            try:
+                record = make_long(cfg, log)
+                break
+            except Exception:
+                log(f"Long-form attempt {attempt + 1} failed:\n{traceback.format_exc()}")
+        else:
+            return 1
+        if cfg["upload"]["enabled"] and not args.no_upload:
+            try:
+                upload_long(cfg, record, log)
+            except Exception:
+                log(f"Long-form upload failed:\n{traceback.format_exc()}")
+                return 1
         return 0
     def make_with_retries():
         for attempt in range(3):

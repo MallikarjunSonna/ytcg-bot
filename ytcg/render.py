@@ -38,7 +38,7 @@ def _black_border_crop(clip: str, cwd: Path) -> str:
 
 
 def _scene_clip(clip: str, out: str, seconds: float, v: dict, cwd: Path) -> None:
-    """One full-screen scene: fill the vertical frame, upscale with Lanczos, grade, sharpen.
+    """One full-screen scene: fill the frame (vertical or landscape), upscale with Lanczos, grade, sharpen.
 
     Encoded near-lossless (crf 12) because the final pass encodes again.
     """
@@ -55,8 +55,14 @@ def _scene_clip(clip: str, out: str, seconds: float, v: dict, cwd: Path) -> None
 
 
 def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
-           voice_wav: Path, ass_file: Path, out_mp4: Path) -> Path:
-    v = cfg["video"]
+           voice_wav: Path, ass_file: Path | None, out_mp4: Path, video: dict | None = None,
+           edge_fade: float = 0.0) -> Path:
+    """Crossfaded scenes + narration (+ music) (+ burned-in captions when `ass_file` is given).
+
+    `video` overrides cfg["video"] (e.g. the 16:9 long-form settings); `edge_fade` fades the whole
+    segment in from / out to black (used between long-form chapters).
+    """
+    v = {**cfg["video"], **(video or {})}
     font = resolve(v["font_file"])
     (work / "fonts").mkdir(exist_ok=True)
     shutil.copy(font, work / "fonts" / font.name)
@@ -90,8 +96,12 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
         audio = f"[{a}:a]anull[a]"
     # Relative paths avoid Windows drive-letter escaping inside the filter graph.
     vignette = "vignette=angle=PI/6," if v.get("vignette", True) else ""
+    captions = f"ass={ass_file.name}:fontsdir=fonts," if ass_file else ""
+    total = sum(durations)
+    fades = (f"fade=t=in:st=0:d={edge_fade},fade=t=out:st={max(0.0, total - edge_fade):.3f}:d={edge_fade},"
+             if edge_fade else "")
     graph = ";".join([*chain,
-                      f"[{prev}]{vignette}ass={ass_file.name}:fontsdir=fonts,scale=out_range=tv,format=yuv420p[v]",
+                      f"[{prev}]{vignette}{captions}{fades}scale=out_range=tv,format=yuv420p[v]",
                       audio])
     _run([*inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
           "-c:v", "libx264", "-preset", v.get("preset", "medium"), "-crf", str(v.get("crf", 18)),
@@ -100,6 +110,8 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
           "-shortest", "-movflags", "+faststart",
           str(out_mp4.resolve())], work)
+    for part in parts:  # intermediates are large at 4K
+        (work / part).unlink(missing_ok=True)
     return out_mp4
 
 

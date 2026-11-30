@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS public.shorts (
     script      jsonb,
     UNIQUE (title, created)
 );
+ALTER TABLE public.shorts ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'short';  -- 'short' | 'long'
 CREATE TABLE IF NOT EXISTS public.logs (
     id       bigserial PRIMARY KEY,
     at       timestamptz NOT NULL DEFAULT now(),
@@ -31,7 +32,7 @@ CREATE TABLE IF NOT EXISTS public.logs (
 );
 """
 
-_COLS = ("title", "created", "seconds", "file", "nasa_ids", "video_id", "publish_at", "script")
+_COLS = ("title", "created", "seconds", "file", "nasa_ids", "video_id", "publish_at", "script", "kind")
 
 
 def db_url() -> str | None:
@@ -53,12 +54,12 @@ def _upsert(conn, records: list[dict]) -> None:
             seconds = EXCLUDED.seconds, file = EXCLUDED.file, nasa_ids = EXCLUDED.nasa_ids,
             video_id = COALESCE(EXCLUDED.video_id, s.video_id),
             publish_at = COALESCE(EXCLUDED.publish_at, s.publish_at),
-            script = COALESCE(EXCLUDED.script, s.script)"""
+            script = COALESCE(EXCLUDED.script, s.script), kind = EXCLUDED.kind"""
     with conn.cursor() as cur:
         cur.executemany(sql, [(
             r["title"], r["created"], r.get("seconds"), r.get("file"), r.get("nasa_ids") or [],
             r.get("video_id"), r.get("publish_at"),
-            Jsonb(r["script"]) if r.get("script") else None,
+            Jsonb(r["script"]) if r.get("script") else None, r.get("kind") or "short",
         ) for r in records])
 
 

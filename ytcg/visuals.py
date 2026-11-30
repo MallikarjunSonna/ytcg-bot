@@ -25,7 +25,7 @@ def pick_visual(query: str, work: Path, idx: int, used: set[str], seconds: float
         if not q:
             continue
         try:
-            clip = pixabay.fetch_video(q, dest, used, seconds, need=need)
+            clip = pixabay.fetch_video(q, dest, used, seconds, need=need, ratio=width / height)
         except requests.RequestException:
             continue
         if clip:
