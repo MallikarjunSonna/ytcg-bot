@@ -351,19 +351,26 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
     def story(state: State) -> State:
         script = state["script"]
         numbered = "\n".join(f"{i + 1}. {s.get('text')}" for i, s in enumerate(script.get("scenes", [])))
-        try:
-            revised = chat_json(cfg, "Reply with JSON only.", STORY.format(
-                audience=ch["audience"], title=script.get("title") or state["plan"]["title"],
-                format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
-                facts=_fmt_facts(state["facts"]), scenes=numbered,
-                notes=(f"\nThe channel's producer rejected the last version. Fix ALL of these:\n{state['critic_notes']}\n"
-                       if state.get("critic_notes") else ""),
-            ), temperature=0.7, role="story")
-        except RuntimeError as e:
-            log(f"    [Story Editor] skipped ({e})")
-            return {"story_done": True}
-        if _style_problems(revised):  # keep the approved script if the polish broke structure
-            log("    [Story Editor] revision rejected (structure); keeping approved script")
+        notes = (f"\nThe channel's producer rejected the last version. Fix ALL of these:\n{state['critic_notes']}\n"
+                 if state.get("critic_notes") else "")
+        revised, problems = None, []
+        for _ in range(2):  # one retry with the exact structure problems, so the Critic's notes aren't lost
+            try:
+                revised = chat_json(cfg, "Reply with JSON only.", STORY.format(
+                    audience=ch["audience"], title=script.get("title") or state["plan"]["title"],
+                    format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
+                    facts=_fmt_facts(state["facts"]), scenes=numbered,
+                    notes=notes + ("\nYour last revision broke these rules, fix them too:\n"
+                                   + "\n".join(f"- {p}" for p in problems) if problems else ""),
+                ), temperature=0.7, role="story")
+            except RuntimeError as e:
+                log(f"    [Story Editor] skipped ({e})")
+                return {"story_done": True}
+            problems = _style_problems(revised)
+            if not problems:
+                break
+        if problems:  # keep the approved script if the polish still breaks structure
+            log(f"    [Story Editor] revision rejected ({'; '.join(problems)[:150]}); keeping approved script")
             return {"story_done": True}
         merged = {**script, "scenes": revised["scenes"], "title": revised.get("title") or script.get("title")}
         log(f"    [Story Editor] polished: {len(merged['scenes'])} scenes -> back to Fact-Checker")
