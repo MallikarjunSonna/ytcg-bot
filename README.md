@@ -10,11 +10,11 @@ An AI agent that writes, narrates, edits and uploads 2 Shorts a day on one conce
 | Voice | Kokoro TTS (open source, runs on CPU) |
 | Visuals | Full-screen 4K stock video from Pixabay (free key), colour-graded with crossfades |
 | Captions + video | FFmpeg (bundled via `imageio-ffmpeg`), rendered at 2160x3840 (4K vertical) |
-| Storage | PostgreSQL (history, scripts, logs) when `DATABASE_URL` is set; else `data/history.json` |
+| Storage | Hosted PostgreSQL on Neon (history, scripts, logs) via `DATABASE_URL`; else `data/history.json` |
 | Upload | YouTube Data API v3 |
 
 ## Docker (recommended locally)
-Needs Docker Desktop and the shared Postgres server (`C:/Users/ADMIN/postgres`, `docker compose up -d` there).
+Needs Docker Desktop. Data goes to the hosted PostgreSQL (Neon) in `DATABASE_URL` in `.env`.
 ```powershell
 docker compose build                  # after code changes
 docker compose run --rm ytcg run      # make + upload today's Shorts
@@ -52,6 +52,7 @@ Repository secrets (Settings → Secrets and variables → Actions):
 | `PIXABAY_API_KEY` | from `.env` |
 | `YT_CLIENT_SECRET` | full contents of `secrets/client_secret.json` |
 | `YT_TOKEN` | full contents of `secrets/token.json` |
+| `DATABASE_URL` | Neon connection string (same as in `.env`) |
 
 To run it immediately, open the Actions tab → **Daily Shorts** → **Run workflow**.
 

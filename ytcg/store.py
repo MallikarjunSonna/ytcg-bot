@@ -12,7 +12,7 @@ from datetime import datetime
 from .config import resolve
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS shorts (
+CREATE TABLE IF NOT EXISTS public.shorts (
     id          serial PRIMARY KEY,
     title       text NOT NULL,
     created     timestamp NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS shorts (
     script      jsonb,
     UNIQUE (title, created)
 );
-CREATE TABLE IF NOT EXISTS logs (
+CREATE TABLE IF NOT EXISTS public.logs (
     id       bigserial PRIMARY KEY,
     at       timestamptz NOT NULL DEFAULT now(),
     message  text NOT NULL
@@ -48,12 +48,12 @@ def _connect():
 def _upsert(conn, records: list[dict]) -> None:
     from psycopg.types.json import Jsonb
     sql = f"""
-        INSERT INTO shorts ({", ".join(_COLS)}) VALUES ({", ".join(["%s"] * len(_COLS))})
+        INSERT INTO public.shorts AS s ({", ".join(_COLS)}) VALUES ({", ".join(["%s"] * len(_COLS))})
         ON CONFLICT (title, created) DO UPDATE SET
             seconds = EXCLUDED.seconds, file = EXCLUDED.file, nasa_ids = EXCLUDED.nasa_ids,
-            video_id = COALESCE(EXCLUDED.video_id, shorts.video_id),
-            publish_at = COALESCE(EXCLUDED.publish_at, shorts.publish_at),
-            script = COALESCE(EXCLUDED.script, shorts.script)"""
+            video_id = COALESCE(EXCLUDED.video_id, s.video_id),
+            publish_at = COALESCE(EXCLUDED.publish_at, s.publish_at),
+            script = COALESCE(EXCLUDED.script, s.script)"""
     with conn.cursor() as cur:
         cur.executemany(sql, [(
             r["title"], r["created"], r.get("seconds"), r.get("file"), r.get("nasa_ids") or [],
@@ -73,7 +73,7 @@ def load_history(cfg) -> list[dict]:
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     with _connect() as conn:
         _upsert(conn, _json_history())  # pick up Shorts made by the cloud run
-        rows = conn.execute(f"SELECT {', '.join(_COLS)} FROM shorts ORDER BY created").fetchall()
+        rows = conn.execute(f"SELECT {', '.join(_COLS)} FROM public.shorts ORDER BY created").fetchall()
     history = []
     for row in rows:
         r = dict(zip(_COLS, row))
@@ -102,7 +102,7 @@ class DBLogHandler(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
-            self.conn.execute("INSERT INTO logs (at, message) VALUES (%s, %s)",
+            self.conn.execute("INSERT INTO public.logs (at, message) VALUES (%s, %s)",
                               (datetime.fromtimestamp(record.created).astimezone(), record.getMessage()))
         except Exception:
             self.handleError(record)
