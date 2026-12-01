@@ -2,7 +2,12 @@ name: Daily Shorts
 
 on:
   schedule:
-    - cron: "30 5 * * *"   # 05:30 UTC daily (11:00 IST, 00:30 US Eastern)
+    # GitHub delays or drops scheduled runs on free plans, so fire 4 times a day.
+    # Scheduled runs use --top-up: the first one that runs makes the Shorts, later ones exit in ~1 min.
+    - cron: "30 5 * * *"    # 05:30 UTC (11:00 IST) main run
+    - cron: "17 9 * * *"    # 09:17 UTC backup
+    - cron: "43 12 * * *"   # 12:43 UTC backup
+    - cron: "23 15 * * *"   # 15:23 UTC last backup (before the 17:00 UTC / 12:00 ET slot)
   workflow_dispatch:        # "Run workflow" button for manual runs
     inputs:
       count:
@@ -58,7 +63,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # hosted PostgreSQL (Neon); empty = data/history.json
-        run: python -m ytcg run --count "${{ inputs.count || '2' }}"
+        run: python -m ytcg run --count "${{ inputs.count || '2' }}" ${{ github.event_name == 'schedule' && '--top-up' || '' }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
         if: always()

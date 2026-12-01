@@ -26,6 +26,8 @@ def main() -> int:
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=None)
     run.add_argument("--now", action="store_true", help="publish immediately instead of scheduling")
+    run.add_argument("--top-up", action="store_true",
+                     help="only make enough Shorts to keep `count` scheduled ahead (safe to run many times a day)")
     args = parser.parse_args()
 
     cfg = load_config()
@@ -93,6 +95,20 @@ def main() -> int:
         return 0 if make_with_retries() else 1
 
     count = args.count or cfg["channel"]["shorts_per_day"]
+    if args.top_up:
+        # GitHub's cron is best-effort (runs get delayed or dropped), so the workflow fires several times
+        # a day. Each run only fills the gap: Shorts already scheduled for the future count toward today.
+        from datetime import datetime, timezone
+        from .store import load_history
+        now = datetime.now(timezone.utc)
+        upcoming = [h for h in load_history(cfg)
+                    if h.get("kind", "short") == "short" and h.get("video_id") and h.get("publish_at")
+                    and datetime.fromisoformat(str(h["publish_at"])) > now]
+        log(f"Top-up: {len(upcoming)} Short(s) already scheduled ahead, target {count}.")
+        count = max(0, count - len(upcoming))
+        if count == 0:
+            log("Nothing to do; today's Shorts are already scheduled.")
+            return 0
     failures = 0
     for n in range(count):
         log(f"=== Short {n + 1}/{count} ===")
