@@ -1,0 +1,1351 @@
+# Hindi Shorts topic bank: Indian mysteries, legends, haunted places, unexplained history, closed historical crime.
+# Every `wiki` title was checked against the English Wikipedia API on 2026-12-02 (exists, canonical title).
+# sensitivity: low = safe; medium = religious/communal/real-people angle -> narrate as legend/belief, no mockery, no claims as fact.
+topics:
+  # ---------------- HAUNTED PLACES ----------------
+  - id: bhangarh-fort
+    name: "Bhangarh Fort"
+    hindi: "भानगढ़ का किला"
+    category: haunted_place
+    hook: "The Archaeological Survey of India's own signboard forbids entry after sunset; legend blames a tantric's curse."
+    wiki: ["Bhangarh Fort", "Bhangarh"]
+    sensitivity: low
+  - id: kuldhara
+    name: "Kuldhara"
+    hindi: "कुलधरा गाँव"
+    category: haunted_place
+    hook: "An entire Paliwal village near Jaisalmer emptied in one night, and legend says they cursed it so no one could ever resettle."
+    wiki: ["Kuldhara"]
+    sensitivity: low
+  - id: shaniwar-wada
+    name: "Shaniwar Wada"
+    hindi: "शनिवार वाड़ा"
+    category: haunted_place
+    hook: "Teenage Peshwa Narayanrao was murdered inside in 1773; locals say his cry 'Kaka, mala vachva' still echoes on full-moon nights."
+    wiki: ["Shaniwar Wada", "Narayan Rao"]
+    sensitivity: low
+  - id: dumas-beach
+    name: "Dumas Beach, Surat"
+    hindi: "डुमस बीच"
+    category: haunted_place
+    hook: "A black-sand beach beside an old cremation ground where locals warn against walking after dark."
+    wiki: ["Dumas Beach"]
+    sensitivity: low
+  - id: agrasen-ki-baoli
+    name: "Agrasen Ki Baoli"
+    hindi: "अग्रसेन की बावली"
+    category: haunted_place
+    hook: "A 103-step stepwell hidden between Delhi office towers, where the steps sink into total darkness and rumours of 'black water' persist."
+    wiki: ["Agrasen Ki Baoli"]
+    sensitivity: low
+  - id: malcha-mahal
+    name: "Malcha Mahal"
+    hindi: "मालचा महल"
+    category: haunted_place
+    hook: "A 14th-century Tughlaq hunting lodge in a Delhi forest where a family claiming to be Awadh royalty lived in total isolation for decades."
+    wiki: ["Malcha Mahal"]
+    sensitivity: low
+  - id: dow-hill-kurseong
+    name: "Dow Hill, Kurseong"
+    hindi: "डाउ हिल, कर्सियांग"
+    category: haunted_place
+    hook: "Forest road near a 19th-century boarding school where woodcutters report a headless boy walking into the trees."
+    wiki: ["Dow Hill", "Kurseong"]
+    sensitivity: low
+  - id: savoy-hotel-mussoorie
+    name: "Savoy Hotel, Mussoorie"
+    hindi: "सवॉय होटल, मसूरी"
+    category: haunted_place
+    hook: "In 1911 a guest was found poisoned in a locked room; the unsolved case is said to have inspired Agatha Christie's first novel."
+    wiki: ["Savoy Hotel, Mussoorie"]
+    sensitivity: low
+  - id: barog-tunnel
+    name: "Barog Tunnel"
+    hindi: "बड़ोग सुरंग"
+    category: haunted_place
+    hook: "The engineer whose tunnel ends failed to meet was fined one rupee, took his own life, and the station still carries his name."
+    wiki: ["Barog railway station", "Kalka–Shimla Railway"]
+    sensitivity: low
+  - id: begunkodor-station
+    name: "Begunkodor Railway Station"
+    hindi: "बेगुनकोडोर रेलवे स्टेशन"
+    category: haunted_place
+    hook: "A West Bengal station effectively shut for over 40 years after staff reported a woman in white on the tracks."
+    wiki: ["Begunkodor railway station"]
+    sensitivity: low
+  - id: lothian-cemetery
+    name: "Lothian Cemetery, Delhi"
+    hindi: "लोथियन कब्रिस्तान, दिल्ली"
+    category: haunted_place
+    hook: "Delhi's oldest Christian cemetery, where a 'headless soldier' from 1857 is said to wander on new-moon nights."
+    wiki: ["Lothian Cemetery"]
+    sensitivity: low
+  - id: khooni-darwaza
+    name: "Khooni Darwaza"
+    hindi: "खूनी दरवाज़ा"
+    category: haunted_place
+    hook: "The 'Bloody Gate' where in 1857 two Mughal princes and a grandson were shot by a British officer; locals say its walls weep red."
+    wiki: ["Khooni Darwaza"]
+    sensitivity: low
+  - id: south-park-street-cemetery
+    name: "South Park Street Cemetery, Kolkata"
+    hindi: "साउथ पार्क स्ट्रीट कब्रिस्तान"
+    category: haunted_place
+    hook: "1767 colonial graveyard of pyramids and obelisks where visitors claim cameras fail and breathlessness strikes."
+    wiki: ["South Park Street Cemetery"]
+    sensitivity: low
+  - id: writers-building
+    name: "Writers' Building, Kolkata"
+    hindi: "राइटर्स बिल्डिंग, कोलकाता"
+    category: haunted_place
+    hook: "Seat of government where a 1930 revolutionary shoot-out happened, and night guards report footsteps in empty corridors."
+    wiki: ["Writers' Building"]
+    sensitivity: low
+  - id: viceregal-lodge
+    name: "Viceregal Lodge, Shimla"
+    hindi: "वाइसरीगल लॉज, शिमला"
+    category: haunted_place
+    hook: "Where India's Partition was discussed in 1945-47, and staff tell of footsteps of British officers still pacing the halls."
+    wiki: ["Viceregal Lodge"]
+    sensitivity: low
+  - id: dagshai-jail
+    name: "Dagshai Cantonment Jail"
+    hindi: "डगशाई जेल"
+    category: haunted_place
+    hook: "A 54-cell British jail in the hills where Irish mutineers were held, and visitors swear the cells still feel occupied."
+    wiki: ["Dagshai"]
+    sensitivity: low
+  - id: jamali-kamali
+    name: "Jamali Kamali"
+    hindi: "जमाली कमाली"
+    category: haunted_place
+    hook: "A 16th-century tomb in Mehrauli where two men lie side by side, and caretakers speak of slaps from unseen hands."
+    wiki: ["Jamali Kamali Mosque and Tomb"]
+    sensitivity: medium
+  - id: firoz-shah-kotla-djinns
+    name: "Firoz Shah Kotla Djinns"
+    hindi: "फ़िरोज़ शाह कोटला के जिन्न"
+    category: haunted_place
+    hook: "Every Thursday people leave handwritten letters for djinns inside a 14th-century Delhi fort ruin."
+    wiki: ["Feroz Shah Kotla"]
+    sensitivity: medium
+  - id: cellular-jail
+    name: "Cellular Jail, Kala Pani"
+    hindi: "सेल्युलर जेल, काला पानी"
+    category: haunted_place
+    hook: "A prison built so no inmate could ever see another, now said to echo with chains at night."
+    wiki: ["Cellular Jail"]
+    sensitivity: low
+  - id: ross-island
+    name: "Ross Island, Andaman"
+    hindi: "रॉस आइलैंड, अंडमान"
+    category: haunted_place
+    hook: "The 'Paris of the East' British headquarters, abandoned after a 1941 earthquake and swallowed by giant tree roots."
+    wiki: ["Ross Island, South Andaman district"]
+    sensitivity: low
+  - id: constantia-lucknow
+    name: "La Martinière College, Lucknow"
+    hindi: "कॉन्स्टेंशिया, लखनऊ"
+    category: haunted_place
+    hook: "A French adventurer had himself buried inside his own palace, which later became a school, so no one could sell it."
+    wiki: ["La Martinière College, Lucknow"]
+    sensitivity: low
+  - id: mehrangarh-curse
+    name: "Mehrangarh Fort Curse"
+    hindi: "मेहरानगढ़ का श्राप"
+    category: folk_legend
+    hook: "A hermit evicted from the hill cursed the fort with drought, and legend says a man named Rajaram was buried alive in its foundation to lift it."
+    wiki: ["Mehrangarh"]
+    sensitivity: low
+  - id: tughlaqabad-curse
+    name: "Curse of Tughlaqabad"
+    hindi: "तुगलकाबाद का श्राप"
+    category: folk_legend
+    hook: "'Ya rahe ujar, ya base Gujjar': the Sufi saint's curse said to have emptied a mighty fort within years of being built."
+    wiki: ["Tughlaqabad Fort"]
+    sensitivity: medium
+  - id: kiradu-temples
+    name: "Kiradu Temples"
+    hindi: "किराडू के मंदिर"
+    category: folk_legend
+    hook: "Legend says a sage cursed the town to turn to stone, and anyone who stays after sunset will too."
+    wiki: ["Kiradu temples"]
+    sensitivity: low
+  - id: talakad-curse
+    name: "Curse of Talakad"
+    hindi: "तलकाडु का श्राप"
+    category: folk_legend
+    hook: "A queen's 1610 curse buried a temple town under sand and, legend says, left Mysore's royal family without natural heirs for centuries."
+    wiki: ["Talakadu"]
+    sensitivity: low
+  - id: rani-roopmati
+    name: "Rani Roopmati of Mandu"
+    hindi: "रानी रूपमती, मांडू"
+    category: folk_legend
+    hook: "A singer-queen who took poison rather than be captured, whose pavilion still overlooks the Narmada valley."
+    wiki: ["Roopmati", "Mandu, Madhya Pradesh"]
+    sensitivity: low
+  # ---------------- UNEXPLAINED PLACES / NATURE ----------------
+  - id: roopkund-skeleton-lake
+    name: "Roopkund Skeleton Lake"
+    hindi: "रूपकुंड, कंकालों की झील"
+    category: unexplained_place
+    hook: "Hundreds of skeletons lie in a Himalayan lake at 5,000 m, and a 2019 DNA study found some came from the Mediterranean, 1,000 years apart."
+    wiki: ["Roopkund"]
+    sensitivity: low
+  - id: jatinga-birds
+    name: "Jatinga Bird Mystery"
+    hindi: "जतिंगा, पक्षियों का रहस्य"
+    category: nature_mystery
+    hook: "On foggy autumn nights in an Assam village, birds dive towards lights as if on purpose."
+    wiki: ["Jatinga"]
+    sensitivity: low
+  - id: kongka-la
+    name: "Kongka La"
+    hindi: "कोंगका ला दर्रा"
+    category: unexplained_place
+    hook: "A disputed, nearly unpatrolled India-China border pass that pilgrims and locals link to strange lights in the sky."
+    wiki: ["Kongka Pass"]
+    sensitivity: low
+  - id: lake-of-no-return
+    name: "Lake of No Return"
+    hindi: "लेक ऑफ़ नो रिटर्न"
+    category: unexplained_place
+    hook: "A lake near the Pangsau Pass where WWII planes are said to have vanished, and its name says the rest."
+    wiki: ["Lake of No Return", "Pangsau Pass"]
+    sensitivity: low
+  - id: magnetic-hill-ladakh
+    name: "Magnetic Hill, Ladakh"
+    hindi: "मैग्नेटिक हिल, लद्दाख"
+    category: unexplained_place
+    hook: "Cars in neutral appear to roll uphill on the Leh-Kargil highway; the real answer is an optical illusion."
+    wiki: ["Gravity hill"]
+    sensitivity: low
+  - id: kodinhi-twins
+    name: "Kodinhi, Village of Twins"
+    hindi: "कोडिन्ही, जुड़वाँ बच्चों का गाँव"
+    category: nature_mystery
+    hook: "A small Kerala village with a twin birth rate several times the national average, and no confirmed explanation."
+    wiki: ["Kodinhi"]
+    sensitivity: low
+  - id: shani-shingnapur
+    name: "Shani Shingnapur"
+    hindi: "शनि शिंगणापुर"
+    category: unexplained_place
+    hook: "A village where houses traditionally have no doors, because residents believe no thief would dare."
+    wiki: ["Shani Shingnapur"]
+    sensitivity: medium
+  - id: lonar-crater
+    name: "Lonar Crater Lake"
+    hindi: "लोनार झील"
+    category: nature_mystery
+    hook: "A lake made by a meteorite strike in Maharashtra whose water turned pink almost overnight in 2020."
+    wiki: ["Lonar Lake"]
+    sensitivity: low
+  - id: chir-batti
+    name: "Chir Batti Ghost Lights"
+    hindi: "चीर बत्ती, कच्छ की रहस्यमयी रोशनी"
+    category: nature_mystery
+    hook: "Glowing balls of light that float and chase travellers on Kutch's Banni grasslands at night."
+    wiki: ["Chir batti"]
+    sensitivity: low
+  - id: red-rain-kerala
+    name: "Kerala Red Rain"
+    hindi: "केरल की लाल बारिश"
+    category: nature_mystery
+    hook: "In 2001 blood-red rain fell on Kerala for weeks, and one physicist claimed the particles came from space."
+    wiki: ["Red rain in Kerala"]
+    sensitivity: low
+  - id: sambhar-bird-deaths
+    name: "Sambhar Lake Bird Deaths"
+    hindi: "सांभर झील, हज़ारों पक्षियों की मौत"
+    category: nature_mystery
+    hook: "In 2019 around 18,000 migratory birds died at India's largest salt lake within days."
+    wiki: ["Sambhar Salt Lake"]
+    sensitivity: low
+  - id: neelakurinji
+    name: "Strobilanthes kunthiana"
+    hindi: "नीलकुरिंजी, 12 साल में एक बार"
+    category: nature_mystery
+    hook: "A flower that turns whole hillsides blue only once every 12 years, and then vanishes."
+    wiki: ["Strobilanthes kunthiana"]
+    sensitivity: low
+  - id: loktak-phumdis
+    name: "Loktak Floating Islands"
+    hindi: "लोकटक झील के तैरते द्वीप"
+    category: nature_mystery
+    hook: "Manipur lake covered in floating islands, home to the world's only floating national park."
+    wiki: ["Loktak Lake"]
+    sensitivity: low
+  - id: living-root-bridges
+    name: "Living Root Bridges"
+    hindi: "जीवित जड़ों के पुल"
+    category: nature_mystery
+    hook: "Meghalaya's Khasi people grow bridges from living fig roots over generations, some said to be centuries old."
+    wiki: ["Living root bridge"]
+    sensitivity: low
+  - id: krem-liat-prah
+    name: "Krem Liat Prah"
+    hindi: "क्रेम लियात प्राह गुफा"
+    category: unexplained_place
+    hook: "India's longest natural cave runs for over 30 km under Meghalaya's hills, and much is still unmapped."
+    wiki: ["Krem Liat Prah"]
+    sensitivity: low
+  - id: kotumsar-cave
+    name: "Kotumsar Cave"
+    hindi: "कोटमसर गुफा"
+    category: nature_mystery
+    hook: "A dark cave in Bastar where fish have evolved without working eyes."
+    wiki: ["Kotumsar Cave"]
+    sensitivity: low
+  - id: belum-caves
+    name: "Belum Caves"
+    hindi: "बेलुम गुफाएँ"
+    category: unexplained_place
+    hook: "India's second-longest cave system, where pottery shows people lived inside thousands of years ago."
+    wiki: ["Belum Caves"]
+    sensitivity: low
+  - id: borra-caves
+    name: "Borra Caves"
+    hindi: "बोर्रा गुफाएँ"
+    category: unexplained_place
+    hook: "Local legend says a cow fell through a hole in the ground, and the search for it revealed a million-year-old cave."
+    wiki: ["Borra Caves"]
+    sensitivity: low
+  - id: gandikota
+    name: "Gandikota Gorge"
+    hindi: "गंडिकोटा, भारत का ग्रैंड कैन्यन"
+    category: unexplained_place
+    hook: "A fort sitting on the edge of a red gorge called India's Grand Canyon, with a granary that held grain for armies."
+    wiki: ["Gandikota"]
+    sensitivity: low
+  - id: kolar-gold-fields
+    name: "Kolar Gold Fields"
+    hindi: "कोलार गोल्ड फ़ील्ड्स"
+    category: lost_treasure
+    hook: "Some of the world's deepest gold mines, over 3 km down, abandoned in 2001 with the shafts flooding in darkness."
+    wiki: ["Kolar Gold Fields"]
+    sensitivity: low
+  - id: dhanushkodi
+    name: "Dhanushkodi Ghost Town"
+    hindi: "धनुषकोडी, भूतिया शहर"
+    category: unexplained_place
+    hook: "In one night in December 1964 a cyclone wiped out a town and swept a full passenger train into the sea."
+    wiki: ["Dhanushkodi", "1964 Rameswaram cyclone", "Pamban Bridge"]
+    sensitivity: low
+  - id: coringa-cyclone
+    name: "Coringa Port Disaster"
+    hindi: "कोरिंगा का विनाश"
+    category: historical_mystery
+    hook: "In 1839 a storm surge erased a busy Andhra port and killed an estimated 300,000 people."
+    wiki: ["Coringa"]
+    sensitivity: low
+  - id: lakhpat-ghost-town
+    name: "Lakhpat Ghost Town"
+    hindi: "लखपत, वीरान शहर"
+    category: unexplained_place
+    hook: "A Kutch port that once earned lakhs of koris a day emptied after an 1819 earthquake changed a river's course."
+    wiki: ["Lakhpat"]
+    sensitivity: low
+  - id: barren-island-volcano
+    name: "Barren Island Volcano"
+    hindi: "बैरन आइलैंड, भारत का ज्वालामुखी"
+    category: nature_mystery
+    hook: "India's only confirmed active volcano sits on an uninhabited island, where goats survive without fresh water."
+    wiki: ["Barren Island (Andaman Islands)"]
+    sensitivity: low
+  - id: north-sentinel-island
+    name: "North Sentinel Island"
+    hindi: "नॉर्थ सेंटिनल आइलैंड"
+    category: unexplained_place
+    hook: "One of the last places on Earth where an isolated people reject all outside contact, and India's law forbids visiting."
+    wiki: ["North Sentinel Island", "Sentinelese"]
+    sensitivity: medium
+  - id: kasar-devi
+    name: "Kasar Devi"
+    hindi: "कसार देवी"
+    category: unexplained_place
+    hook: "A Kumaon ridge that drew Swami Vivekananda and 1960s counterculture travellers, amid claims of an unusual magnetic field."
+    wiki: ["Kasar Devi"]
+    sensitivity: low
+  - id: gurudongmar-lake
+    name: "Gurudongmar Lake"
+    hindi: "गुरुडोंगमार झील"
+    category: mythology_mystery
+    hook: "A 5,000 m lake in Sikkim where locals believe one part never freezes because of a saint's blessing."
+    wiki: ["Gurudongmar Lake"]
+    sensitivity: medium
+  - id: khecheopalri-lake
+    name: "Khecheopalri Lake"
+    hindi: "खेचोपलरी झील"
+    category: folk_legend
+    hook: "A forest-ringed sacred lake where, it is said, birds pick up every fallen leaf so the water stays clean."
+    wiki: ["Khecheopalri Lake"]
+    sensitivity: low
+  - id: manikaran-hot-springs
+    name: "Manikaran Hot Springs"
+    hindi: "मणिकरण के गर्म कुंड"
+    category: nature_mystery
+    hook: "Springs beside an icy river are hot enough to cook rice, and a legend about Parvati's lost earring explains why."
+    wiki: ["Manikaran"]
+    sensitivity: low
+  - id: malana-village
+    name: "Malana Village"
+    hindi: "मलाणा गाँव"
+    category: unexplained_place
+    hook: "An isolated Himachal village with its own language and council, and a legend that its people descend from Alexander's soldiers."
+    wiki: ["Malana"]
+    sensitivity: low
+  - id: lamayuru-moonland
+    name: "Lamayuru Moonland"
+    hindi: "लामायुरु, चाँद जैसी धरती"
+    category: unexplained_place
+    hook: "Ladakh's oldest monastery stands over a landscape so lunar that legend says it was once a lake that a saint drained."
+    wiki: ["Lamayuru Monastery"]
+    sensitivity: low
+  - id: phugtal-monastery
+    name: "Phugtal Monastery"
+    hindi: "फुगताल मठ"
+    category: unexplained_place
+    hook: "A monastery built into a cliff cave in Zanskar, reachable only on foot, where monks have lived for over 2,500 years by tradition."
+    wiki: ["Phugtal Monastery"]
+    sensitivity: low
+  - id: gue-mummy
+    name: "Gue Mummy"
+    hindi: "ग्यू की ममी"
+    category: unexplained_place
+    hook: "A 500-year-old Buddhist monk in Spiti sits mummified upright, with hair and teeth still visible."
+    wiki: ["Sangha Tenzin"]
+    sensitivity: medium
+  - id: nohkalikai-falls
+    name: "Nohkalikai Falls"
+    hindi: "नोहकालिकाई झरना"
+    category: folk_legend
+    hook: "India's tallest plunge waterfall is named for Ka Likai, a mother whose tragic story Khasi elders still tell."
+    wiki: ["Nohkalikai Falls"]
+    sensitivity: low
+  - id: mande-burung
+    name: "Mande Barung"
+    hindi: "मांडे बुरुंग, गारो का हिममानव"
+    category: folk_legend
+    hook: "Meghalaya's Garo hills legend of a giant ape-man; villagers have reported footprints for decades."
+    wiki: ["Mande Barung"]
+    sensitivity: low
+  - id: yeti-himalaya
+    name: "The Yeti"
+    hindi: "येति, हिमालय का हिममानव"
+    category: folk_legend
+    hook: "In 2019 the Indian Army tweeted photos of giant 'Yeti footprints'; what science later found."
+    wiki: ["Yeti"]
+    sensitivity: low
+  # ---------------- ANCIENT TECH ----------------
+  - id: kailasa-temple
+    name: "Kailasa Temple, Ellora"
+    hindi: "कैलाश मंदिर, एलोरा"
+    category: ancient_tech
+    hook: "A complete multi-storey temple carved top-down out of a single rock, removing an estimated 200,000 tonnes of stone."
+    wiki: ["Kailasa Temple, Ellora", "Ellora Caves"]
+    sensitivity: low
+  - id: iron-pillar-delhi
+    name: "Iron Pillar of Delhi"
+    hindi: "दिल्ली का लौह स्तंभ"
+    category: ancient_tech
+    hook: "A 1,600-year-old iron pillar that has barely rusted, and IIT scientists explained why only in 2002."
+    wiki: ["Iron pillar of Delhi"]
+    sensitivity: low
+  - id: lepakshi-hanging-pillar
+    name: "Lepakshi Hanging Pillar"
+    hindi: "लेपाक्षी का लटकता खंभा"
+    category: ancient_tech
+    hook: "One pillar of a 16th-century temple does not fully touch the floor; visitors slide cloth beneath it."
+    wiki: ["Veerabhadra Temple, Lepakshi", "Lepakshi"]
+    sensitivity: low
+  - id: brihadisvara-capstone
+    name: "Brihadisvara Temple Capstone"
+    hindi: "बृहदेश्वर मंदिर का रहस्य"
+    category: ancient_tech
+    hook: "How did Chola builders in 1010 CE lift a capstone weighing tens of tonnes to the top of a 66 m granite tower?"
+    wiki: ["Brihadisvara Temple"]
+    sensitivity: low
+  - id: golconda-acoustics
+    name: "Golconda Fort Acoustics"
+    hindi: "गोलकोंडा किले की ताली"
+    category: ancient_tech
+    hook: "A handclap at the entrance gate can be heard at the hilltop pavilion about a kilometre away, an ancient alarm system."
+    wiki: ["Golconda"]
+    sensitivity: low
+  - id: gol-gumbaz-whispers
+    name: "Gol Gumbaz Whispering Gallery"
+    hindi: "गोल गुंबज की फुसफुसाती दीवारें"
+    category: ancient_tech
+    hook: "A whisper on one side of this 17th-century dome is heard clearly 37 m away, and a single clap echoes several times."
+    wiki: ["Gol Gumbaz"]
+    sensitivity: low
+  - id: hampi-musical-pillars
+    name: "Hampi Musical Pillars"
+    hindi: "हम्पी के संगीत वाले खंभे"
+    category: ancient_tech
+    hook: "Stone pillars in the Vittala temple ring with musical notes when tapped; the British reportedly cut one open to find out why."
+    wiki: ["Hampi"]
+    sensitivity: low
+  - id: barabar-caves
+    name: "Barabar Caves"
+    hindi: "बराबर की गुफाएँ"
+    category: ancient_tech
+    hook: "2,200-year-old caves cut into hard granite with walls polished like mirrors and an eerie echo."
+    wiki: ["Barabar Caves"]
+    sensitivity: low
+  - id: didarganj-yakshi
+    name: "Didarganj Yakshi"
+    hindi: "दीदारगंज यक्षी"
+    category: ancient_tech
+    hook: "In 1917 villagers found a statue on the Ganga's bank with a polish so glossy that experts still debate its age."
+    wiki: ["Didarganj Yakshi"]
+    sensitivity: low
+  - id: chaturbhuj-zero
+    name: "Oldest Zero, Gwalior"
+    hindi: "ग्वालियर का शून्य"
+    category: ancient_tech
+    hook: "A small temple in Gwalior Fort holds one of the oldest known inscriptions of zero as a written digit, from 876 CE."
+    wiki: ["Chaturbhuj Temple, Gwalior", "Gwalior Fort"]
+    sensitivity: low
+  - id: bhojeshwar-blueprints
+    name: "Bhojeshwar Unfinished Temple"
+    hindi: "भोजपुर का अधूरा मंदिर"
+    category: ancient_tech
+    hook: "An 11th-century temple abandoned mid-construction, with its architectural drawings still carved into nearby rocks."
+    wiki: ["Bhojeshwar Temple"]
+    sensitivity: low
+  - id: jantar-mantar-jaipur
+    name: "Jantar Mantar, Jaipur"
+    hindi: "जंतर मंतर, जयपुर"
+    category: ancient_tech
+    hook: "The world's largest stone sundial tells local time to about 2 seconds, built in the 1730s."
+    wiki: ["Jantar Mantar, Jaipur"]
+    sensitivity: low
+  - id: wootz-steel
+    name: "Wootz Steel"
+    hindi: "वुट्ज़ स्टील, भारत का जादुई लोहा"
+    category: ancient_tech
+    hook: "The legendary 'Damascus' swords were made from Indian steel whose exact recipe was lost for centuries."
+    wiki: ["Wootz steel"]
+    sensitivity: low
+  - id: sushruta-surgery
+    name: "Sushruta's Surgery"
+    hindi: "सुश्रुत, प्राचीन शल्य चिकित्सा"
+    category: ancient_tech
+    hook: "An ancient Indian text describes rebuilding a nose with a flap of cheek skin, a technique still named after India."
+    wiki: ["Sushruta Samhita"]
+    sensitivity: low
+  - id: kallanai-dam
+    name: "Kallanai Dam"
+    hindi: "कल्लनई बाँध"
+    category: ancient_tech
+    hook: "A dam built by Karikala Chola about 2,000 years ago is still in use on the Kaveri."
+    wiki: ["Kallanai Dam", "Karikala"]
+    sensitivity: low
+  - id: lothal-dockyard
+    name: "Lothal Dockyard"
+    hindi: "लोथल का बंदरगाह"
+    category: ancient_tech
+    hook: "A 4,500-year-old Harappan town in Gujarat may hold the world's oldest known dockyard."
+    wiki: ["Lothal"]
+    sensitivity: low
+  - id: dholavira-water
+    name: "Dholavira"
+    hindi: "धोलावीरा"
+    category: ancient_tech
+    hook: "A Harappan city in a desert saved every drop of rain in giant reservoirs, and had a huge 'signboard' of ten symbols."
+    wiki: ["Dholavira"]
+    sensitivity: low
+  - id: rani-ki-vav
+    name: "Rani ki Vav"
+    hindi: "रानी की वाव"
+    category: ancient_tech
+    hook: "A queen's seven-storey stepwell disappeared under river silt for centuries until excavations in the 1940s-80s."
+    wiki: ["Rani ki Vav"]
+    sensitivity: low
+  - id: chand-baori
+    name: "Chand Baori"
+    hindi: "चाँद बावड़ी, आभानेरी"
+    category: ancient_tech
+    hook: "About 3,500 steps zig-zag 13 storeys down into one of the deepest stepwells in India."
+    wiki: ["Chand Baori"]
+    sensitivity: low
+  - id: adalaj-stepwell
+    name: "Adalaj Stepwell"
+    hindi: "अडालज की वाव"
+    category: folk_legend
+    hook: "Legend says Queen Rudabai finished this stepwell for her rival and then jumped into it."
+    wiki: ["Adalaj Stepwell"]
+    sensitivity: low
+  - id: jhulta-minar
+    name: "Shaking Minarets of Ahmedabad"
+    hindi: "अहमदाबाद की झूलती मीनारें"
+    category: ancient_tech
+    hook: "Shake one minaret and the other trembles too; the British reportedly dismantled one to find out how and could not."
+    wiki: ["Sidi Bashir Mosque"]
+    sensitivity: low
+  - id: sun-temple-modhera
+    name: "Modhera Sun Temple"
+    hindi: "मोढेरा सूर्य मंदिर"
+    category: ancient_tech
+    hook: "An 11th-century temple aligned so the equinox sunrise lights up its sanctum."
+    wiki: ["Sun Temple, Modhera"]
+    sensitivity: low
+  - id: konark-magnet
+    name: "Konark Magnet Legend"
+    hindi: "कोणार्क का चुंबक"
+    category: ancient_tech
+    hook: "Sailors' legend of a giant lodestone atop the Sun Temple that pulled ships ashore, and the stone wheels that work as sundials."
+    wiki: ["Konark Sun Temple"]
+    sensitivity: low
+  - id: chausath-yogini-mitaoli
+    name: "Chausath Yogini Temple, Mitaoli"
+    hindi: "चौंसठ योगिनी मंदिर, मितावली"
+    category: ancient_tech
+    hook: "A circular 11th-century temple on a hill that many say resembles India's old Parliament House."
+    wiki: ["Chausath Yogini Temple, Mitaoli"]
+    sensitivity: low
+  - id: hoysaleswara-carvings
+    name: "Hoysaleswara Temple Carvings"
+    hindi: "होयसलेश्वर मंदिर की नक्काशी"
+    category: ancient_tech
+    hook: "Soapstone carvings so precise that no two of the hundreds of elephants on its frieze are identical."
+    wiki: ["Hoysaleswara Temple"]
+    sensitivity: low
+  - id: vaimanika-shastra
+    name: "Vaimānika Shāstra"
+    hindi: "वैमानिक शास्त्र"
+    category: ancient_tech
+    hook: "A 20th-century text claimed to describe ancient flying machines; IISc engineers tested its designs in 1974."
+    wiki: ["Vaimānika Shāstra", "Vimana"]
+    sensitivity: medium
+  # ---------------- ANCIENT / HISTORICAL MYSTERY ----------------
+  - id: indus-script
+    name: "Indus Script"
+    hindi: "सिंधु लिपि का रहस्य"
+    category: historical_mystery
+    hook: "Thousands of seals and not one deciphered word: the Harappan script is still unread."
+    wiki: ["Indus script", "Mohenjo-daro"]
+    sensitivity: low
+  - id: rakhigarhi-dna
+    name: "Rakhigarhi"
+    hindi: "राखीगढ़ी"
+    category: historical_mystery
+    hook: "The largest Harappan site in India, where the genome of a 4,500-year-old woman was sequenced."
+    wiki: ["Rakhigarhi"]
+    sensitivity: medium
+  - id: sinauli-chariots
+    name: "Sinauli Chariots"
+    hindi: "सिनौली के रथ"
+    category: historical_mystery
+    hook: "A 2018 dig in UP found Bronze Age burials with chariots, swords and a helmet, about 4,000 years old."
+    wiki: ["Sinauli"]
+    sensitivity: low
+  - id: keezhadi
+    name: "Keezhadi"
+    hindi: "कीझडी"
+    category: historical_mystery
+    hook: "A buried Sangam-era town in Tamil Nadu that is pushing back the dates of urban life in the south."
+    wiki: ["Keezhadi excavation site"]
+    sensitivity: low
+  - id: adichanallur-urns
+    name: "Adichanallur Burial Urns"
+    hindi: "आदिचनल्लूर के कलश"
+    category: historical_mystery
+    hook: "A field of ancient burial urns with skeletons inside, first dug by a German explorer in 1876."
+    wiki: ["Adichanallur"]
+    sensitivity: low
+  - id: bhimbetka
+    name: "Bhimbetka Rock Shelters"
+    hindi: "भीमबेटका की गुफाएँ"
+    category: historical_mystery
+    hook: "Paintings in these shelters may be among the oldest on the subcontinent, spotted by an archaeologist from a train in 1957."
+    wiki: ["Bhimbetka rock shelters"]
+    sensitivity: low
+  - id: edakkal-caves
+    name: "Edakkal caves"
+    hindi: "एडक्कल की गुफाएँ"
+    category: historical_mystery
+    hook: "Carvings in a Kerala cliff cleft were found by a British officer on a hunt in 1890 and may be thousands of years old."
+    wiki: ["Edakkal caves"]
+    sensitivity: low
+  - id: burzahom
+    name: "Burzahom"
+    hindi: "बुर्ज़होम"
+    category: historical_mystery
+    hook: "Neolithic Kashmiris buried dogs with their owners and drilled holes in human skulls."
+    wiki: ["Burzahom archaeological site"]
+    sensitivity: low
+  - id: unakoti
+    name: "Unakoti Rock Carvings"
+    hindi: "उनाकोटी"
+    category: mythology_mystery
+    hook: "Huge faces carved into a Tripura jungle; legend says the name means 'one less than a crore'."
+    wiki: ["Unakoti"]
+    sensitivity: low
+  - id: charaideo-maidams
+    name: "Charaideo Maidams"
+    hindi: "चराइदेव के मैदाम"
+    category: historical_mystery
+    hook: "Assam's royal burial mounds, called India's pyramids, where Ahom kings were buried with treasure and attendants."
+    wiki: ["Charaideo"]
+    sensitivity: low
+  - id: talatal-ghar
+    name: "Talatal Ghar"
+    hindi: "तलातल घर"
+    category: historical_mystery
+    hook: "An Ahom palace in Sivasagar with hidden lower storeys and legends of secret escape tunnels."
+    wiki: ["Talatal Ghar"]
+    sensitivity: low
+  - id: madan-kamdev
+    name: "Madan Kamdev Ruins"
+    hindi: "मदन कामदेव"
+    category: historical_mystery
+    hook: "Ruins of temples swallowed by Assam's jungle whose builders and destroyers are both unknown."
+    wiki: ["Madan Kamdev"]
+    sensitivity: low
+  - id: malinithan
+    name: "Malinithan"
+    hindi: "मालिनीथान"
+    category: mythology_mystery
+    hook: "Temple ruins on an Arunachal hilltop, linked by legend to Krishna and Rukmini's journey."
+    wiki: ["Malinithan"]
+    sensitivity: low
+  - id: chandraketugarh
+    name: "Chandraketugarh"
+    hindi: "चंद्रकेतुगढ़"
+    category: historical_mystery
+    hook: "A lost 2,000-year-old city near Kolkata whose real name and rulers nobody knows."
+    wiki: ["Chandraketugarh"]
+    sensitivity: low
+  - id: maluti-temples
+    name: "Maluti Temples"
+    hindi: "मलूटी के मंदिर"
+    category: historical_mystery
+    hook: "A Jharkhand village once had 108 terracotta temples built by kings, legend says, who were once farmers."
+    wiki: ["Maluti"]
+    sensitivity: low
+  - id: kesaria-stupa
+    name: "Kesaria Stupa"
+    hindi: "केसरिया स्तूप"
+    category: historical_mystery
+    hook: "What locals thought was a hill turned out to be one of the tallest Buddhist stupas in the world."
+    wiki: ["Kesaria stupa"]
+    sensitivity: low
+  - id: son-bhandar-caves
+    name: "Son Bhandar Caves"
+    hindi: "सोन भंडार गुफाएँ"
+    category: lost_treasure
+    hook: "A cave wall with an undeciphered inscription that legend says opens to King Bimbisara's gold."
+    wiki: ["Son Bhandar Caves", "Rajgir"]
+    sensitivity: low
+  - id: bateshwar-temples
+    name: "Bateshwar Temples"
+    hindi: "बटेश्वर मंदिर समूह"
+    category: historical_mystery
+    hook: "About 200 temples lay in rubble in Chambal's dacoit country until archaeologists pieced them back like a jigsaw."
+    wiki: ["Bateshwar Hindu temples, Madhya Pradesh"]
+    sensitivity: low
+  - id: heliodorus-pillar
+    name: "Heliodorus Pillar"
+    hindi: "हेलियोडोरस स्तंभ"
+    category: historical_mystery
+    hook: "A Greek ambassador erected this pillar in Vidisha around 110 BCE and called himself a devotee of Vasudeva."
+    wiki: ["Heliodorus pillar"]
+    sensitivity: low
+  - id: masrur-temples
+    name: "Masrur Rock-cut Temples"
+    hindi: "मसरूर के चट्टान मंदिर"
+    category: historical_mystery
+    hook: "A monolithic temple complex in Himachal that is called the 'Himalayan Pyramid', with a history no record explains."
+    wiki: ["Masrur Temples"]
+    sensitivity: low
+  - id: ajanta-rediscovery
+    name: "Ajanta Rediscovered"
+    hindi: "अजंता की खोज"
+    category: historical_mystery
+    hook: "Hidden for over a thousand years, the caves were found in 1819 by a British officer chasing a tiger."
+    wiki: ["Ajanta Caves"]
+    sensitivity: low
+  - id: poompuhar
+    name: "Poompuhar Underwater Ruins"
+    hindi: "पूम्पुहार, समुद्र में डूबा शहर"
+    category: historical_mystery
+    hook: "Sangam poems describe a great port city that the sea swallowed; divers have found structures offshore."
+    wiki: ["Poombuhar"]
+    sensitivity: low
+  - id: muziris
+    name: "Muziris"
+    hindi: "मुज़िरिस, खोया हुआ बंदरगाह"
+    category: historical_mystery
+    hook: "Rome's favourite Indian port vanished from maps, possibly after a great flood in 1341."
+    wiki: ["Muziris"]
+    sensitivity: low
+  - id: kumari-kandam
+    name: "Kumari Kandam"
+    hindi: "कुमारी कंदम"
+    category: mythology_mystery
+    hook: "Tamil tradition speaks of a lost continent south of Kanyakumari swallowed by the ocean."
+    wiki: ["Kumari Kandam"]
+    sensitivity: low
+  - id: krishnas-butterball
+    name: "Krishna's Butterball"
+    hindi: "कृष्ण की मक्खन गेंद"
+    category: unexplained_place
+    hook: "A 250-tonne boulder balanced on a slope in Mahabalipuram; a governor's 1908 attempt to move it with elephants failed."
+    wiki: ["Krishna's Butterball", "Mamallapuram"]
+    sensitivity: low
+  - id: dwarka-underwater
+    name: "Underwater Dwarka"
+    hindi: "समुद्र में डूबी द्वारका"
+    category: mythology_mystery
+    hook: "Marine archaeologists found stone structures off Gujarat's coast near the city tradition calls Krishna's Dwarka."
+    wiki: ["Dwarka", "Bet Dwarka"]
+    sensitivity: medium
+  - id: ram-setu
+    name: "Ram Setu"
+    hindi: "राम सेतु"
+    category: mythology_mystery
+    hook: "A 48 km chain of shoals between India and Sri Lanka that records say could be walked until the 15th century."
+    wiki: ["Adam's Bridge"]
+    sensitivity: medium
+  - id: sarasvati-river
+    name: "Lost Sarasvati River"
+    hindi: "लुप्त सरस्वती नदी"
+    category: mythology_mystery
+    hook: "A mighty river praised in the Rigveda that seems to have vanished; satellites trace dry channels in the Thar."
+    wiki: ["Saraswati River"]
+    sensitivity: medium
+  - id: syamantaka
+    name: "Syamantaka Jewel"
+    hindi: "स्यमंतक मणि"
+    category: mythology_mystery
+    hook: "A legendary jewel that produced gold every day; some even claim it became the Koh-i-Noor."
+    wiki: ["Syamantaka"]
+    sensitivity: medium
+  - id: ashwatthama
+    name: "Ashwatthama the Immortal"
+    hindi: "अश्वत्थामा, अमर योद्धा"
+    category: mythology_mystery
+    hook: "Cursed to wander until the end of the age; villagers near Asirgarh Fort say he still visits a temple at dawn."
+    wiki: ["Ashvatthama", "Asirgarh Fort"]
+    sensitivity: medium
+  - id: mount-kailash
+    name: "Mount Kailash"
+    hindi: "कैलाश पर्वत"
+    category: mythology_mystery
+    hook: "A peak that has never been climbed, revered by four religions, beside a sweet lake and a salty 'demon lake'."
+    wiki: ["Mount Kailash", "Lake Rakshastal"]
+    sensitivity: medium
+  - id: manimahesh-kailash
+    name: "Manimahesh Kailash"
+    hindi: "मणिमहेश कैलाश"
+    category: mythology_mystery
+    hook: "Locals say no climber has ever stood on its summit, and tell of a shepherd turned to stone for trying."
+    wiki: ["Manimahesh Kailash Peak"]
+    sensitivity: medium
+  - id: swargarohini
+    name: "Swargarohini, Stairway to Heaven"
+    hindi: "स्वर्गारोहिणी"
+    category: mythology_mystery
+    hook: "The Himalayan peak where legend says the Pandavas walked to heaven, beyond India's last village, Mana."
+    wiki: ["Swargarohini", "Mana, Chamoli"]
+    sensitivity: medium
+  - id: gyanganj
+    name: "Gyanganj / Siddhashrama"
+    hindi: "ज्ञानगंज, सिद्धाश्रम"
+    category: mythology_mystery
+    hook: "A hidden Himalayan land of immortal sages that seekers say cannot be found on any map."
+    wiki: ["Siddhashrama"]
+    sensitivity: medium
+  - id: patal-bhuvaneshwar
+    name: "Patal Bhuvaneshwar"
+    hindi: "पाताल भुवनेश्वर"
+    category: mythology_mystery
+    hook: "A narrow limestone cave in Uttarakhand where legend says the gods themselves are carved by nature."
+    wiki: ["Patal Bhuvaneshwar"]
+    sensitivity: medium
+  - id: chidambaram-secret
+    name: "Chidambara Rahasyam"
+    hindi: "चिदंबरम का रहस्य"
+    category: mythology_mystery
+    hook: "Behind a curtain in Chidambaram's sanctum lies the famous 'secret': a space that holds nothing visible."
+    wiki: ["Nataraja Temple, Chidambaram"]
+    sensitivity: medium
+  - id: nabakalebara
+    name: "Nabakalebara"
+    hindi: "नवकलेवर"
+    category: mythology_mystery
+    hook: "Every few years Puri's deities get new wooden bodies, and the 'Brahma padartha' is transferred by blindfolded priests at midnight."
+    wiki: ["Nabakalebara", "Jagannath Temple, Puri"]
+    sensitivity: medium
+  - id: bogar-navapashanam
+    name: "Bogar and Navapashanam"
+    hindi: "भोगर सिद्धर और नवपाषाण"
+    category: mythology_mystery
+    hook: "Tradition says the Siddha Bogar made Palani's idol from nine poisons combined into medicine."
+    wiki: ["Bogar"]
+    sensitivity: medium
+  - id: yaganti-nandi
+    name: "Yaganti Growing Nandi"
+    hindi: "यागंटी का बढ़ता नंदी"
+    category: mythology_mystery
+    hook: "Devotees say the stone Nandi at Yaganti keeps growing, and that crows never come to the temple."
+    wiki: ["Yaganti temple"]
+    sensitivity: medium
+  - id: kishkindha
+    name: "Kishkindha"
+    hindi: "किष्किंधा"
+    category: mythology_mystery
+    hook: "The boulder landscape around Hampi is traditionally identified with the monkey kingdom of the Ramayana."
+    wiki: ["Kishkindha", "Hampi"]
+    sensitivity: medium
+  - id: jwala-ji-flames
+    name: "Jwala Ji Eternal Flames"
+    hindi: "ज्वाला जी की अखंड ज्योति"
+    category: mythology_mystery
+    hook: "Flames have burned from rock fissures in Himachal for centuries with no visible fuel."
+    wiki: ["Jwala (goddess)"]
+    sensitivity: medium
+  # ---------------- FOLK LEGENDS / CREATURES ----------------
+  - id: churel
+    name: "Churel"
+    hindi: "चुड़ैल"
+    category: folk_legend
+    hook: "Folklore across North India says her feet point backwards, so her footprints lead you the wrong way."
+    wiki: ["Churel"]
+    sensitivity: low
+  - id: pichal-peri
+    name: "Pichal Peri"
+    hindi: "पिछल पेरी"
+    category: folk_legend
+    hook: "A backward-footed spirit of Himalayan folklore that lures travellers off mountain paths."
+    wiki: ["Pichal peri"]
+    sensitivity: low
+  - id: brahmarakshasa
+    name: "Brahmarakshasa"
+    hindi: "ब्रह्मराक्षस"
+    category: folk_legend
+    hook: "The ghost of a learned man who misused his knowledge, said to haunt peepal trees and quiz passers-by."
+    wiki: ["Brahmarakshasa"]
+    sensitivity: low
+  - id: vetala-vikram
+    name: "Vikram and Betaal"
+    hindi: "विक्रम और बेताल"
+    category: folk_legend
+    hook: "A king carries a corpse-spirit that tells a riddle each night, and if he knows the answer and stays silent, his head shatters."
+    wiki: ["Vetala", "Vetala Panchavimshati"]
+    sensitivity: low
+  - id: ichchhadhari-naag
+    name: "Ichchhadhari Naag"
+    hindi: "इच्छाधारी नाग"
+    category: folk_legend
+    hook: "The shape-shifting serpent who takes revenge for a murdered mate, a legend that birthed decades of films."
+    wiki: ["Nāga"]
+    sensitivity: low
+  - id: yakshi-kerala
+    name: "Yakshi of Kerala"
+    hindi: "केरल की यक्षी"
+    category: folk_legend
+    hook: "Kerala's most feared spirit asks travellers for lime (chunnam) on lonely roads; the legend of Kanjirottu Yakshi tells why."
+    wiki: ["Yakshini", "Kanjirottu Yakshi"]
+    sensitivity: low
+  - id: kuttichathan
+    name: "Kuttichathan"
+    hindi: "कुट्टीचातन"
+    category: folk_legend
+    hook: "A mischievous child-spirit of Kerala lore that throws stones and sets fires in houses where it is offended."
+    wiki: ["Kuttichathan"]
+    sensitivity: low
+  - id: mayong-black-magic
+    name: "Mayong, Land of Black Magic"
+    hindi: "मायोंग, काले जादू की धरती"
+    category: folk_legend
+    hook: "An Assam village famous for tales of people vanishing into thin air and men turned into animals."
+    wiki: ["Mayong"]
+    sensitivity: low
+  - id: bonbibi-sundarbans
+    name: "Bonbibi of the Sundarbans"
+    hindi: "सुंदरबन की बनबीबी"
+    category: folk_legend
+    hook: "In tiger country, honey collectors of every faith pray to Bonbibi before entering the forest."
+    wiki: ["Bonbibi", "Sundarbans"]
+    sensitivity: low
+  - id: khamba-thoibi
+    name: "Khamba and Thoibi"
+    hindi: "खंबा और थोइबी"
+    category: folk_legend
+    hook: "Manipur's legendary lovers: an orphan who fought a wild bull to win a princess."
+    wiki: ["Khamba and Thoibi"]
+    sensitivity: low
+  - id: onake-obavva
+    name: "Onake Obavva"
+    hindi: "ओनके ओबव्वा"
+    category: folk_legend
+    hook: "A water-carrier's wife killed enemy soldiers one by one with a pestle as they crawled through a hole in Chitradurga Fort."
+    wiki: ["Onake Obavva", "Chitradurga Fort"]
+    sensitivity: low
+  - id: om-banna
+    name: "Om Banna, Bullet Baba"
+    hindi: "ओम बन्ना, बुलेट बाबा"
+    category: folk_legend
+    hook: "Police impounded a crashed Royal Enfield twice and it reportedly returned to the crash spot both times."
+    wiki: ["Om Banna"]
+    sensitivity: low
+  - id: baba-harbhajan-singh
+    name: "Baba Harbhajan Singh"
+    hindi: "बाबा हरभजन सिंह"
+    category: folk_legend
+    hook: "Soldiers believe a sepoy who died in 1968 still guards the Nathu La border, and his room is kept ready."
+    wiki: ["Baba Harbhajan Singh", "Nathu La"]
+    sensitivity: medium
+  - id: karni-mata-rats
+    name: "Karni Mata Temple"
+    hindi: "करणी माता मंदिर"
+    category: unexplained_place
+    hook: "About 25,000 rats live in this temple and are revered; seeing a white one is considered very lucky."
+    wiki: ["Karni Mata Temple"]
+    sensitivity: medium
+  - id: golu-devta-letters
+    name: "Golu Devta Letters"
+    hindi: "गोलू देवता की चिट्ठियाँ"
+    category: folk_legend
+    hook: "Thousands of petitions, some on stamp paper, hang with bells at a Kumaon temple of the god of justice."
+    wiki: ["Golu Devata"]
+    sensitivity: medium
+  - id: shettihalli-church
+    name: "Shettihalli Floating Church"
+    hindi: "शेट्टीहल्ली का डूबता चर्च"
+    category: unexplained_place
+    hook: "A 19th-century church that disappears underwater every monsoon and reappears in summer."
+    wiki: ["Shettihalli Rosary Church"]
+    sensitivity: low
+  - id: simhasana-battisi
+    name: "Singhasan Battisi"
+    hindi: "सिंहासन बत्तीसी"
+    category: folk_legend
+    hook: "King Bhoja found Vikramaditya's buried throne, and each of its 32 statues refused to let him sit."
+    wiki: ["Singhasan Battisi", "Vikramaditya"]
+    sensitivity: low
+  - id: tansen-deepak-raag
+    name: "Tansen's Deepak Raag"
+    hindi: "तानसेन का दीपक राग"
+    category: folk_legend
+    hook: "Legend says Tansen sang a raga that lit lamps by itself and burned him from within."
+    wiki: ["Tansen"]
+    sensitivity: low
+  - id: rani-padmini
+    name: "Rani Padmini of Chittor"
+    hindi: "रानी पद्मिनी, चित्तौड़"
+    category: folk_legend
+    hook: "A queen known mostly from a poem written two centuries later; historians still debate if she existed."
+    wiki: ["Rani Padmini", "Chittor Fort"]
+    sensitivity: medium
+  - id: mastani
+    name: "Mastani"
+    hindi: "मस्तानी"
+    category: historical_mystery
+    hook: "Bajirao's warrior-consort died soon after him in 1740, and how she died is still unclear."
+    wiki: ["Mastani"]
+    sensitivity: medium
+  # ---------------- LOST TREASURE ----------------
+  - id: padmanabhaswamy-vault-b
+    name: "Padmanabhaswamy Vault B"
+    hindi: "पद्मनाभस्वामी मंदिर का तहखाना B"
+    category: lost_treasure
+    hook: "Vaults opened in 2011 revealed treasure worth crores, but Vault B remains sealed amid tradition and court cases."
+    wiki: ["Padmanabhaswamy Temple treasure", "Padmanabhaswamy Temple"]
+    sensitivity: medium
+  - id: jaigarh-treasure
+    name: "Jaigarh Fort Treasure Hunt"
+    hindi: "जयगढ़ किले का खज़ाना"
+    category: lost_treasure
+    hook: "In 1976 the government dug up Jaigarh Fort for months hunting a legendary Mughal-era treasure."
+    wiki: ["Jaigarh Fort"]
+    sensitivity: low
+  - id: koh-i-noor
+    name: "Koh-i-Noor"
+    hindi: "कोहिनूर"
+    category: lost_treasure
+    hook: "Mined in Andhra, passed through Mughal, Persian, Afghan and Sikh hands, and said to curse any man who wears it."
+    wiki: ["Koh-i-Noor", "Kollur Mine"]
+    sensitivity: low
+  - id: darya-i-noor
+    name: "Daria-i-Noor"
+    hindi: "दरिया-ए-नूर"
+    category: lost_treasure
+    hook: "Koh-i-Noor's 'sister' pink diamond, taken by Nadir Shah, now sits in Tehran's central bank vault."
+    wiki: ["Daria-i-Noor"]
+    sensitivity: low
+  - id: peacock-throne
+    name: "Peacock Throne"
+    hindi: "तख़्त-ए-ताऊस"
+    category: lost_treasure
+    hook: "Shah Jahan's jewel-covered throne was carried off in 1739 and then vanished; nobody knows where it is."
+    wiki: ["Peacock Throne"]
+    sensitivity: low
+  - id: jacob-diamond
+    name: "Jacob Diamond"
+    hindi: "जैकब डायमंड"
+    category: lost_treasure
+    hook: "One of the world's biggest diamonds was found in the Nizam's shoe and used as a paperweight."
+    wiki: ["Jacob Diamond", "Jewels of the Nizams of Hyderabad"]
+    sensitivity: low
+  - id: kumbhalgarh-wall
+    name: "Great Wall of Kumbhalgarh"
+    hindi: "कुंभलगढ़ की दीवार"
+    category: unexplained_place
+    hook: "A 36 km fort wall in Rajasthan, one of the longest in the world, with a legend of a voluntary human sacrifice behind it."
+    wiki: ["Kumbhalgarh"]
+    sensitivity: low
+  - id: hazarduari-fake-doors
+    name: "Hazarduari Palace"
+    hindi: "हज़ारदुआरी महल"
+    category: unexplained_place
+    hook: "A palace with 1,000 doors, of which about 100 are fake to confuse intruders."
+    wiki: ["Hazarduari Palace"]
+    sensitivity: low
+  - id: murud-janjira
+    name: "Murud-Janjira"
+    hindi: "मुरुड जंजीरा"
+    category: unexplained_place
+    hook: "A sea fort that Portuguese, British and even the Marathas tried and failed to conquer."
+    wiki: ["Murud-Janjira"]
+    sensitivity: low
+  - id: lohagarh-fort
+    name: "Lohagarh, the Iron Fort"
+    hindi: "लोहागढ़, अजेय किला"
+    category: historical_mystery
+    hook: "A mud-walled fort in Bharatpur that withstood the British East India Company's siege in 1805."
+    wiki: ["Lohagarh Fort"]
+    sensitivity: low
+  - id: kalinjar-fort
+    name: "Kalinjar Fort"
+    hindi: "कालिंजर का किला"
+    category: historical_mystery
+    hook: "A hill fort where Sher Shah Suri died from his own exploding cannon fire in 1545."
+    wiki: ["Kalinjar Fort"]
+    sensitivity: low
+  - id: rohtasgarh
+    name: "Rohtas Fort, India"
+    hindi: "रोहतासगढ़"
+    category: historical_mystery
+    hook: "A vast cliff-top fort in Bihar, said to have been taken by a trick involving palanquins full of soldiers."
+    wiki: ["Rohtas Fort, India"]
+    sensitivity: low
+  - id: taragarh-bundi
+    name: "Taragarh Fort, Bundi"
+    hindi: "तारागढ़ किला, बूंदी"
+    category: unexplained_place
+    hook: "A crumbling hill fort rumoured to hide tunnels running deep under the hill."
+    wiki: ["Taragarh Fort, Bundi"]
+    sensitivity: low
+  - id: daulatabad-fort
+    name: "Daulatabad Fort"
+    hindi: "दौलताबाद का किला"
+    category: historical_mystery
+    hook: "Muhammad bin Tughlaq ordered Delhi's population to march to this fort to make it the capital, then reversed it."
+    wiki: ["Daulatabad Fort"]
+    sensitivity: low
+  - id: black-taj-mahal
+    name: "Black Taj Mahal"
+    hindi: "काला ताजमहल"
+    category: historical_mystery
+    hook: "A traveller's story says Shah Jahan planned a black marble twin across the Yamuna; the evidence says otherwise."
+    wiki: ["Black Taj Mahal"]
+    sensitivity: low
+  - id: fatehpur-sikri
+    name: "Fatehpur Sikri"
+    hindi: "फ़तेहपुर सीकरी"
+    category: historical_mystery
+    hook: "Akbar's grand capital was abandoned around 14 years after it was built, and the reason is still argued over."
+    wiki: ["Fatehpur Sikri"]
+    sensitivity: low
+  - id: bhool-bhulaiya
+    name: "Bhool Bhulaiya, Lucknow"
+    hindi: "भूल भुलैया, लखनऊ"
+    category: unexplained_place
+    hook: "A maze of about 1,000 passages inside the Bara Imambara, built as famine relief, where guides warn you never to go alone."
+    wiki: ["Bara Imambara"]
+    sensitivity: low
+  # ---------------- SECRET SOCIETY ----------------
+  - id: nine-unknown-men
+    name: "The Nine Unknown Men"
+    hindi: "अशोक के नौ अज्ञात पुरुष"
+    category: secret_society
+    hook: "A 1923 novel created the legend of Ashoka's secret society guarding dangerous knowledge; how fiction became 'history'."
+    wiki: ["The Nine Unknown"]
+    sensitivity: low
+  - id: thuggee-cult
+    name: "The Thuggee"
+    hindi: "ठग, भारत का सबसे खतरनाक गिरोह"
+    category: secret_society
+    hook: "Travellers' gangs that befriended victims on the road and strangled them with a scarf; the British built a department to hunt them."
+    wiki: ["Thuggee"]
+    sensitivity: medium
+  # ---------------- HISTORICAL MYSTERY (MODERN) ----------------
+  - id: netaji-death-mystery
+    name: "Netaji's Disappearance"
+    hindi: "नेताजी सुभाष चंद्र बोस की मौत का रहस्य"
+    category: historical_mystery
+    hook: "Three government inquiries, two different answers about 1945, and a Faizabad hermit some believed was Netaji."
+    wiki: ["Death of Subhas Chandra Bose", "Bhagwanji"]
+    sensitivity: medium
+  - id: shastri-tashkent
+    name: "Shastri's Death in Tashkent"
+    hindi: "लाल बहादुर शास्त्री, ताशकंद का रहस्य"
+    category: historical_mystery
+    hook: "Hours after signing a peace deal in 1966, the Prime Minister died in Tashkent and no post-mortem was done."
+    wiki: ["Lal Bahadur Shastri", "Tashkent Declaration"]
+    sensitivity: medium
+  - id: nanda-devi-plutonium
+    name: "Nanda Devi's Lost Nuclear Device"
+    hindi: "नंदा देवी का खोया परमाणु उपकरण"
+    category: historical_mystery
+    hook: "In 1965 a CIA-backed team left a plutonium-powered spy device on Nanda Devi; it was swept away and never found."
+    wiki: ["India–United States espionage on Nanda Devi", "Nanda Devi"]
+    sensitivity: low
+  - id: bombay-explosion-1944
+    name: "1944 Bombay Docks Explosion"
+    hindi: "1944 बॉम्बे डॉक विस्फोट"
+    category: historical_mystery
+    hook: "A burning ship carrying explosives and gold blew up; gold bars rained over Bombay and some were found decades later."
+    wiki: ["1944 Bombay explosion", "SS Fort Stikine"]
+    sensitivity: low
+  - id: kalianwala-khu
+    name: "Kalianwala Khu Well"
+    hindi: "कालियांवाला खू"
+    category: historical_mystery
+    hook: "Remains of 1857 sepoys lay in a Punjab well for over 150 years until a 2014 excavation."
+    wiki: ["Shaheedan da Khu"]
+    sensitivity: medium
+  - id: black-hole-of-calcutta
+    name: "Black Hole of Calcutta"
+    hindi: "ब्लैक होल ऑफ़ कलकत्ता"
+    category: historical_mystery
+    hook: "A 1756 story of 146 prisoners in a tiny cell made history books, but historians question its numbers."
+    wiki: ["Black Hole of Calcutta"]
+    sensitivity: low
+  - id: nana-sahib-vanished
+    name: "Nana Sahib Vanishes"
+    hindi: "नाना साहेब कहाँ गायब हुए?"
+    category: historical_mystery
+    hook: "A leader of the 1857 revolt disappeared into Nepal's jungle; sightings were reported for decades."
+    wiki: ["Nana Saheb Peshwa II", "Siege of Cawnpore"]
+    sensitivity: low
+  - id: rock-garden-chandigarh
+    name: "Nek Chand's Secret Garden"
+    hindi: "नेक चंद का गुप्त बगीचा"
+    category: historical_mystery
+    hook: "A road inspector secretly built a sculpture kingdom from waste in a forest for 18 years before it was discovered."
+    wiki: ["Rock Garden of Chandigarh", "Nek Chand"]
+    sensitivity: low
+  - id: stilwell-road
+    name: "Stilwell Road"
+    hindi: "स्टिलवेल रोड"
+    category: historical_mystery
+    hook: "A WWII road through Assam's jungles where so many workers died it was nicknamed 'a man a mile'."
+    wiki: ["Ledo Road", "Pangsau Pass"]
+    sensitivity: low
+  - id: tipus-tiger
+    name: "Tipu's Tiger"
+    hindi: "टीपू का बाघ"
+    category: historical_mystery
+    hook: "A life-size wooden tiger mauling a European soldier, with a hidden organ inside that makes him scream."
+    wiki: ["Tipu's Tiger"]
+    sensitivity: low
+  - id: aditha-karikalan
+    name: "Murder of Aditha Karikalan"
+    hindi: "आदित्य करिकालन की हत्या"
+    category: true_crime_historical
+    hook: "A Chola crown prince was assassinated around 969 CE, and a 1,000-year-old inscription names the killers but not who ordered it."
+    wiki: ["Aditha Karikalan"]
+    sensitivity: low
+  # ---------------- TRUE CRIME (HISTORICAL, CLOSED) ----------------
+  - id: thug-behram
+    name: "Thug Behram"
+    hindi: "ठग बहराम"
+    category: true_crime_historical
+    hook: "Often called one of history's most prolific killers, this Thuggee leader used a yellow scarf with a coin tied in it."
+    wiki: ["Thug Behram", "Thuggee"]
+    sensitivity: medium
+  - id: sultana-daku
+    name: "Sultana Daku"
+    hindi: "सुल्ताना डाकू"
+    category: true_crime_historical
+    hook: "A 1920s dacoit of the Terai who the British hunted with a special force, hanged in 1924 and turned into folk hero."
+    wiki: ["Sultana Daku"]
+    sensitivity: low
+  - id: man-singh-dacoit
+    name: "Dacoit Man Singh"
+    hindi: "डाकू मान सिंह"
+    category: true_crime_historical
+    hook: "A Chambal dacoit blamed for over 1,000 robberies and still worshipped in a village temple."
+    wiki: ["Man Singh (dacoit)"]
+    sensitivity: low
+  - id: paan-singh-tomar
+    name: "Paan Singh Tomar"
+    hindi: "पान सिंह तोमर"
+    category: true_crime_historical
+    hook: "A national steeplechase champion and soldier who became a Chambal rebel after a land dispute, killed in 1981."
+    wiki: ["Paan Singh Tomar"]
+    sensitivity: low
+  - id: nanavati-case
+    name: "Nanavati Case"
+    hindi: "नानावटी केस"
+    category: true_crime_historical
+    hook: "A naval officer shot his wife's lover in 1959, a jury acquitted him, and the case helped end jury trials in India."
+    wiki: ["K. M. Nanavati v. State of Maharashtra"]
+    sensitivity: low
+  - id: raman-raghav
+    name: "Raman Raghav"
+    hindi: "रमन राघव"
+    category: true_crime_historical
+    hook: "In the 1960s Bombay's pavement-dwellers slept in fear of a killer who struck with an iron bar at night."
+    wiki: ["Raman Raghav"]
+    sensitivity: medium
+  - id: auto-shankar
+    name: "Auto Shankar"
+    hindi: "ऑटो शंकर"
+    category: true_crime_historical
+    hook: "A Madras auto driver turned gang leader whose case in the 1980s exposed police links, ending in a 1995 hanging."
+    wiki: ["Auto Shankar"]
+    sensitivity: medium
+  - id: stoneman-murders
+    name: "The Stoneman Murders"
+    hindi: "स्टोनमैन हत्याकांड"
+    category: true_crime_historical
+    hook: "In the 1980s, a killer crushed sleeping pavement dwellers with stones in Bombay and Calcutta and was never identified."
+    wiki: ["The Stoneman Murders"]
+    sensitivity: medium
+  - id: joshi-abhyankar
+    name: "Joshi-Abhyankar Murders"
+    hindi: "जोशी-अभ्यंकर हत्याकांड"
+    category: true_crime_historical
+    hook: "In 1976-77 four art students terrorised Pune with a string of murders; the case ended with hangings in 1983."
+    wiki: ["Joshi-Abhyankar serial murders"]
+    sensitivity: medium
+  - id: savoy-garnett-orme
+    name: "Savoy Poisoning Case, 1911"
+    hindi: "सवॉय होटल ज़हर कांड, 1911"
+    category: true_crime_historical
+    hook: "A spiritualist found dead of prussic acid in a locked room; her doctor was tried, but the case was never solved."
+    wiki: ["Savoy Hotel, Mussoorie"]
+    sensitivity: low
+  # ---------------- MAN-EATERS ----------------
+  - id: champawat-tiger
+    name: "Champawat Man-eater"
+    hindi: "चंपावत की आदमखोर बाघिन"
+    category: true_crime_historical
+    hook: "A tigress blamed for 436 deaths across Nepal and Kumaon, until Jim Corbett ended it in 1907."
+    wiki: ["Champawat Tiger"]
+    sensitivity: low
+  - id: leopard-rudraprayag
+    name: "Leopard of Rudraprayag"
+    hindi: "रुद्रप्रयाग का आदमखोर तेंदुआ"
+    category: true_crime_historical
+    hook: "For eight years a leopard stalked a pilgrim road to Kedarnath; Corbett spent months hunting it."
+    wiki: ["Leopard of Rudraprayag"]
+    sensitivity: low

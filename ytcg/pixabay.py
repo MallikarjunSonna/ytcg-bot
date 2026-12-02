@@ -60,19 +60,30 @@ def _stem(word: str) -> str:
     return word[:-1] if word.endswith("s") and len(word) > 3 else word
 
 
-def _space_strength(hit: dict) -> int:
-    """How many distinct space concepts a clip is tagged with (star/stars/starry count once)."""
+# The original channel's theme. Other channels pass their own (`visuals:` in their config).
+SPACE_THEME = {"tags": SPACE_TAGS, "nature": NATURE_TAGS, "off": OFF_TOPIC_TAGS, "min": 2}
+
+
+def theme_from_cfg(vis: dict | None) -> dict:
+    if not vis or not vis.get("theme_tags"):
+        return SPACE_THEME
+    return {"tags": set(vis["theme_tags"]), "nature": set(vis.get("scene_tags", [])),
+            "off": set(vis.get("off_topic_tags", [])), "min": int(vis.get("min_theme_tags", 1))}
+
+
+def _space_strength(hit: dict, theme: dict = SPACE_THEME) -> int:
+    """How many distinct on-theme concepts a clip is tagged with (star/stars/starry count once)."""
     tags = {_stem(t) for t in re.findall(r"[a-z]+", hit.get("tags", "").lower())}
-    penalty = 2 * len({_stem(t) for t in OFF_TOPIC_TAGS} & tags) + len({_stem(t) for t in CHEESY_TAGS} & tags)
-    return len({_stem(t) for t in SPACE_TAGS} & tags) - penalty
+    penalty = 2 * len({_stem(t) for t in theme["off"]} & tags) + len({_stem(t) for t in CHEESY_TAGS} & tags)
+    return len({_stem(t) for t in theme["tags"]} & tags) - penalty
 
 
-def _on_theme(hit: dict, words: list[str]) -> bool:
+def _on_theme(hit: dict, words: list[str], theme: dict = SPACE_THEME) -> bool:
     """Real space footage carries 2+ distinct space tags (a fishpond or "five star reviews" has at most one);
     Earth-nature footage passes when it shows what the scene asked for (e.g. "ocean waves")."""
     tags = {_stem(t) for t in re.findall(r"[a-z]+", hit.get("tags", "").lower())}
     asked = {_stem(w) for w in words}
-    return _space_strength(hit) >= 2 or bool({_stem(t) for t in NATURE_TAGS} & asked & tags)
+    return _space_strength(hit, theme) >= theme["min"] or bool({_stem(t) for t in theme["nature"]} & asked & tags)
 
 
 def _best_file(hit: dict) -> dict | None:
@@ -81,7 +92,7 @@ def _best_file(hit: dict) -> dict | None:
     return max(files, key=lambda f: f.get("width", 0) * f.get("height", 0), default=None)
 
 
-def _score(hit: dict, ratio: float = 9 / 16) -> tuple:
+def _score(hit: dict, ratio: float = 9 / 16, theme: dict = SPACE_THEME) -> tuple:
     """Rank clips: clearly-space footage, then sharp on the target frame (`ratio` = width/height),
     then real camera footage over animation, then pixel count and popularity."""
     f = _best_file(hit) or {}
@@ -89,11 +100,12 @@ def _score(hit: dict, ratio: float = 9 / 16) -> tuple:
     # Pixels left after center-cropping to the target frame - what actually ends up on screen.
     vis_w, vis_h = min(w, h * ratio), min(h, w / ratio)
     real = 1 if hit.get("type") == "film" else 0
-    return (min(_space_strength(hit), 3), min(vis_w, vis_h) >= 1080, real, vis_w * vis_h, hit.get("likes", 0))
+    return (min(_space_strength(hit, theme), 3), min(vis_w, vis_h) >= 1080, real, vis_w * vis_h, hit.get("likes", 0))
 
 
 def fetch_video(query: str, dest: Path, used: set[str], min_seconds: float,
-                need: int = 2, min_width: int = 1920, ratio: float = 9 / 16) -> Path | None:
+                need: int = 2, min_width: int = 1920, ratio: float = 9 / 16,
+                theme: dict = SPACE_THEME) -> Path | None:
     """Download the sharpest relevant Pixabay clip for `query` that is at least `min_seconds` long.
 
     `need` = how many key words of the query must appear in the clip's tags.
@@ -109,9 +121,9 @@ def fetch_video(query: str, dest: Path, used: set[str], min_seconds: float,
     r.raise_for_status()
     hits = [h for h in r.json().get("hits", [])
             if f"pixabay-v{h['id']}" not in used and h.get("duration", 0) >= min_seconds
-            and _relevant(h, words, need) and _on_theme(h, words)
+            and _relevant(h, words, need) and _on_theme(h, words, theme)
             and (_best_file(h) or {}).get("width", 0) >= min_width]
-    hits.sort(key=lambda h: _score(h, ratio), reverse=True)
+    hits.sort(key=lambda h: _score(h, ratio, theme), reverse=True)
     for h in hits[:5]:
         choice = _best_file(h)
         try:

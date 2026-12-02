@@ -1,5 +1,6 @@
 """CLI:
-  python -m ytcg auth              one-time YouTube login
+  python -m ytcg [--channel NAME] <command>   NAME = cosmos (default, config.yaml) or channels/NAME.yaml
+  python -m ytcg auth              one-time YouTube login (pick the channel's Google/brand account)
   python -m ytcg make              make one Short (no upload)
   python -m ytcg run [--count N]   make N Shorts and upload them (daily job)
   python -m ytcg channel           apply channel description/keywords/language/country from config
@@ -17,6 +18,7 @@ from .store import DBLogHandler, db_url
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="ytcg")
+    parser.add_argument("--channel", default=None, help="channel overlay in channels/<name>.yaml (default: cosmos)")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth")
     sub.add_parser("make")
@@ -29,8 +31,13 @@ def main() -> int:
     run.add_argument("--top-up", action="store_true",
                      help="only make enough Shorts to keep `count` scheduled ahead (safe to run many times a day)")
     args = parser.parse_args()
+    for stream in (sys.stdout, sys.stderr):  # Hindi titles/logs on a Windows (cp1252) console
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
 
-    cfg = load_config()
+    cfg = load_config(channel=args.channel)
     if db_url():
         logging.basicConfig(level=logging.INFO, handlers=[DBLogHandler()])  # logs table in Postgres
     else:
@@ -38,9 +45,11 @@ def main() -> int:
         logging.basicConfig(filename=ROOT / "logs" / "ytcg.log", level=logging.INFO,
                             format="%(asctime)s %(message)s")
 
+    tag = "" if cfg["channel"]["id"] == "cosmos" else f"[{cfg['channel']['id']}] "
+
     def log(msg: str) -> None:
         print(msg, flush=True)
-        logging.info(msg)
+        logging.info(tag + msg)
 
     if args.cmd == "auth":
         from .upload import authorize
@@ -54,6 +63,9 @@ def main() -> int:
         log(f"Channel settings + banner applied to '{info['title']}' ({info['id']}); playlist {info['playlist']}.")
         return 0
     if args.cmd == "long":
+        if not cfg.get("long", {}).get("enabled", True):
+            log("Long-form is not enabled for this channel yet.")
+            return 0
         from .longform import make_long, upload_long
         for attempt in range(2):
             try:

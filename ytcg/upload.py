@@ -82,8 +82,8 @@ def upload(cfg: dict, video_path, meta: dict, publish_at: datetime | None,
             "description": meta["description"],
             "tags": meta["tags"],
             "categoryId": up["category_id"],
-            "defaultLanguage": "en",
-            "defaultAudioLanguage": "en",
+            "defaultLanguage": up.get("language", "en"),
+            "defaultAudioLanguage": up.get("language", "en"),
         },
         "status": status,
     }
@@ -119,7 +119,8 @@ def ensure_playlist(cfg: dict, youtube=None, pl: dict | None = None) -> str:
         if item["snippet"]["title"] == pl["title"]:
             return item["id"]
     return youtube.playlists().insert(part="snippet,status", body={
-        "snippet": {"title": pl["title"], "description": pl["description"], "defaultLanguage": "en"},
+        "snippet": {"title": pl["title"], "description": pl["description"],
+                    "defaultLanguage": cfg["upload"].get("language", "en")},
         "status": {"privacyStatus": "public"},
     }).execute()["id"]
 
@@ -133,7 +134,7 @@ def setup_channel(cfg: dict) -> dict:
     branding.setdefault("channel", {}).update({
         "description": ch["description"].strip(),
         "keywords": " ".join(f'"{k}"' if " " in k else k for k in ch["keywords"]),
-        "defaultLanguage": "en",
+        "defaultLanguage": cfg["upload"].get("language", "en"),
         "country": ch["country"],
     })
     banner = resolve(ch.get("banner", ""))

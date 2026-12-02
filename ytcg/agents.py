@@ -19,8 +19,11 @@ import random
 import re
 from typing import Callable, TypedDict
 
+import yaml
 from langgraph.graph import END, StateGraph
 
+from . import prompts_hi
+from .config import resolve
 from .llm import chat_json
 from .research import wikipedia
 
@@ -54,6 +57,10 @@ class State(TypedDict, total=False):
     critic_notes: str
     critic_avg: float
     critic_best: float
+    used_topics: list[str]  # topic-bank ids already made into videos
+    rejected_ids: list[str]
+    series: dict  # {"part": 1|2} for two-part stories
+    hindi: dict  # the Hindi Adapter's version of the approved English script
 
 
 PLANNER = """You plan videos for a faceless YouTube Shorts channel.
@@ -239,27 +246,60 @@ BANNED_OPENERS = re.compile(
     re.I)
 
 
-def banned_opener(text: str) -> bool:
-    return bool(BANNED_OPENERS.match(str(text)))
+def banned_opener(text: str, cfg: dict | None = None) -> bool:
+    pattern = _rules(cfg)["banned_openers"] if cfg else None
+    regex = re.compile(pattern, re.I) if pattern else BANNED_OPENERS
+    return bool(regex.match(str(text)))
 
 
-def _style_problems(script: dict) -> list[str]:
+# Per-channel script rules (`script:` in config); these defaults are the original English channel's.
+SCRIPT_DEFAULTS = {"prompts": "en", "units": "us", "scenes": [6, 9], "words": [100, 135],
+                   "word_slack": [5, 10], "banned_openers": None, "latin_allowed": True}
+
+
+def _rules(cfg: dict | None) -> dict:
+    return {**SCRIPT_DEFAULTS, **((cfg or {}).get("script") or {})}
+
+
+class _Pack:
+    """The prompt set a channel's agents use (`script.prompts`: "en" = this module, "hi" = prompts_hi)."""
+
+    def __init__(self, name: str):
+        src = prompts_hi if name == "hi" else None
+        for key in ("PLANNER", "RESEARCHER", "WRITER", "CHECKER", "EDITOR", "STORY", "CRITIC"):
+            setattr(self, key, getattr(src, key) if src else globals()[key])
+        self.hindi = src is not None
+
+
+_LATIN = re.compile(r"[A-Za-z]{2,}")
+
+
+def _style_problems(script: dict, cfg: dict | None = None) -> list[str]:
     """Cheap rule checks that don't need an LLM."""
+    r = _rules(cfg)
+    (s_min, s_max), (w_min, w_max), (lo, hi) = r["scenes"], r["words"], r["word_slack"]
     scenes = script.get("scenes") or []
-    if scenes and banned_opener(scenes[0].get("text", "")):
-        problems_open = ["Scene 1 starts with a banned cliché opener (Imagine / Picture this / What if / Did you know"
-                         " / Have you ever...). Rewrite the hook to start mid-action."]
+    if scenes and banned_opener(scenes[0].get("text", ""), cfg):
+        problems_open = ["Scene 1 starts with a banned cliché opener (a greeting or 'Imagine / What if / Did you know'"
+                         " style line). Rewrite the hook to start mid-scene."]
     else:
         problems_open = []
     words = sum(len(str(s.get("text", "")).split()) for s in scenes)
     problems = problems_open
-    if not 6 <= len(scenes) <= 9:
-        problems.append(f"Use 6 to 9 scenes (you used {len(scenes)}).")
-    if not 95 <= words <= 145:
-        problems.append(f"Total narration must be 100-135 words (you used {words}).")
+    if not s_min <= len(scenes) <= s_max:
+        problems.append(f"Use {s_min} to {s_max} scenes (you used {len(scenes)}).")
+    if not w_min - lo <= words <= w_max + hi:
+        problems.append(f"Total narration must be {w_min}-{w_max} words (you used {words}).")
     text = " ".join(str(s.get("text", "")) for s in scenes)
     if _HASHTAG.search(text):
         problems.append("Remove hashtags from narration.")
+    if not r["latin_allowed"] and _LATIN.search(text):
+        problems.append("Narration must be in Devanagari only; write English words in Devanagari "
+                        f"(found: {', '.join(sorted(set(_LATIN.findall(text)))[:5])}).")
+    if r.get("english_only") and re.search("[ऀ-ॿ]", text):
+        problems.append("Write the narration in English only (no Hindi); a separate adapter makes the Hindi.")
+    if not r.get("digits_allowed", True) and re.search(r"\d", text):
+        problems.append("Write every number in Hindi words, not digits.")
     texts = [str(s.get("text", "")) for s in scenes]
     for i in range(len(texts)):
         for j in range(i + 1, len(texts)):
@@ -268,37 +308,90 @@ def _style_problems(script: dict) -> list[str]:
     return problems
 
 
-def _normalize_scenes(script: dict) -> dict:
+def _normalize_scenes(script: dict, cfg: dict | None = None) -> dict:
+    us = _rules(cfg)["units"] == "us"
     for s in script.get("scenes", []):
-        s["text"] = to_us_units(_clean(s.get("text", "")))
+        text = _clean(s.get("text", ""))
+        s["text"] = to_us_units(text) if us else text
     return script
+
+
+def load_topics(cfg: dict) -> list[dict]:
+    """The channel's curated topic bank (`channel.topic_bank`), each with verified Wikipedia sources."""
+    path = cfg["channel"].get("topic_bank")
+    if not path or not resolve(path).exists():
+        return []
+    with open(resolve(path), encoding="utf-8") as f:
+        return [t for t in (yaml.safe_load(f) or {}).get("topics", []) if t.get("id") and t.get("wiki")]
+
+
+def _candidates(topics: list[dict], used_ids: set[str], fmt: dict, k: int = 12) -> list[dict]:
+    """Unused topics, the format's favourite categories first (a countdown needs places, a case file needs a case)."""
+    fresh = [t for t in topics if t["id"] not in used_ids]
+    random.shuffle(fresh)
+    liked = set(fmt.get("categories") or [])
+    fresh.sort(key=lambda t: t.get("category") not in liked)
+    return fresh[:k]
 
 
 def build_graph(cfg: dict, log: Callable[[str], None]):
     ch, ag = cfg["channel"], cfg["agents"]
+    rules = _rules(cfg)
+    P = _Pack(rules["prompts"])
+    topics = load_topics(cfg)
+    extra = {}  # Hindi-only template fields (str.format ignores unused keys, so English prompts are unaffected)
+    write_cfg = cfg  # rules for the drafts the Writer/Editor/Story Editor produce
+    if P.hindi:
+        # The writers' room works in English; only the Adapter's output has to meet the Hindi rules.
+        words_en = rules.get("words_en", [60, 80])
+        extra = {"story_guide": prompts_hi.STORY_GUIDE, "banned": prompts_hi.BANNED_EN,
+                 "scenes_min": rules["scenes"][0], "scenes_max": rules["scenes"][1],
+                 "words_min": words_en[0], "words_max": words_en[1]}
+        write_cfg = {**cfg, "script": {**(cfg.get("script") or {}), "words": words_en, "word_slack": [5, 8],
+                                       "latin_allowed": True, "banned_openers": None, "prompts": "en",
+                                       "english_only": True}}
+
+    def ending(state: State) -> str:
+        part = (state.get("series") or {}).get("part")
+        return {1: prompts_hi.ENDING_PART1, 2: prompts_hi.ENDING_PART2}.get(part, prompts_hi.ENDING_STANDALONE)
 
     def planner(state: State) -> State:
         attempts = state.get("topic_attempts", 0) + 1
         past = state.get("past_titles", [])
         f = state["fmt"]
-        plan = chat_json(cfg, "Reply with JSON only.", PLANNER.format(
-            concept=ch["concept"], audience=ch["audience"], format_name=f["name"],
-            format_structure=f["structure"], format_title=f["title_style"],
-            past="\n".join(f"- {t}" for t in past[-80:]) or "- (none)",
-            rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)",
-        ), temperature=1.0, role="planner")
+        common = dict(concept=ch["concept"], audience=ch["audience"], format_name=f["name"],
+                      format_structure=f["structure"], format_title=f["title_style"],
+                      past="\n".join(f"- {t}" for t in past[-80:]) or "- (none)",
+                      rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)")
+        cands = _candidates(topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f)
+        if cands:
+            listing = "\n".join(f"- id={t['id']} | {t['name']} ({t.get('hindi', '')}) | {t.get('category')} | "
+                                f"{t.get('hook', '')}" for t in cands)
+            plan = chat_json(cfg, "Reply with JSON only.", P.PLANNER.format(candidates=listing, **common),
+                             temperature=0.9, role="planner")
+            topic = next((t for t in cands if t["id"] == plan.get("topic_id")), None) or cands[0]
+            plan["topic_id"], plan["wiki_queries"] = topic["id"], topic["wiki"]
+            plan["keyword"] = topic["name"]  # English name for the "| Bhangarh Fort" title suffix (search)
+            plan["hindi_name"] = topic.get("hindi", "")
+            plan.setdefault("topic", topic["name"])
+        else:
+            template = prompts_hi.PLANNER_FREE if P.hindi else P.PLANNER
+            plan = chat_json(cfg, "Reply with JSON only.", template.format(**common),
+                             temperature=1.0, role="planner")
         closest = max((_similar(plan.get("title", ""), t) for t in past), default=0.0)
         novel = bool(plan.get("title")) and plan.get("wiki_queries") and closest < 0.6
         log(f"    [Planner] {plan.get('title')}" + ("" if novel else "  (too similar, retrying)"))
         rejected = state.get("rejected", []) + ([] if novel else [plan.get("title", "")])
-        return {"plan": plan, "novel": novel, "topic_attempts": attempts, "rejected": rejected}
+        rejected_ids = state.get("rejected_ids", []) + ([] if novel else [plan.get("topic_id", "")])
+        return {"plan": plan, "novel": novel, "topic_attempts": attempts, "rejected": rejected,
+                "rejected_ids": rejected_ids}
 
     def researcher(state: State) -> State:
         plan = state["plan"]
         sources = []
         for q in plan["wiki_queries"][:3]:
             try:
-                page = wikipedia(q)
+                page = wikipedia(q, max_chars=cfg.get("research", {}).get("max_chars", 3500))
             except Exception as e:
                 log(f"    [Researcher] Wikipedia lookup failed for '{q}': {e}")
                 continue
@@ -307,7 +400,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         if not sources:
             raise RuntimeError("Researcher found no sources")
         text = "\n\n".join(f"SOURCE {i + 1}: {s['title']}\n{s['text']}" for i, s in enumerate(sources))
-        facts = chat_json(cfg, "Reply with JSON only.", RESEARCHER.format(
+        facts = chat_json(cfg, "Reply with JSON only.", P.RESEARCHER.format(
             topic=plan["topic"], angle=plan.get("angle", ""), sources=text),
             temperature=0.2, role="researcher").get("facts", [])
         facts = [f for f in facts if str(f.get("fact", "")).strip()]
@@ -318,7 +411,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         plan = state["plan"]
         redraft = "script" in state  # sent back for a structural problem (scene count / length)
         fb = state.get("feedback", "") if redraft else ""
-        script = chat_json(cfg, "Reply with JSON only.", WRITER.format(
+        script = chat_json(cfg, "Reply with JSON only.", P.WRITER.format(**extra, ending=ending(state),
             audience=ch["audience"], title=plan["title"], angle=plan.get("angle", ""),
             format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
             facts=_fmt_facts(state["facts"]),
@@ -326,13 +419,13 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         ), role="writer")
         n = state.get("rewrites", 0) + (1 if redraft else 0)
         log(f"    [Writer] {'redraft' if redraft else 'draft'}: {len(script.get('scenes', []))} scenes")
-        return {"script": _normalize_scenes(script), "rewrites": n}
+        return {"script": _normalize_scenes(script, write_cfg), "rewrites": n}
 
     def editor(state: State) -> State:
         script = state["script"]
         scenes = script.get("scenes", [])
         numbered = "\n".join(f"{i + 1}. {s.get('text')}" for i, s in enumerate(scenes))
-        edits = chat_json(cfg, "Reply with JSON only.", EDITOR.format(
+        edits = chat_json(cfg, "Reply with JSON only.", P.EDITOR.format(
             facts=_fmt_facts(state["facts"]), scenes=numbered, feedback=state.get("feedback", ""),
         ), temperature=0.4, role="editor").get("edits", [])
         changed = 0
@@ -346,7 +439,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
                 changed += 1
         n = state.get("rewrites", 0) + 1
         log(f"    [Editor] round {n}: fixed {changed} scene(s)")
-        return {"script": _normalize_scenes(script), "rewrites": n}
+        return {"script": _normalize_scenes(script, write_cfg), "rewrites": n}
 
     def story(state: State) -> State:
         script = state["script"]
@@ -356,7 +449,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         revised, problems = None, []
         for _ in range(2):  # one retry with the exact structure problems, so the Critic's notes aren't lost
             try:
-                revised = chat_json(cfg, "Reply with JSON only.", STORY.format(
+                revised = chat_json(cfg, "Reply with JSON only.", P.STORY.format(**extra, ending=ending(state),
                     audience=ch["audience"], title=script.get("title") or state["plan"]["title"],
                     format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
                     facts=_fmt_facts(state["facts"]), scenes=numbered,
@@ -366,26 +459,27 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
             except RuntimeError as e:
                 log(f"    [Story Editor] skipped ({e})")
                 return {"story_done": True}
-            problems = _style_problems(revised)
+            problems = _style_problems(revised, write_cfg)
             if not problems:
                 break
         if problems:  # keep the approved script if the polish still breaks structure
             log(f"    [Story Editor] revision rejected ({'; '.join(problems)[:150]}); keeping approved script")
             return {"story_done": True}
-        merged = {**script, "scenes": revised["scenes"], "title": revised.get("title") or script.get("title")}
+        merged = {**script, "scenes": revised["scenes"], "title": revised.get("title") or script.get("title"),
+                  "title_roman": revised.get("title_roman") or script.get("title_roman")}
         log(f"    [Story Editor] polished: {len(merged['scenes'])} scenes -> back to Fact-Checker")
-        return {"script": _normalize_scenes(merged), "story_done": True, "approved": False,
+        return {"script": _normalize_scenes(merged, write_cfg), "story_done": True, "approved": False,
                 "pre_story": script}
 
     def checker(state: State) -> State:
         script = state["script"]
-        problems = _style_problems(script)
+        problems = _style_problems(script, write_cfg)
         if problems:  # structural: the Writer must redraft; skip the LLM check to save tokens
             log(f"    [Fact-Checker] structure issue(s), back to Writer: {'; '.join(problems)}")
             return {"approved": False, "structural": True, "feedback": "\n".join(f"- {p}" for p in problems)}
-        verdict = chat_json(cfg, "Reply with JSON only.", CHECKER.format(
+        verdict = chat_json(cfg, "Reply with JSON only.", P.CHECKER.format(
             facts=_fmt_facts(state["facts"]),
-            script=json.dumps({"scenes": [s.get("text") for s in script.get("scenes", [])]}, indent=1),
+            script=json.dumps({"scenes": [s.get("text") for s in script.get("scenes", [])]}, indent=1, ensure_ascii=False),
         ), temperature=0.1, role="checker")
         claims = verdict.get("claims") or []
         if not claims:
@@ -399,11 +493,48 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
             log(f"        - {p}")
         return {"approved": approved, "structural": False, "feedback": "\n".join(f"- {p}" for p in problems)}
 
+    def adapter(state: State) -> State:
+        """Hindi Adapter: re-creates the approved English story as spoken Hindi (same scenes, same facts)."""
+        script, plan = state["script"], state["plan"]
+        scenes = script.get("scenes", [])
+        numbered = "\n".join(f"{i + 1}. {s.get('text')}" for i, s in enumerate(scenes))
+        notes = (f"\nThe producer rejected the last Hindi version. Fix ALL of these:\n{state['critic_notes']}\n"
+                 if state.get("critic_notes") else "")
+        best, problems = None, []
+        for _ in range(3):
+            try:
+                out = chat_json(cfg, "Reply with JSON only.", prompts_hi.ADAPTER.format(
+                    topic=plan.get("topic", ""), hindi_name=plan.get("hindi_name") or plan.get("topic", ""),
+                    title=script.get("title") or plan.get("title", ""), scenes=numbered, notes=notes,
+                    n_scenes=len(scenes),
+                    feedback=("\nYour last version broke these rules, fix them:\n" + "\n".join(f"- {p}" for p in problems)
+                              if problems else "")), temperature=0.6, role="adapter")
+            except RuntimeError as e:
+                log(f"    [Hindi Adapter] failed ({e})")
+                break
+            hindi_scenes = [{"text": str(t.get("text", t) if isinstance(t, dict) else t)}
+                            for t in out.get("scenes") or []]
+            cand = {**out, "scenes": hindi_scenes}
+            problems = _style_problems(cand, cfg)
+            if len(hindi_scenes) != len(scenes):
+                problems.append(f"Write exactly {len(scenes)} scenes (you wrote {len(hindi_scenes)}).")
+            if best is None or len(problems) < best[1]:
+                best = (cand, len(problems))
+            if not problems:
+                break
+        if best is None:
+            raise RuntimeError("Hindi Adapter produced nothing")
+        hindi = _normalize_scenes(best[0], cfg)
+        words = sum(len(s["text"].split()) for s in hindi["scenes"])
+        log(f"    [Hindi Adapter] {len(hindi['scenes'])} scenes, {words} words"
+            + (f" (still: {'; '.join(problems)[:120]})" if problems else ""))
+        return {"hindi": hindi}
+
     def critic(state: State) -> State:
-        script = state["script"]
+        script = state.get("hindi") or state["script"]
         numbered = "\n".join(f"{i + 1}. {s.get('text')}" for i, s in enumerate(script.get("scenes", [])))
         try:
-            r = chat_json(cfg, "Reply with JSON only.", CRITIC.format(
+            r = chat_json(cfg, "Reply with JSON only.", P.CRITIC.format(
                 title=script.get("title") or state["plan"]["title"], format_name=state["fmt"]["name"],
                 scenes=numbered), temperature=0.2, role="checker")
         except RuntimeError as e:
@@ -426,16 +557,22 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
     g.add_node("writer", writer)
     g.add_node("checker", checker)
     g.add_node("editor", editor)
-    g.set_entry_point("planner")
+    # Part 2 of a two-part story already has its plan and facts: start straight at the Writer.
+    g.set_conditional_entry_point(lambda s: "writer" if s.get("facts") else "planner")
     g.add_conditional_edges("planner", lambda s: "researcher" if s["novel"] or
                             s["topic_attempts"] >= ag["max_topic_retries"] else "planner")
     g.add_edge("researcher", "writer")
     g.add_edge("writer", "checker")
     g.add_node("story", story)
 
+    if P.hindi:
+        g.add_node("adapter", adapter)
+        g.add_edge("adapter", "critic")
+    reviewer = "adapter" if P.hindi else "critic"
+
     def after_check(s: State) -> str:
         if s["approved"]:
-            return "critic" if s.get("story_done") else "story"
+            return reviewer if s.get("story_done") else "story"
         if s["rewrites"] >= ag["max_rewrites"]:
             return END
         return "writer" if s.get("structural") else "editor"
@@ -466,21 +603,70 @@ def pick_format(cfg: dict, recent_formats: list[str]) -> dict:
 
 
 def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print,
-                 recent_formats: list[str] | None = None) -> dict:
-    fmt = pick_format(cfg, recent_formats or [])
-    log(f"    [Format] {fmt['name']}")
+                 recent_formats: list[str] | None = None, used_topics: list[str] | None = None,
+                 pending: dict | None = None) -> dict:
+    """Write one fact-checked, Critic-approved script.
+
+    `pending` = the script of a part 1 whose part 2 isn't made yet: this run writes that part 2 from the same
+    plan and facts (viewers who saw the cliffhanger come back for it).
+    """
     graph = build_graph(cfg, log)
-    final = graph.invoke({"past_titles": past_titles, "fmt": fmt}, {"recursion_limit": 60})
+    if pending:
+        ser = pending["series"]
+        fmt = next((f for f in cfg["channel"]["formats"] if f["name"] == pending.get("format")),
+                   {"name": pending.get("format", "two_part"), "structure": "", "title_style": ""})
+        log(f"    [Format] {fmt['name']} (part 2 of: {pending['title']})")
+        plan = {**ser["plan"], "title": ser["plan"].get("title", pending["title"])}
+        state = {"past_titles": past_titles, "fmt": fmt, "plan": plan, "facts": ser["facts"],
+                 "sources": pending.get("sources", []), "series": {"part": 2}}
+    else:
+        fmt = pick_format(cfg, recent_formats or [])
+        log(f"    [Format] {fmt['name']}")
+        state = {"past_titles": past_titles, "fmt": fmt, "used_topics": used_topics or []}
+        if fmt.get("series"):
+            state["series"] = {"part": 1}
+    final = graph.invoke(state, {"recursion_limit": 60})
     if not final.get("approved"):
         raise RuntimeError("Fact-checker did not approve the script:\n" + final.get("feedback", ""))
     script = final["script"]
-    script["title"] = _clean(script.get("title") or final["plan"]["title"])[:90]
+    plan = final["plan"]
+    if final.get("hindi"):  # viewers get the Hindi; the fact-checked English stays alongside for reference
+        hi = final["hindi"]
+        en_scenes = script.get("scenes", [])
+        script = {**script, "title": hi.get("title") or plan.get("title"), "title_roman": hi.get("title_roman"),
+                  "description": hi.get("description", ""), "tags": hi.get("tags", []),
+                  "scenes": [{"text": h["text"], "text_en": e.get("text", ""), "search": e.get("search", "")}
+                             for h, e in zip(hi["scenes"], en_scenes)]}
+    script["title"] = _clean(script.get("title") or plan["title"])[:90]
+    script["title_roman"] = _clean(script.get("title_roman") or plan.get("title_roman", ""))[:90]
     script["description"] = _clean(script.get("description", ""))
-    script["scenes"] = [{"text": _clean(s["text"]), "search": _clean(s.get("search", "")) or "space"}
+    fallback = cfg["channel"].get("fallback_search", "space")
+    script["scenes"] = [{"text": _clean(s["text"]), "search": _clean(s.get("search", "")) or fallback,
+                         **({"text_en": s["text_en"]} if s.get("text_en") else {})}
                         for s in script["scenes"] if _clean(s.get("text", ""))]
     script["tags"] = [_clean(t).lower() for t in script.get("tags", []) if _clean(t)][:15]
-    script["sources"] = [{"title": s["title"], "url": s["url"]} for s in final["sources"]]
+    script["sources"] = [{"title": s["title"], "url": s["url"]} for s in final.get("sources", [])]
     script["format"] = fmt["name"]
+    script["topic_id"] = plan.get("topic_id") or (pending or {}).get("topic_id")
+    part = (final.get("series") or {}).get("part")
+    suffix = []
+    if cfg["channel"].get("title_keyword") and (plan.get("keyword") or plan.get("topic")):
+        kw = re.sub(r"\s*\(.*?\)", "", plan.get("keyword") or plan["topic"]).strip()
+        if kw.lower() not in script["title"].lower():
+            suffix.append(kw)
+    if part:
+        labels = cfg["channel"].get("part_labels", ["Part 1", "Part 2"])
+        script["title"] = re.sub(r"\s*[|:-]?\s*(" + "|".join(map(re.escape, labels)) + r")\s*$", "",
+                                 script["title"])
+        suffix.append(labels[part - 1])
+    if suffix:
+        base = script["title"].split(" | ")[0].strip()
+        script["title"] = " | ".join([base, *suffix])[:90]
+    if part:
+        if part == 1:
+            script["series"] = {"part": 1, "plan": plan, "facts": final["facts"]}
+        else:
+            script["series"] = {"part": 2, "part1_title": pending["title"], "part1_video_id": pending.get("video_id")}
     script["critic_avg"] = round(final.get("critic_avg", 0.0), 1)
     if not final.get("critic_ok"):
         raise CriticRejected(script, final.get("critic_avg", 0.0))

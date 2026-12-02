@@ -17,10 +17,11 @@ class RateLimited(RuntimeError):
 def _call(provider: dict, model: str, system: str, user: str, temperature: float) -> str:
     headers = {}
     key_env = provider.get("api_key_env")
-    if key_env:
-        key = os.getenv(key_env, "").strip().strip('"')
+    if key_env:  # a name, or a list of names: the first one that is set wins (e.g. a per-channel key)
+        names = [key_env] if isinstance(key_env, str) else list(key_env)
+        key = next((k for k in (os.getenv(n, "").strip().strip('"') for n in names) if k), "")
         if not key:
-            raise RuntimeError(f"{key_env} is not set")
+            raise RuntimeError(f"{' / '.join(names)} is not set")
         headers["Authorization"] = f"Bearer {key}"
     body = {
         "model": model,
