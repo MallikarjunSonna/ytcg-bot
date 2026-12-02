@@ -34,9 +34,22 @@ def authorize(cfg: dict) -> Credentials:
     return creds
 
 
+def _instants(taken: set[str]) -> set[datetime]:
+    """Taken slots as moments in time: the DB returns UTC ("...17:00+00:00") while slots are built in the
+    channel's zone ("...12:00-05:00"); comparing the strings missed that they're the same minute."""
+    out = set()
+    for t in taken:
+        try:
+            out.add(datetime.fromisoformat(str(t)))
+        except ValueError:
+            pass
+    return out
+
+
 def next_slot(cfg: dict, taken: set[str]) -> datetime:
     """Next free publish slot (US Eastern by default) at least 30 minutes from now."""
     up = cfg["upload"]
+    taken = _instants(taken)
     tz = ZoneInfo(up["schedule_timezone"])
     now = datetime.now(tz) + timedelta(minutes=30)
     for day in range(0, 14):
@@ -44,7 +57,7 @@ def next_slot(cfg: dict, taken: set[str]) -> datetime:
         for hhmm in up["publish_times"]:
             h, m = map(int, hhmm.split(":"))
             slot = datetime(date.year, date.month, date.day, h, m, tzinfo=tz)
-            if slot > now and slot.isoformat() not in taken:
+            if slot > now and slot not in taken:
                 return slot
     raise RuntimeError("No free publish slot in the next 14 days")
 
@@ -52,13 +65,14 @@ def next_slot(cfg: dict, taken: set[str]) -> datetime:
 def next_weekly_slot(cfg: dict, taken: set[str]) -> datetime:
     """Next free long-form slot: `long.publish_weekday` (0=Mon) at `long.publish_time`, US Eastern."""
     lf, up = cfg["long"], cfg["upload"]
+    taken = _instants(taken)
     tz = ZoneInfo(up["schedule_timezone"])
     now = datetime.now(tz) + timedelta(minutes=60)
     h, m = map(int, lf["publish_time"].split(":"))
     for day in range(0, 35):
         date = (now + timedelta(days=day)).date()
         slot = datetime(date.year, date.month, date.day, h, m, tzinfo=tz)
-        if slot.weekday() == lf["publish_weekday"] and slot > now and slot.isoformat() not in taken:
+        if slot.weekday() == lf["publish_weekday"] and slot > now and slot not in taken:
             return slot
     raise RuntimeError("No free long-form slot in the next 5 weeks")
 
