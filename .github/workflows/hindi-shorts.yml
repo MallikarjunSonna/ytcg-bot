@@ -12,6 +12,10 @@ on:
       count:
         description: "Number of Shorts to make"
         default: "2"
+      preview:
+        description: "Preview: make 1 Short, no YouTube upload (download it from the run's artifacts)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write           # to commit data/history-hindi.json back
@@ -25,12 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
-      - name: Skip until the Andhera Files channel is connected
+      - name: Skip until the Andhera Files channel is connected (previews always run)
         id: gate
         env:
           YT_TOKEN_HINDI: ${{ secrets.YT_TOKEN_HINDI }}
+          PREVIEW: ${{ inputs.preview }}
         run: |
-          if [ -z "$YT_TOKEN_HINDI" ]; then
+          if [ -z "$YT_TOKEN_HINDI" ] && [ "$PREVIEW" != "true" ]; then
             echo "YT_TOKEN_HINDI secret not set yet: skipping (no LLM quota used)."; echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -75,7 +80,7 @@ jobs:
           [ -f models/voices-v1.0.bin ] || curl -sSfL -o models/voices-v1.0.bin "$base/voices-v1.0.bin"
 
       - name: Write YouTube credentials (Hindi channel)
-        if: steps.gate.outputs.ready == 'true'
+        if: steps.gate.outputs.ready == 'true' && inputs.preview != true
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN_HINDI: ${{ secrets.YT_TOKEN_HINDI }}
@@ -84,8 +89,17 @@ jobs:
           printf '%s' "$YT_CLIENT_SECRET" > secrets/client_secret.json
           printf '%s' "$YT_TOKEN_HINDI" > secrets/token.hindi.json
 
+      - name: Preview - make one Short without uploading or saving history
+        if: steps.gate.outputs.ready == 'true' && inputs.preview == true
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_HINDI: ${{ secrets.GROQ_API_KEY_HINDI }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PYTHONIOENCODING: utf-8
+        run: python -m ytcg --channel hindi make
+
       - name: Make and upload Hindi Shorts
-        if: steps.gate.outputs.ready == 'true'
+        if: steps.gate.outputs.ready == 'true' && inputs.preview != true
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_API_KEY_HINDI: ${{ secrets.GROQ_API_KEY_HINDI }}   # optional: separate free quota
@@ -95,7 +109,7 @@ jobs:
         run: python -m ytcg --channel hindi run --count "${{ inputs.count || '2' }}" ${{ github.event_name == 'schedule' && '--top-up' || '' }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
-        if: always() && steps.gate.outputs.ready == 'true'
+        if: always() && steps.gate.outputs.ready == 'true' && inputs.preview != true
         run: |
           git config user.name "ytcg-bot"
           git config user.email "ytcg-bot@users.noreply.github.com"
