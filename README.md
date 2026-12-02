@@ -67,3 +67,27 @@ To run it immediately, open the Actions tab → **Daily Shorts** → **Run workf
 - `config.yaml → upload.privacy` starts as `private` so you can review quality first.
   When you change it to `public`, each Short is scheduled to go live at the next slot in `publish_times` (US Eastern).
 - `run_daily.ps1` is the daily job. It is registered with Windows Task Scheduler and runs whenever the laptop is on.
+
+## More channels: Andhera Files (Hindi mysteries)
+
+Each extra channel is an overlay on `config.yaml` in `channels/<name>.yaml`, run with `--channel <name>`.
+Records share the Postgres table, tagged by a `channel` column (the English channel is `cosmos`).
+
+- `channels/hindi.yaml`: concept, 8 story formats (incl. two-part cliffhanger series), Hindi rules, voice, night grade,
+  footage filter, IST schedule. `channels/hindi_topics.yaml`: 190+ Indian mysteries with verified Wikipedia sources.
+  `channels/hindi_research.md`: the market/format/policy research behind the choices.
+- Writers' room (`ytcg/prompts_hi.py`): beat sheet -> English draft -> Fact-Checker <-> Editor -> Story Editor ->
+  **Hindi Adapter** (transcreation into spoken Hindi) -> Critic (judges the Hindi). Open models write and fact-check
+  far better in English; the Adapter only re-voices approved lines.
+- Sound: `ytcg/ambience.py` generates a unique drone/wind/boom bed per video, ducked under the narrator.
+- Numbers show as digits in captions; `ytcg/hindi_numbers.py` spells them out for the narrator.
+
+```
+python -m ytcg --channel hindi auth      # log in with the Hindi channel's Google/brand account -> secrets/token.hindi.json
+python -m ytcg --channel hindi channel   # description, keywords, language hi, banner
+python -m ytcg --channel hindi make      # one Short, no upload
+python -m ytcg --channel hindi run       # daily job (GitHub: .github/workflows/hindi-shorts.yml)
+```
+GitHub secrets for the workflow: `YT_TOKEN_HINDI` (contents of secrets/token.hindi.json), optionally
+`GROQ_API_KEY_HINDI` (a separate free Groq key so the two channels don't share one quota).
+Branding: `python assets/branding/hindi/make_brand_hindi.py <moody clip>` -> banner/profile/watermark.

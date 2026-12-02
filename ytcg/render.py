@@ -88,7 +88,17 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
         chain.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}[x{i}]")
         prev = f"x{i}"
     music = _pick_music(v)
-    if music:
+    if music is None and v.get("ambience"):
+        from .ambience import make_bed  # generated per video: drone + wind + hits timed to the scenes
+        music = work / "bed.wav"
+        make_bed(durations, music, seed_text=work.name)
+        inputs += ["-i", music.name]
+        # Duck the bed under the narrator (sidechain), so the voice stays clear but pauses feel ominous.
+        audio = (f"[{a}:a]asplit=2[vo][key];[{a + 1}:a]volume={v.get('ambience_volume', 0.3)}[bed];"
+                 f"[bed][key]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[duck];"
+                 f"[vo][duck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+                 f"alimiter=limit=0.95[a]")
+    elif music:
         inputs += ["-stream_loop", "-1", "-i", str(music)]
         audio = (f"[{a + 1}:a]volume={v['music_volume']}[m];"
                  f"[{a}:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]")

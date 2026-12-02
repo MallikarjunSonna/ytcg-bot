@@ -1,6 +1,7 @@
 """Where YTCG keeps its records: PostgreSQL when DATABASE_URL is set, else data/history.json.
 
-Locally DATABASE_URL points at the self-hosted Postgres, so nothing piles up on disk.
+Locally DATABASE_URL points at the hosted Postgres (Neon), so nothing piles up on disk.
+Every row carries a `channel` ('cosmos' = the original English channel, 'hindi', ...).
 The GitHub cloud run has no DATABASE_URL and keeps using history.json (committed back to git);
 every local load merges that file into Postgres, so `git pull` + any command keeps the DB complete.
 """
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.shorts (
     UNIQUE (title, created)
 );
 ALTER TABLE public.shorts ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'short';  -- 'short' | 'long'
+ALTER TABLE public.shorts ADD COLUMN IF NOT EXISTS channel text NOT NULL DEFAULT 'cosmos';  -- which YouTube channel
 CREATE TABLE IF NOT EXISTS public.logs (
     id       bigserial PRIMARY KEY,
     at       timestamptz NOT NULL DEFAULT now(),
@@ -32,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.logs (
 );
 """
 
-_COLS = ("title", "created", "seconds", "file", "nasa_ids", "video_id", "publish_at", "script", "kind")
+_COLS = ("title", "created", "seconds", "file", "nasa_ids", "video_id", "publish_at", "script", "kind", "channel")
 
 
 def db_url() -> str | None:
@@ -46,7 +48,7 @@ def _connect():
     return conn
 
 
-def _upsert(conn, records: list[dict]) -> None:
+def _upsert(conn, records: list[dict], channel: str) -> None:
     from psycopg.types.json import Jsonb
     sql = f"""
         INSERT INTO public.shorts AS s ({", ".join(_COLS)}) VALUES ({", ".join(["%s"] * len(_COLS))})
@@ -54,27 +56,34 @@ def _upsert(conn, records: list[dict]) -> None:
             seconds = EXCLUDED.seconds, file = EXCLUDED.file, nasa_ids = EXCLUDED.nasa_ids,
             video_id = COALESCE(EXCLUDED.video_id, s.video_id),
             publish_at = COALESCE(EXCLUDED.publish_at, s.publish_at),
-            script = COALESCE(EXCLUDED.script, s.script), kind = EXCLUDED.kind"""
+            script = COALESCE(EXCLUDED.script, s.script), kind = EXCLUDED.kind, channel = EXCLUDED.channel"""
     with conn.cursor() as cur:
         cur.executemany(sql, [(
             r["title"], r["created"], r.get("seconds"), r.get("file"), r.get("nasa_ids") or [],
             r.get("video_id"), r.get("publish_at"),
             Jsonb(r["script"]) if r.get("script") else None, r.get("kind") or "short",
+            r.get("channel") or channel,
         ) for r in records])
 
 
-def _json_history() -> list[dict]:
-    path = resolve("data/history.json")
+def _channel(cfg) -> str:
+    return cfg["channel"].get("id", "cosmos")
+
+
+def _json_history(cfg) -> list[dict]:
+    """This channel's history file (each channel has its own, e.g. data/history-hindi.json)."""
+    path = resolve(cfg["paths"]["history_file"])
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
 def load_history(cfg) -> list[dict]:
+    """This channel's Shorts and long videos, oldest first."""
     if not db_url():
-        path = resolve(cfg["paths"]["history_file"])
-        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+        return _json_history(cfg)
     with _connect() as conn:
-        _upsert(conn, _json_history())  # pick up Shorts made by the cloud run
-        rows = conn.execute(f"SELECT {', '.join(_COLS)} FROM public.shorts ORDER BY created").fetchall()
+        _upsert(conn, _json_history(cfg), _channel(cfg))  # pick up videos made by a cloud run without the DB
+        rows = conn.execute(f"SELECT {', '.join(_COLS)} FROM public.shorts WHERE channel = %s ORDER BY created",
+                            (_channel(cfg),)).fetchall()
     history = []
     for row in rows:
         r = dict(zip(_COLS, row))
@@ -87,7 +96,7 @@ def load_history(cfg) -> list[dict]:
 def save_history(cfg, history: list[dict]) -> None:
     if db_url():
         with _connect() as conn:
-            _upsert(conn, history)
+            _upsert(conn, history, _channel(cfg))
         return
     path = resolve(cfg["paths"]["history_file"])
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -97,9 +106,15 @@ def save_history(cfg, history: list[dict]) -> None:
 class DBLogHandler(logging.Handler):
     """Sends log lines to the Postgres `logs` table instead of a local file."""
 
+    KEEP_DAYS = 14  # logs only matter for debugging recent runs; older lines are waste
+
     def __init__(self):
         super().__init__()
         self.conn = _connect()
+        try:
+            self.conn.execute(f"DELETE FROM public.logs WHERE at < now() - interval '{self.KEEP_DAYS} days'")
+        except Exception:
+            pass
 
     def emit(self, record: logging.LogRecord) -> None:
         try:

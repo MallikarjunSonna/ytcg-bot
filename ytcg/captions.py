@@ -25,14 +25,14 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{v['font_name']},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
-Style: Hot,{v['font_name']},{size},&H0000E5FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
+Style: Hot,{v['font_name']},{size},{v.get('caption_hot', '&H0000E5FF')},&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines, t = [], 0.0
     for scene, dur in zip(scenes, durations):
-        chunks = _chunks(scene["text"])
+        chunks = _chunks(scene["text"], v.get("caption_words", 3))
         weights = [len(c) + 2 for c in chunks]
         total = sum(weights)
         speak = dur * 0.97
@@ -41,7 +41,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             end = start + speak * w / total
             style = "Hot" if i % 4 == 1 else "Cap"  # occasional yellow chunk keeps eyes moving
             pop = r"{\fscx80\fscy80\t(0,90,\fscx100\fscy100)}"
-            text = chunk.upper().replace("{", "(").replace("}", ")")
+            text = chunk.upper().replace("{", "(").replace("}", ")").replace("...", "…")
             lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},{style},,0,0,0,,{pop}{text}")
             start = end
         t += dur
