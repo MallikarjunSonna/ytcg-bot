@@ -319,6 +319,9 @@ def _orpheus(text: str, cfg: dict, speed: float):
             if miss == 0.0:
                 break
             print(f"      (voice drifted to {f0:.0f} Hz, outside {lo_hz}-{hi_hz} Hz; re-recording the line)")
+        if best[0] > 0 and d.get("pitch_strict"):
+            # Never publish a line in the wrong voice: fail, so the whole video uses the (male) fallback voice
+            raise RuntimeError(f"no take of a line matched the narrator's voice ({lo_hz}-{hi_hz} Hz)")
         y = best[1]
         if y.size:
             parts += [y, gap]

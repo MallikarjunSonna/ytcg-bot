@@ -79,11 +79,13 @@ voice:
   snac_repo: "hubertsiuzdak/snac_24khz"
   temperature: 0.4
   seed: 1234
-  pitch_range: [85, 165]             # male narrator only: any line outside this is re-recorded (one voice)
+  pitch_range: [85, 165]             # MALE narrator only (user's rule: never a female voice); off-range lines
+  pitch_retries: 6                   # are re-recorded up to 6 times; if still off, the whole video uses the
+  pitch_strict: true                 # fallback below (also male), so a female-sounding line can never be published
   lang: "hi"                         # digits -> spoken Hindi before synthesis
   speed: 1.0
   gap: 0.45                          # breath between lines = suspense
-  fallback:                          # if Veena ever fails, the video is still made (Kokoro Hindi male)
+  fallback:                          # if Veena fails, the WHOLE video uses this male voice (never mixed)
     engine: "kokoro"
     voice: "hm_omega"
     lang: "hi"
