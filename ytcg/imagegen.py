@@ -50,16 +50,32 @@ def _post(model: str, **kw) -> bytes:
 
 def generate(prompt: str, out: Path, width: int, height: int, seed: int,
              refs: list[Path] | None = None) -> Path:
-    """One image at width x height (multiples of 16 work best). Falls back to the square model, cropped."""
-    try:
-        files = {"prompt": (None, prompt[:2000]), "width": (None, str(width)), "height": (None, str(height)),
-                 "seed": (None, str(seed))}
-        for i, ref in enumerate((refs or [])[:4]):
+    """One image at width x height (multiples of 16 work best).
+
+    The safety filter sometimes flags harmless battle shots, so a flagged image is retried with a new seed, then
+    with a calmer prompt and no references, then on the square backup model (cropped).
+    """
+    def klein(p: str, s: int, use_refs: bool) -> bytes:
+        files = {"prompt": (None, p[:2000]), "width": (None, str(width)), "height": (None, str(height)),
+                 "seed": (None, str(s))}
+        for i, ref in enumerate((refs or [])[:4] if use_refs else []):
             files[f"input_image_{i}"] = (ref.name, ref.read_bytes(), "image/png")
-        raw = _post(KLEIN, files=files)
-    except RuntimeError as e:
-        print(f"    [Images] {e}; trying the backup model")
-        raw = _post(SCHNELL, json={"prompt": prompt[:2000], "steps": 8, "seed": seed})
+        return _post(KLEIN, files=files)
+
+    calm = (prompt + " Calm, dignified, non-violent composition, no blood, no injury, fully clothed.")
+    attempts = [lambda: klein(prompt, seed, True), lambda: klein(prompt, seed + 7919, True),
+                lambda: klein(calm, seed + 15887, False),
+                lambda: _post(SCHNELL, json={"prompt": calm[:2000], "steps": 8})]  # schnell takes no seed
+    raw, errors = None, []
+    for attempt in attempts:
+        try:
+            raw = attempt()
+            break
+        except RuntimeError as e:
+            errors.append(str(e)[:160])
+            print(f"    [Images] retrying ({str(e)[:110]})")
+    if raw is None:
+        raise RuntimeError("Image generation failed: " + " | ".join(errors))
     img = Image.open(io.BytesIO(raw)).convert("RGB")
     if img.size != (width, height):  # backup model is square: centre-crop to the target ratio
         r = width / height

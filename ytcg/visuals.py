@@ -60,7 +60,13 @@ def ai_clips(cfg: dict, script: dict, durations: list[float], work: Path, log=pr
         shot = scene.get("visual") or scene.get("search") or script["title"]
         mine = [p for name, p in refs.items() if name.split()[0].lower() in shot.lower()]
         prompt = imagegen.scene_prompt(style, shot, cast, with_refs=bool(mine))
-        img = imagegen.generate(prompt, work / f"key_{i:02d}.jpg", iw, ih, seed + i, refs=mine)
+        try:
+            img = imagegen.generate(prompt, work / f"key_{i:02d}.jpg", iw, ih, seed + i, refs=mine)
+        except RuntimeError as e:
+            if not clips:
+                raise
+            log(f"    [Images] scene {i + 1} kept the previous frame ({str(e)[:100]})")
+            img = work / f"key_{i - 1:02d}.jpg"  # a new camera move on the last frame beats losing the video
         clips.append(motion.animate(img, work / f"scene_{i:02d}.mp4", dur + fade + 0.2, v["width"], v["height"],
                                     v["fps"], moves[i], ember, flicker=vis.get("flicker", True)))
         log(f"    [{i + 1}/{len(script['scenes'])}] {moves[i]}: {shot[:70]}")
