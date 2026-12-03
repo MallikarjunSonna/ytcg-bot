@@ -1,8 +1,0 @@
-# Extra packages for the Hindi channel's narrator (Veena via llama.cpp + SNAC decoder), on top of requirements.txt.
-# CPU-only torch first, so pip doesn't pull the 2+ GB CUDA build:
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
-#   pip install -r requirements-hindi.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-# (On CPUs without AVX2 the prebuilt llama-cpp-python wheel crashes; build it from source there.)
-llama-cpp-python
-snac
-huggingface_hub

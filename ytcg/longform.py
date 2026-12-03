@@ -16,7 +16,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from .agents import CHECKER, EDITOR, _clean, _fmt_facts, _similar, banned_opener, to_us_units
+from .agents import (CHECKER, EDITOR, _candidates, _clean, _fmt_facts, _similar, banned_opener, load_topics,
+                     to_us_units)
 from .config import resolve
 from .llm import chat_json
 from .render import FFMPEG, render
@@ -97,6 +98,19 @@ Return JSON: {{"description": "3-4 sentence hook-first description (no timestamp
 "tags": ["12-15 lowercase search tags"]}}"""
 
 
+def _pack(cfg) -> dict:
+    """The channel's long-form prompts (`long.prompts`): the space defaults above, or a story channel's own."""
+    names = ("PLANNER", "RESEARCHER", "OUTLINER", "WRITER", "META", "CHECKER", "EDITOR")
+    if cfg["long"].get("prompts") == "myth":
+        from . import prompts_myth as m
+        return {n: getattr(m, f"LONG_{n}", None) or getattr(m, n) for n in names}
+    return {n: globals()[n] for n in names}
+
+
+def _units(cfg, text: str) -> str:
+    return to_us_units(text) if cfg.get("script", {}).get("units", "us") == "us" else text
+
+
 def _fmt_ts(seconds: float) -> str:
     s = int(seconds)
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
@@ -104,7 +118,7 @@ def _fmt_ts(seconds: float) -> str:
 
 def _research(cfg, plan, log) -> tuple[list[dict], list[dict]]:
     sources = []
-    for q in plan.get("wiki_queries", [])[:5]:
+    for q in [*plan.get("topic_wiki", []), *plan.get("wiki_queries", [])][:5]:
         try:
             page = wikipedia(q, max_chars=6000)
         except Exception as e:
@@ -115,7 +129,7 @@ def _research(cfg, plan, log) -> tuple[list[dict], list[dict]]:
     if len(sources) < 2:
         raise RuntimeError("Researcher found too few sources for a long video")
     text = "\n\n".join(f"SOURCE {i + 1}: {s['title']}\n{s['text']}" for i, s in enumerate(sources))
-    facts = chat_json(cfg, "Reply with JSON only.", RESEARCHER.format(
+    facts = chat_json(cfg, "Reply with JSON only.", _pack(cfg)["RESEARCHER"].format(
         topic=plan["topic"], angle=plan.get("angle", ""), sources=text), temperature=0.2, role="researcher")
     facts = [f for f in facts.get("facts", []) if str(f.get("fact", "")).strip()]
     log(f"    [Researcher] {len(facts)} facts from: " + ", ".join(s["title"] for s in sources))
@@ -125,7 +139,7 @@ def _research(cfg, plan, log) -> tuple[list[dict], list[dict]]:
 
 
 def _check_chapter(cfg, facts, scenes, log) -> list[str]:
-    verdict = chat_json(cfg, "Reply with JSON only.", CHECKER.format(
+    verdict = chat_json(cfg, "Reply with JSON only.", _pack(cfg)["CHECKER"].format(
         facts=_fmt_facts(facts), script=json.dumps({"scenes": [s["text"] for s in scenes]}, indent=1),
     ), temperature=0.1, role="checker")
     return [f"Scene {c.get('scene')}: \"{c.get('claim')}\" is not accurate. Fix: {c.get('fix')}"
@@ -133,25 +147,28 @@ def _check_chapter(cfg, facts, scenes, log) -> list[str]:
 
 
 def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list[dict]:
-    lf = cfg["long"]
+    lf, P = cfg["long"], _pack(cfg)
+    cast = "\n".join(f"- {c['name']}: {c.get('look', '')}" for c in plan.get("cast") or []) or "- (none)"
     first, last = num == 1, num == total
     words = "70-100" if first else lf["chapter_words"]
     n_scenes = "4-6" if first else "7-11"
     ending = ("End on a line that makes the viewer need to keep watching." if not last else
               "End with one short question for the comments, then one line inviting viewers to subscribe "
-              "to What If Cosmos for a new what-if every day.")
+              f"to {lf.get('subscribe_line', 'What If Cosmos for a new what-if every day')}.")
     feedback, scenes = "", []
     for attempt in range(3):  # structural redrafts
-        out = chat_json(cfg, "Reply with JSON only.", WRITER.format(
+        out = chat_json(cfg, "Reply with JSON only.", P["WRITER"].format(cast=cast,
             num=num, total=total, audience=cfg["channel"]["audience"], title=plan["title"],
             chapter=chapter["title"], goal=chapter.get("goal", ""), previous=previous or "(this is the start)",
             facts=_fmt_facts(facts), words=words, scenes=n_scenes, ending=ending,
             feedback=f"\nYour previous draft was rejected: {feedback}\n" if feedback else ""), role="writer")
-        scenes = [{"text": to_us_units(_clean(s.get("text", ""))), "search": _clean(s.get("search", "")) or "space"}
+        scenes = [{"text": _units(cfg, _clean(s.get("text", ""))),
+                   "search": _clean(s.get("search", "")) or cfg["channel"].get("fallback_search", "space"),
+                   **({"visual": _clean(s["visual"])} if s.get("visual") else {})}
                   for s in out.get("scenes", []) if _clean(s.get("text", ""))]
         count = sum(len(s["text"].split()) for s in scenes)
         lo, hi = map(int, words.split("-"))
-        cliche = [i + 1 for i, s in enumerate(scenes) if banned_opener(s["text"])]
+        cliche = [i + 1 for i, s in enumerate(scenes) if banned_opener(s["text"], cfg)]
         if len(scenes) >= 3 and lo * 0.8 <= count <= hi * 1.25 and not cliche:
             break
         feedback = (f"it had {len(scenes)} scenes and {count} words; write {n_scenes} scenes and {words} words."
@@ -163,7 +180,7 @@ def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list
             return scenes
         log(f"    [Chapter {num}] {len(problems)} issue(s), editing (round {round_ + 1})")
         numbered = "\n".join(f"{i + 1}. {s['text']}" for i, s in enumerate(scenes))
-        edits = chat_json(cfg, "Reply with JSON only.", EDITOR.format(
+        edits = chat_json(cfg, "Reply with JSON only.", P["EDITOR"].format(
             facts=_fmt_facts(facts), scenes=numbered, feedback="\n".join(f"- {p}" for p in problems),
         ), temperature=0.4, role="editor").get("edits", [])
         for e in edits:
@@ -172,7 +189,7 @@ def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list
             except (TypeError, ValueError):
                 continue
             if 0 <= idx < len(scenes) and str(e.get("text", "")).strip():
-                scenes[idx]["text"] = to_us_units(_clean(e["text"]))
+                scenes[idx]["text"] = _units(cfg, _clean(e["text"]))
     # Still flagged after the fix rounds: drop only the scenes that remain inaccurate.
     bad = {int(m) - 1 for p in _check_chapter(cfg, facts, scenes, log) for m in re.findall(r"^Scene (\d+)", p)}
     kept = [s for i, s in enumerate(scenes) if i not in bad]
@@ -182,17 +199,26 @@ def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list
     return kept
 
 
-def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print) -> dict:
-    lf = cfg["long"]
+def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print,
+                      used_topics: list[str] | None = None) -> dict:
+    lf, P = cfg["long"], _pack(cfg)
+    topics = load_topics(cfg)
+    used = set(used_topics or [])
     for _ in range(3):
-        plan = chat_json(cfg, "Reply with JSON only.", PLANNER.format(
-            concept=cfg["channel"]["concept"], audience=cfg["channel"]["audience"],
+        cands = _candidates(topics, used, {"categories": ["warrior", "astra", "curse_boon"]}, k=15) if topics else []
+        listing = "\n".join(f"- id={t['id']} | {t['name']} | {t.get('category', '')} | {t.get('hook', '')}"
+                             for t in cands)
+        plan = chat_json(cfg, "Reply with JSON only.", P["PLANNER"].format(
+            concept=cfg["channel"]["concept"], audience=cfg["channel"]["audience"], candidates=listing,
             past="\n".join(f"- {t}" for t in past_titles[-80:]) or "- (none)"), temperature=1.0, role="planner")
+        picked = next((t for t in cands if t["id"] == plan.get("topic_id")), None)
+        if picked:
+            plan["topic_wiki"] = picked.get("wiki", [])
         if plan.get("title") and max((_similar(plan["title"], t) for t in past_titles), default=0) < 0.6:
             break
     log(f"    [Planner] {plan['title']}")
     sources, facts = _research(cfg, plan, log)
-    outline = chat_json(cfg, "Reply with JSON only.", OUTLINER.format(
+    outline = chat_json(cfg, "Reply with JSON only.", P["OUTLINER"].format(
         n=lf["chapters"], title=plan["title"], angle=plan.get("angle", ""), facts=_fmt_facts(facts),
     ), temperature=0.6, role="story").get("chapters", [])[:lf["chapters"]]
     if len(outline) < 4:
@@ -203,7 +229,7 @@ def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], No
         scenes = _write_chapter(cfg, plan, facts, ch, i, len(outline), previous, log)
         chapters.append({"title": _clean(ch["title"]), "scenes": scenes})
         previous = scenes[-1]["text"]
-    meta = chat_json(cfg, "Reply with JSON only.", META.format(
+    meta = chat_json(cfg, "Reply with JSON only.", P["META"].format(
         audience=cfg["channel"]["audience"], title=plan["title"],
         chapters=", ".join(c["title"] for c in chapters)), temperature=0.5, role="planner")
     return {
@@ -213,6 +239,8 @@ def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], No
         "description": _clean(meta.get("description", "")),
         "tags": [_clean(t).lower() for t in meta.get("tags", []) if _clean(t)][:15],
         "sources": [{"title": s["title"], "url": s["url"]} for s in sources],
+        "cast": [c for c in plan.get("cast") or [] if isinstance(c, dict) and c.get("name")][:4],
+        "topic_id": plan.get("topic_id"),
     }
 
 
@@ -220,7 +248,8 @@ def make_long(cfg: dict, log=print) -> dict:
     lf = cfg["long"]
     history = load_history(cfg)
     log("1/5 Agents writing the long-form script...")
-    script = write_long_script(cfg, [h["title"] for h in history], log)
+    script = write_long_script(cfg, [h["title"] for h in history], log,
+                               used_topics=[(h.get("script") or {}).get("topic_id") for h in history])
     words = sum(len(s["text"].split()) for c in script["chapters"] for s in c["scenes"])
     log(f"    Title: {script['title']} ({len(script['chapters'])} chapters, {words} words)")
 
@@ -230,8 +259,19 @@ def make_long(cfg: dict, log=print) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     (work / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
 
-    video = {"width": lf["width"], "height": lf["height"], "crossfade": lf["crossfade"],
-             "preset": lf["preset"], "crf": lf["crf"]}
+    ai = cfg.get("visuals", {}).get("source") == "ai"
+    # AI channels animate at render_size (1080p: the keyframes are ~1344x768) and upscale the final to 4K.
+    rw, rh = lf.get("render_size") or [lf["width"], lf["height"]]
+    video = {"width": rw, "height": rh, "crossfade": lf["crossfade"], "preset": lf["preset"], "crf": lf["crf"],
+             "output_size": [lf["width"], lf["height"]] if [rw, rh] != [lf["width"], lf["height"]] else None,
+             **({"ambience_volume": lf["ambience_volume"]} if lf.get("ambience_volume") else {})}
+    refs, n_scenes = {}, sum(len(c["scenes"]) for c in script["chapters"])
+    budget = lf.get("max_images") or n_scenes
+    if ai:
+        from .visuals import ai_scene_clips, cast_refs, title_seed
+        seed = title_seed(script["title"])
+        refs = cast_refs(cfg, script.get("cast") or [], seed, work, log)
+        log(f"    {n_scenes} scenes, up to {min(budget, n_scenes)} AI keyframes")
     used = {nid for h in history for nid in h.get("nasa_ids", [])}
     past = set(used)
     segments, starts, t = [], [], 0.0
@@ -241,11 +281,18 @@ def make_long(cfg: dict, log=print) -> dict:
         cdir.mkdir(exist_ok=True)
         durations = narrate(cfg, chapter["scenes"], cdir / "voice.wav", speed=lf["voice_speed"])
         durations[-1] += lf["chapter_pause"]  # a breath of picture before the next chapter fades in
-        clips = [pick_visual(s["search"], cdir, i, used, d, lf["width"], lf["height"], title=script["title"])
-                 for i, (s, d) in enumerate(zip(chapter["scenes"], durations))]
+        if ai:  # this chapter's share of the keyframe budget
+            share = max(2, round(budget * len(chapter["scenes"]) / n_scenes))
+            clips = ai_scene_clips(cfg, [s.get("visual") or s["text"] for s in chapter["scenes"]], durations, cdir,
+                                   title=script["title"], cast=script.get("cast") or [], width=rw, height=rh,
+                                   image_size=lf.get("image_size", [1344, 768]), refs=refs, max_images=share,
+                                   seed=seed + 1000 * ci, log=log)
+        else:
+            clips = [pick_visual(s["search"], cdir, i, used, d, lf["width"], lf["height"], title=script["title"])
+                     for i, (s, d) in enumerate(zip(chapter["scenes"], durations))]
         seg = render(cfg, cdir, clips, durations, cdir / "voice.wav", None, work / f"segment_{ci:02d}.mp4",
                      video=video, edge_fade=lf["chapter_fade"])
-        for c in clips:  # raw 4K stock clips are big; keep only the rendered segment
+        for c in clips:  # raw clips are big; keep only the rendered segment (and the keyframes, for the thumbnail)
             c.unlink(missing_ok=True)
         segments.append(seg)
         starts.append(t)
@@ -261,7 +308,8 @@ def make_long(cfg: dict, log=print) -> dict:
         raise RuntimeError(f"concat failed: {proc.stderr[-1500:]}")
     for s in segments:
         s.unlink(missing_ok=True)
-    thumb = make_thumbnail(out, script["thumb_text"], work / "thumbnail.jpg", at=min(6.0, t / 2))
+    thumb = make_thumbnail(out, script["thumb_text"], work / "thumbnail.jpg", at=min(6.0, t / 2),
+                           logo=cfg["channel"].get("thumb_logo", "assets/branding/logo.png"))
     script["chapter_starts"] = [round(s, 1) for s in starts]
     (work / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
     log(f"    Saved: {out} ({t / 60:.1f} min)")
@@ -282,9 +330,10 @@ def upload_long(cfg: dict, record: dict, log=print) -> dict:
                          for s, c in zip(script["chapter_starts"], script["chapters"]))
     sources = "".join(f"\n- {s['title']}: {s['url']}" for s in script.get("sources", []))
     description = (f"{script['description']}\n\nChapters:\n{chapters}"
-                   f"\n\nSubscribe to What If Cosmos for a new space what-if every day."
+                   f"\n\nSubscribe to {cfg['long'].get('subscribe_line', 'What If Cosmos for a new space what-if every day')}."
                    f"{f'{chr(10)}{chr(10)}Sources:{sources}' if sources else ''}"
-                   f"\n\nFootage: Pixabay (Pixabay Content License).\n\n#space #science #whatif")
+                   f"\n\n{cfg['upload'].get('credit', 'Footage: Pixabay (Pixabay Content License).')}"
+                   f"\n\n{cfg['long'].get('hashtags', '#space #science #whatif')}")
     history = load_history(cfg)
     taken = {h["publish_at"] for h in history if h.get("publish_at") and h.get("kind") == "long"}
     slot = next_weekly_slot(cfg, taken)

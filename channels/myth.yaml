@@ -11,6 +11,7 @@ channel:
   country: "IN"
   banner: "assets/branding/myth/banner.jpg"        # set by `python -m ytcg --channel myth channel`
   watermark: "assets/branding/myth/watermark.png"  # profile.png must be uploaded in Studio (no API)
+  thumb_logo: "assets/branding/myth/watermark.png" # round portrait badge on long-video thumbnails
   # The 5 content pillars are the formats (least-recently-used rotation), each tied to its topic categories.
   formats:
     - name: "warrior_arc"
@@ -134,7 +135,30 @@ agents:
   max_rewrites: 5
 
 long:
-  enabled: false            # weekly long-form comes after the Shorts are approved
+  enabled: true
+  prompts: "myth"           # LONG_* prompts in ytcg/prompts_myth.py
+  width: 3840               # final video: 4K 16:9 ...
+  height: 2160
+  render_size: [1920, 1080] # ... animated at 1080p from the AI keyframes, then upscaled once at the end
+  image_size: [1344, 768]   # 16:9 keyframe: ~100 of the 10,000 free daily image units
+  max_images: 44            # ~4,400 units + ~2,600 for the day's 2 Shorts: stays inside the free allowance
+  chapters: 6
+  chapter_words: "150-200"
+  max_fix_rounds: 2
+  voice_speed: 0.95
+  crossfade: 0.6
+  chapter_fade: 0.5
+  chapter_pause: 0.8
+  preset: "veryfast"
+  crf: 19
+  ambience_volume: 0.22     # war drums under a 9-minute film: softer than in the Shorts
+  publish_weekday: [2, 5]   # Wednesday and Saturday
+  publish_time: "14:00"     # US Eastern: away from the Shorts' 11:00 slot
+  subscribe_line: "Astra Chronicles for the untold legends of Indian mythology"
+  hashtags: "#indianmythology #mahabharata #ramayana #mythology #animation"
+  playlist:
+    title: "Astra Chronicles | Full Legends"
+    description: "Full-length cinematic films of the untold legends of Indian mythology: tragic warriors, celestial weapons, curses and the immortals."
 
 paths:
   history_file: "data/history-myth.json"

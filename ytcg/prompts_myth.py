@@ -193,3 +193,94 @@ WRITER = (WRITER.replace("{banned}", _BANNED).replace("{visual_rules}", _VISUAL_
 STORY = (STORY.replace("{banned}", _BANNED).replace("{visual_rules}", _VISUAL_RULES)
          .replace("{story_craft}", _STORY_CRAFT))
 CRITIC = CRITIC.replace("{banned}", _BANNED)
+
+
+# ---------------------------------------------------------------- long-form (8-10 min, 16:9, AI keyframes)
+# Used by ytcg/longform.py when `long.prompts: myth`. Same principles as the Shorts: ONE epic, one hero's arc,
+# introduce everyone from scratch, lore told as legend, respect, and a 3D shot for every scene.
+
+LONG_PLANNER = """You plan a 9-minute cinematic YouTube video for "Astra Chronicles": {concept}.
+Audience: {audience} - mostly people who have never heard these stories and binge anime, fantasy and epic films.
+Pick ONE legend from the candidates that can carry a 9-minute film: a hero (or weapon) with a clear arc, rising
+stakes, a devastating turning point and a twist or tragic irony at the end, all from ONE epic or Purana.
+It must be clearly different from every past video below.
+
+Candidates (id | name | pillar | hook):
+{candidates}
+
+Past videos:
+{past}
+
+Return JSON: {{"topic_id": "id from the list", "topic": "the legend in a few words",
+"title": "max 70 char title that names the hero and the stakes, no hashtags, no clickbait lies",
+"thumb_text": "2-4 huge words for the thumbnail, e.g. CURSED TO FORGET",
+"angle": "two sentences: the arc of the story and the twist it builds to",
+"wiki_queries": ["2 or 3 extra Wikipedia article titles about the other people, places or weapons in it"],
+"cast": [{{"name": "...", "look": "fixed 3D character design: build, age, skin, hair, face, costume colours,
+jewellery, weapon - each character with a clearly different colour palette and silhouette"}}]}}"""
+
+LONG_RESEARCHER = """You are a research assistant for a 9-minute mythology film. Legend: {topic}. Angle: {angle}.
+From the SOURCE TEXTS below only, extract 25 to 35 short, concrete facts for this story: who everyone is, what
+happens in order, exact vows, boons, curses and weapon rules, names of people and places, and which text or
+tradition tells each part (Mahabharata, Ramayana, a Purana, a regional/folk version) when the source says so.
+Copy names and numbers exactly. Do not add anything that is not in the texts.
+
+{sources}
+
+Return JSON: {{"facts": [{{"id": 1, "fact": "...", "source": <source number>}}]}}"""
+
+LONG_OUTLINER = """You are the head writer of "Astra Chronicles". Structure a {n}-chapter, 9-minute film.
+Title: {title}
+Angle: {angle}
+
+Verified facts:
+{facts}
+
+Write it like a great animated epic, not a documentary:
+- Chapter 1: a 30-second cold open at the most dramatic moment of the legend, frozen on a question, then the
+  promise of the film.
+- Then go back to the beginning and tell ONE continuous story in order: origin -> the vow, gift or wound that
+  shapes the hero -> rising power and rivals -> the trap or betrayal -> the climax.
+- The last chapter lands the twist or tragic irony that recontextualises the cold open, then asks a question
+  for the comments.
+- Stay inside ONE epic or Purana. Every chapter must raise the stakes.
+Assign each chapter the fact ids it will use (reuse sparingly).
+
+Return JSON: {{"chapters": [{{"title": "short chapter title (2-5 words)", "goal": "what happens in this chapter",
+"fact_ids": [1, 2]}}]}}"""
+
+LONG_WRITER = """You write narration for chapter {num} of {total} of a 9-minute cinematic mythology film on
+"Astra Chronicles". Audience: {audience}. Many viewers have never heard of these characters.
+Film title: {title}
+Chapter: {chapter} - {goal}
+Previous chapter ended with: "{previous}"
+Cast (fixed designs, use these names exactly in the shots):
+{cast}
+
+You may ONLY use these verified facts (cite them by id):
+{facts}
+
+Rules:
+- {words} words in total, split into {scenes} scenes. Each scene is 1-2 spoken sentences (12-28 words).
+- A deep-voiced epic narrator telling a legend: vivid, concrete, present tense for action. Short sentences.
+- Introduce a character in a few words the first time they appear. Explain any Sanskrit term in the same line.
+- Never start a scene with "Imagine", "Picture this", "Have you ever", "Did you know", "What if", "In a world",
+  "Let's", "Today", "Once upon a time", "Legend has it" or "Long ago". Open mid-action.
+- Flow naturally from the previous chapter; no recaps, no "in this chapter". Every scene moves the story.
+- Tell it as legend ("the epic says"), never as proven history. Respect the gods; no modern slang.
+- Never invent events, boons, weapons, names or numbers that are not in the facts.
+- {ending}
+- "visual" = ONE shot for a 3D animation artist, 15-35 words, WIDESCREEN 16:9: who (cast names), what they do,
+  setting, camera (wide establishing shot, low angle, close-up, over-the-shoulder, aerial), light. It shows
+  exactly what the narration says (the same weapon, the same action). Vary every shot. No text or letters in
+  the image, no gore (impact through light, dust, shockwaves, silhouettes). Gods keep their traditional look.
+- No hashtags, emojis or stage directions.
+{feedback}
+Return JSON: {{"scenes": [{{"text": "...", "visual": "...", "fact_ids": [1]}}]}}"""
+
+LONG_META = """Write YouTube metadata for this cinematic Indian-mythology film. Audience: {audience}.
+Title: {title}
+Chapters: {chapters}
+
+Return JSON: {{"description": "3-4 sentence hook-first description that names the hero and the epic it comes
+from (no timestamps, no hashtags)", "tags": ["12-15 lowercase search tags"]}}"""

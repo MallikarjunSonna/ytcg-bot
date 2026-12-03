@@ -68,26 +68,24 @@ To run it immediately, open the Actions tab → **Daily Shorts** → **Run workf
   When you change it to `public`, each Short is scheduled to go live at the next slot in `publish_times` (US Eastern).
 - `run_daily.ps1` is the daily job. It is registered with Windows Task Scheduler and runs whenever the laptop is on.
 
-## More channels: Andhera Files (Hindi mysteries)
+## More channels: Astra Chronicles (Indian mythology, English)
 
 Each extra channel is an overlay on `config.yaml` in `channels/<name>.yaml`, run with `--channel <name>`.
 Records share the Postgres table, tagged by a `channel` column (the English channel is `cosmos`).
 
-- `channels/hindi.yaml`: concept, 8 story formats (incl. two-part cliffhanger series), Hindi rules, voice, night grade,
-  footage filter, IST schedule. `channels/hindi_topics.yaml`: 190+ Indian mysteries with verified Wikipedia sources.
-  `channels/hindi_research.md`: the market/format/policy research behind the choices.
-- Writers' room (`ytcg/prompts_hi.py`): beat sheet -> English draft -> Fact-Checker <-> Editor -> Story Editor ->
-  **Hindi Adapter** (transcreation into spoken Hindi) -> Critic (judges the Hindi). Open models write and fact-check
-  far better in English; the Adapter only re-voices approved lines.
-- Sound: `ytcg/ambience.py` generates a unique drone/wind/boom bed per video, ducked under the narrator.
-- Numbers show as digits in captions; `ytcg/hindi_numbers.py` spells them out for the narrator.
+- `channels/myth.yaml`: concept, 6 formats (the 5 content pillars + versus), 3D style, voice, 4K output, schedule
+  (Shorts 11:00 + 19:30 ET daily; long films Wed + Sat 14:00 ET). `channels/myth_topics.yaml`: 126 legends with
+  verified Wikipedia sources.
+- Writers' room (`ytcg/prompts_myth.py`): one epic and one hero per video, an open loop paid off by the twist, and a
+  3D shot for every scene. Long films: `LONG_*` prompts, 6 chapters, ~44 AI keyframes (free Cloudflare allowance).
+- Visuals: `ytcg/imagegen.py` (FLUX on Cloudflare Workers AI, character reference portraits) -> `ytcg/motion.py`
+  (camera moves, embers, firelight) -> 4K render. Sound: `ytcg/ambience.py` "epic" war-drum bed.
+- Learning: `ytcg/learn.py` reads each channel's video stats before every run and steers topics and formats.
 
 ```
-python -m ytcg --channel hindi auth      # log in with the Hindi channel's Google/brand account -> secrets/token.hindi.json
-python -m ytcg --channel hindi channel   # description, keywords, language hi, banner
-python -m ytcg --channel hindi make      # one Short, no upload
-python -m ytcg --channel hindi run       # daily job (GitHub: .github/workflows/hindi-shorts.yml)
+python -m ytcg --channel myth make       # one Short, no upload
+python -m ytcg --channel myth run        # daily job (GitHub: .github/workflows/myth-shorts.yml)
+python -m ytcg --channel myth long       # long film (GitHub: .github/workflows/myth-long.yml)
 ```
-GitHub secrets for the workflow: `YT_TOKEN_HINDI` (contents of secrets/token.hindi.json), optionally
-`GROQ_API_KEY_HINDI` (a separate free Groq key so the two channels don't share one quota).
-Branding: `python assets/branding/hindi/make_brand_hindi.py <moody clip>` -> banner/profile/watermark.
+GitHub secrets: `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GROQ_API_KEY_MYTH`, `YT_TOKEN_HINDI` (the channel's login).
+Branding: `python assets/branding/myth/make_brand_myth.py` -> banner/profile/watermark.

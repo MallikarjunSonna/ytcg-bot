@@ -20,7 +20,8 @@ def _wrap(words: list[str], font, max_w: int, draw) -> list[list[str]]:
     return lines + ([cur] if cur else [])
 
 
-def make_thumbnail(video: Path, text: str, out: Path, at: float = 6.0) -> Path:
+def make_thumbnail(video: Path, text: str, out: Path, at: float = 6.0,
+                   logo: str = "assets/branding/logo.png") -> Path:
     W, H = 1280, 720
     frame = out.with_suffix(".frame.png")
     subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{at:.2f}", "-i", str(video),
@@ -59,7 +60,7 @@ def make_thumbnail(video: Path, text: str, out: Path, at: float = 6.0) -> Path:
     img.alpha_composite(Image.eval(shadow, lambda v: v // 2), (6, 8))
     img.alpha_composite(layer)
 
-    logo_path = resolve("assets/branding/logo.png")
+    logo_path = resolve(logo)
     if logo_path.exists():
         logo = Image.open(logo_path).convert("RGBA").resize((170, 170), Image.LANCZOS)
         img.alpha_composite(logo, (W - 190, H - 190))

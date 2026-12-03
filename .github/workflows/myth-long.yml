@@ -1,0 +1,109 @@
+name: Astra Chronicles Long Videos (Wed + Sat)
+
+on:
+  schedule:
+    # 13:00 UTC: after the day's Shorts (04:20 UTC), so both fit the free daily image allowance
+    # (~4,400 + ~2,600 of 10,000 units) and don't compete for the free LLM quota at the same time.
+    - cron: "0 13 * * 2"    # Tuesday -> goes public Wednesday 14:00 US Eastern
+    - cron: "0 13 * * 5"    # Friday  -> goes public Saturday 14:00 US Eastern
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to YouTube (untick to only make it; download it from the run's artifacts)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write           # to commit data/history-myth.json back
+
+concurrency:
+  group: myth-long
+  cancel-in-progress: false
+
+jobs:
+  long:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Check the image key is set
+        id: gate
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_ACCOUNT_ID" ] || [ -z "$CF_API_TOKEN" ]; then
+            echo "CF_ACCOUNT_ID / CF_API_TOKEN secrets not set: skipping."; echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.gate.outputs.ready == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Cache voice model
+        if: steps.gate.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+
+      - name: Download voice model (first run only)
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          mkdir -p models
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          [ -f models/kokoro-v1.0.onnx ] || curl -sSfL -o models/kokoro-v1.0.onnx "$base/kokoro-v1.0.onnx"
+          [ -f models/voices-v1.0.bin ] || curl -sSfL -o models/voices-v1.0.bin "$base/voices-v1.0.bin"
+
+      - name: Write YouTube credentials (Astra Chronicles)
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN_MYTH || secrets.YT_TOKEN_HINDI }}
+        run: |
+          mkdir -p secrets
+          printf '%s' "$YT_CLIENT_SECRET" > secrets/client_secret.json
+          printf '%s' "$YT_TOKEN" > secrets/token.myth.json
+
+      - name: Make and upload the long video
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_MYTH: ${{ secrets.GROQ_API_KEY_MYTH }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PYTHONIOENCODING: utf-8
+        run: python -m ytcg --channel myth long ${{ (github.event_name == 'workflow_dispatch' && inputs.upload == false) && '--no-upload' || '' }}
+
+      - name: Save history file (only used when DATABASE_URL is not set)
+        if: always() && steps.gate.outputs.ready == 'true'
+        run: |
+          git config user.name "ytcg-bot"
+          git config user.email "ytcg-bot@users.noreply.github.com"
+          for f in data/history-myth.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet || git commit -m "Update Astra Chronicles history [skip ci]"
+          git pull --rebase --autostash || true
+          git push
+
+      - name: Keep the video for 3 days when not uploaded
+        if: always() && steps.gate.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-long-${{ github.run_number }}
+          path: |
+            output/long-*/long.mp4
+            output/long-*/thumbnail.jpg
+            output/long-*/script.json
+          retention-days: 3
+          if-no-files-found: ignore
