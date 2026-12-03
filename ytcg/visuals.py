@@ -34,3 +34,34 @@ def pick_visual(query: str, work: Path, idx: int, used: set[str], seconds: float
         if clip:
             return clip
     raise RuntimeError(f"No stock video found for scene '{query}'")
+
+
+def ai_clips(cfg: dict, script: dict, durations: list[float], work: Path, log=print) -> list[Path]:
+    """Story channels with `visuals.source: ai`: one AI keyframe per scene, brought to life by motion.py."""
+    import hashlib
+
+    from . import imagegen, motion
+
+    if not imagegen.enabled():
+        raise RuntimeError("CF_ACCOUNT_ID / CF_API_TOKEN are not set; AI visuals need them")
+    vis, v = cfg["visuals"], cfg["video"]
+    style = vis["style"].strip()
+    iw, ih = vis.get("image_size", [864, 1536])
+    seed = int(hashlib.sha1(script["title"].encode("utf-8")).hexdigest()[:7], 16)  # same seed = one look per video
+    cast = [c for c in script.get("cast") or [] if isinstance(c, dict) and c.get("name")]
+    refs = imagegen.character_sheet(cast, style, work, seed) if vis.get("character_refs") and cast else {}
+    if refs:
+        log(f"    Character sheet: {', '.join(refs)}")
+    ember = motion.embers(work / "embers.mp4", fps=v["fps"]) if vis.get("embers", True) else None
+    moves = motion.plan_moves(len(script["scenes"]), script["title"])
+    fade = float(v.get("crossfade", 0.4))
+    clips = []
+    for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):
+        shot = scene.get("visual") or scene.get("search") or script["title"]
+        mine = [p for name, p in refs.items() if name.split()[0].lower() in shot.lower()]
+        prompt = imagegen.scene_prompt(style, shot, cast, with_refs=bool(mine))
+        img = imagegen.generate(prompt, work / f"key_{i:02d}.jpg", iw, ih, seed + i, refs=mine)
+        clips.append(motion.animate(img, work / f"scene_{i:02d}.mp4", dur + fade + 0.2, v["width"], v["height"],
+                                    v["fps"], moves[i], ember, flicker=vis.get("flicker", True)))
+        log(f"    [{i + 1}/{len(script['scenes'])}] {moves[i]}: {shot[:70]}")
+    return clips

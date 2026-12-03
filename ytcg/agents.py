@@ -22,7 +22,7 @@ from typing import Callable, TypedDict
 import yaml
 from langgraph.graph import END, StateGraph
 
-from . import prompts_hi
+from . import prompts_hi, prompts_myth
 from .config import resolve
 from .llm import chat_json
 from .research import wikipedia
@@ -265,10 +265,10 @@ class _Pack:
     """The prompt set a channel's agents use (`script.prompts`: "en" = this module, "hi" = prompts_hi)."""
 
     def __init__(self, name: str):
-        src = prompts_hi if name == "hi" else None
+        src = {"hi": prompts_hi, "myth": prompts_myth}.get(name)
         for key in ("PLANNER", "RESEARCHER", "WRITER", "CHECKER", "EDITOR", "STORY", "CRITIC"):
             setattr(self, key, getattr(src, key) if src else globals()[key])
-        self.hindi = src is not None
+        self.hindi = name == "hi"
 
 
 _LATIN = re.compile(r"[A-Za-z]{2,}")
@@ -365,8 +365,8 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
                       rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)")
         cands = _candidates(topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f)
         if cands:
-            listing = "\n".join(f"- id={t['id']} | {t['name']} ({t.get('hindi', '')}) | {t.get('category')} | "
-                                f"{t.get('hook', '')}" for t in cands)
+            listing = "\n".join(f"- id={t['id']} | {t['name']}" + (f" ({t['hindi']})" if t.get("hindi") else "")
+                                + f" | {t.get('category')} | {t.get('hook', '')}" for t in cands)
             plan = chat_json(cfg, "Reply with JSON only.", P.PLANNER.format(candidates=listing, **common),
                              temperature=0.9, role="planner")
             topic = next((t for t in cands if t["id"] == plan.get("topic_id")), None) or cands[0]
@@ -465,7 +465,10 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         if problems:  # keep the approved script if the polish still breaks structure
             log(f"    [Story Editor] revision rejected ({'; '.join(problems)[:150]}); keeping approved script")
             return {"story_done": True}
-        merged = {**script, "scenes": revised["scenes"], "title": revised.get("title") or script.get("title"),
+        old = script.get("scenes", [])
+        scenes = [{**({"visual": old[i]["visual"]} if i < len(old) and old[i].get("visual") else {}), **s}
+                  for i, s in enumerate(revised["scenes"])]  # a missing shot keeps the approved one
+        merged = {**script, "scenes": scenes,"title": revised.get("title") or script.get("title"),
                   "title_roman": revised.get("title_roman") or script.get("title_roman")}
         log(f"    [Story Editor] polished: {len(merged['scenes'])} scenes -> back to Fact-Checker")
         return {"script": _normalize_scenes(merged, write_cfg), "story_done": True, "approved": False,
@@ -642,7 +645,8 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
     script["description"] = _clean(script.get("description", ""))
     fallback = cfg["channel"].get("fallback_search", "space")
     script["scenes"] = [{"text": _clean(s["text"]), "search": _clean(s.get("search", "")) or fallback,
-                         **({"text_en": s["text_en"]} if s.get("text_en") else {})}
+                         **({"text_en": s["text_en"]} if s.get("text_en") else {}),
+                         **({"visual": _clean(s["visual"])} if s.get("visual") else {})}
                         for s in script["scenes"] if _clean(s.get("text", ""))]
     script["tags"] = [_clean(t).lower() for t in script.get("tags", []) if _clean(t)][:15]
     script["sources"] = [{"title": s["title"], "url": s["url"]} for s in final.get("sources", [])]

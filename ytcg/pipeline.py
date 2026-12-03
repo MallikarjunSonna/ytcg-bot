@@ -74,14 +74,19 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
     if total < v["min_seconds"]:
         raise RuntimeError(f"Script too short ({total:.0f}s); regenerate")
 
-    log("3/5 Fetching visuals...")
     past_ids = {nid for h in history for nid in h.get("nasa_ids", [])}
     used = set(past_ids)  # each pick is added, so no image or clip repeats across videos
-    images = []
-    for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):
-        images.append(pick_visual(scene.get("search") or script["title"], work, i, used, dur,
-                                  v["width"], v["height"], title=script.get("visual_title", script["title"]),
-                                  cfg=cfg))
+    if (cfg.get("visuals") or {}).get("source") == "ai":
+        log("3/5 Drawing and animating keyframes...")
+        from .visuals import ai_clips
+        images = ai_clips(cfg, script, durations, work, log)
+    else:
+        log("3/5 Fetching visuals...")
+        images = []
+        for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):
+            images.append(pick_visual(scene.get("search") or script["title"], work, i, used, dur,
+                                      v["width"], v["height"], title=script.get("visual_title", script["title"]),
+                                      cfg=cfg))
     log(f"    {len(images)} full-screen video clip(s)")
     fresh_ids = sorted(used - past_ids)
 
@@ -120,7 +125,7 @@ def upload_record(cfg: dict, record: dict, log=print, now: bool = False) -> dict
     sources = "".join(f"\n- {s['title']}: {s['url']}" for s in script.get("sources", []))
     up = cfg["upload"]
     credit = (f"\n\n{up.get('sources_label', 'Sources')}:{sources}" if sources else "") + \
-        "\n\nFootage: Pixabay (Pixabay Content License)."
+        f"\n\n{up.get('credit', 'Footage: Pixabay (Pixabay Content License).')}"
     series = script.get("series") or {}
     links = ""
     if series.get("part") == 1 and up.get("part1_note"):

@@ -1,0 +1,134 @@
+# Astra Chronicles: cinematic Indian mythology & untold epic lore, in English.
+# Merged on top of config.yaml: run with `python -m ytcg --channel myth make` (preview) or `run`.
+channel:
+  name: "Astra Chronicles"            # rename the YouTube channel in Studio (the API can't)
+  concept: "Cinematic Indian mythology and untold epic lore: tragic warriors, celestial weapons, curses and loopholes, cosmic battles and the immortals"
+  audience: "Global anime/fantasy fans and the Indian diaspora (US, UK, Canada, India), English-speaking, 16-40, who love high-stakes lore and have often never heard these stories"
+  shorts_per_day: 2
+  topic_bank: "channels/myth_topics.yaml"
+  fallback_search: "ancient battlefield at dusk"
+  country: "IN"
+  # The 5 content pillars are the formats (least-recently-used rotation), each tied to its topic categories.
+  formats:
+    - name: "warrior_arc"
+      categories: [warrior]
+      structure: "Untold warrior backstory. Cold open at the most dramatic moment of their life, then rewind: who they were, the injustice or vow that shaped them, the turning point, and the tragic or heroic twist at the end."
+      title_style: "Karna: The Greatest Archer Who Was Cursed to Forget"
+    - name: "astra_breakdown"
+      categories: [astra]
+      structure: "A celestial weapon (astra) as the main character. Open on the moment it is unleashed, then: who could wield it and how they earned it, its rules and conditions, its most famous use, and the catch that makes it terrifying."
+      title_style: "The Brahmastra: The Weapon Even the Gods Feared to Use"
+    - name: "loophole"
+      categories: [curse_boon]
+      structure: "A curse or boon that seemed unbeatable. State the exact wording of the boon/curse, show the terror it caused, then reveal step by step the clever loophole that defeated it, word for word."
+      title_style: "He Couldn't Be Killed by Man or Beast. So the Gods Found a Loophole"
+    - name: "cosmic_event"
+      categories: [cosmic]
+      structure: "A cosmic battle or origin at universe scale. Open on the stakes for all of creation, then the sides, the turning point, and the consequence that still shapes the myths today."
+      title_style: "When Gods and Demons Churned the Ocean for Immortality"
+    - name: "immortal"
+      categories: [immortal]
+      structure: "A Chiranjeevi (an immortal said to still walk the earth). Open on the claim that they are alive today, then why: the boon or curse, the moment it happened, what the legends say they do now or will do at the end of this age, and end on the eerie question."
+      title_style: "Ashwatthama: Cursed to Walk the Earth for 3,000 Years"
+    - name: "versus"
+      categories: [warrior, astra]
+      structure: "Two legendary warriors or weapons head-to-head over 3 rounds (skill, weapons, boons), using only what the epics say. Build suspense; the answer is surprising and explained by the lore."
+      title_style: "Arjuna vs Karna: Who Was the Better Archer?"
+  playlist:
+    title: "Astra Chronicles | Indian Mythology Shorts"
+    description: "Untold Indian mythology in under 60 seconds: tragic warriors, celestial weapons, curses, loopholes, cosmic battles and the immortals."
+  keywords: ["indian mythology", "mahabharata", "ramayana", "hindu mythology", "mythology", "epic lore", "karna",
+             "brahmastra", "astras", "chiranjeevi", "anime", "dark fantasy", "lore", "shorts"]
+  description: |
+    Astra Chronicles: the untold epics of Indian mythology, told like the anime and fantasy sagas you love.
+    Tragic warriors, celestial weapons, curses with loopholes, cosmic battles and immortals said to still walk the earth.
+    Every story is drawn from the Mahabharata, the Ramayana and the Puranas, with sources in each description.
+
+    New Shorts every day. Tell us in the comments which legend we should tell next.
+
+script:
+  prompts: "myth"           # ytcg/prompts_myth.py writers' room
+  units: "metric"           # no US unit conversion in lore
+  scenes: [6, 9]
+  words: [115, 145]         # ~45-58 s at the narrator's pace
+  word_slack: [6, 10]
+  banned_openers: "^\\W*(imagine|picture this|have you ever|ever wondered|did you know|what if|in a world|let'?s|today|long ago|once upon a time|in ancient india|legend has it|meet\\b)"
+
+voice:
+  voice: "am_fenrir"        # Kokoro deep male (open source, CPU); chosen from samples by the user
+  speed: 0.95
+  lang: "en-us"
+  gap: 0.28                 # a beat between lines: trailer pacing
+
+video:
+  width: 1080               # AI keyframes are 864x1536; 1080p keeps them crisp (4K would only upscale)
+  height: 1920
+  fps: 30
+  cropdetect: false         # dark art has black areas that are not letterbox bars
+  crossfade: 0.35
+  grade: "eq=contrast=1.06:saturation=1.08:gamma=0.98"
+  font_file: "assets/fonts/Anton-Regular.ttf"
+  font_name: "Anton"
+  captions: true
+  caption_size: 118
+  caption_words: 2          # near word-by-word: fast, punchy
+  caption_hot: "&H0040C8FF" # gold highlight (ASS &HAABBGGRR)
+  ambience: true            # procedural bed (no licensed music needed)
+  ambience_style: "epic"    # war drums that build to the twist, silence, boom on the reveal
+  ambience_volume: 0.30
+  min_seconds: 38
+  max_seconds: 59
+
+visuals:
+  source: "ai"              # Cloudflare Workers AI keyframes (ytcg/imagegen.py) + motion (ytcg/motion.py)
+  image_size: [864, 1536]   # exact 9:16; ~156 of the 10,000 free daily units per image
+  character_refs: true      # one portrait per main character, passed into every scene they appear in
+  embers: true
+  flicker: true
+  style: >-
+    dark fantasy anime key art with cinematic 3D lighting, epic Indian mythology, ancient Indian costume,
+    jewellery and architecture, high contrast, deep shadows, volumetric light rays, glowing celestial energy,
+    floating embers, dramatic rim light, painterly detail, sharp focus, vertical 9:16 composition,
+    no text, no letters, no watermark, no logo
+
+upload:
+  token_file: "secrets/token.myth.json"      # the channel's own login (msonna account)
+  language: "en"
+  category_id: "24"                          # Entertainment
+  contains_synthetic_media: true             # AI-generated images: disclose (YouTube policy)
+  schedule_timezone: "America/New_York"
+  publish_times: ["11:00", "19:30"]          # US late morning + evening (diaspora + global fans)
+  hashtags: "#mythology #mahabharata #indianmythology #shorts"
+  extra_tags: ["indian mythology", "hindu mythology", "mythology", "lore", "shorts"]
+  sources_label: "Sources"
+  credit: "Visuals: AI-generated illustrations (FLUX). Narration: AI voice."
+
+llm:
+  # Same open-weight models; a separate free Groq key (if set) keeps this channel's quota apart from Cosmos.
+  providers:
+    - name: groq
+      base_url: "https://api.groq.com/openai/v1"
+      model: "openai/gpt-oss-120b"
+      api_key_env: ["GROQ_API_KEY_MYTH", "GROQ_API_KEY_HINDI", "GROQ_API_KEY"]
+      role_models:
+        planner:    ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+        researcher: ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+        editor:     ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        writer:     ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        checker:    ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+        story:      ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+    - name: ollama
+      base_url: "http://localhost:11434/v1"
+      model: "qwen2.5:3b"
+
+research:
+  max_chars: 6000           # lore sits deep in the articles
+
+agents:
+  max_rewrites: 5
+
+long:
+  enabled: false            # weekly long-form comes after the Shorts are approved
+
+paths:
+  history_file: "data/history-myth.json"

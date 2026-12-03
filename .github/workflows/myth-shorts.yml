@@ -1,14 +1,13 @@
-name: Hindi Shorts
+name: Astra Chronicles Shorts
 
 on:
-  # PAUSED 2026-12-03: no automatic Hindi Shorts until the concept and visual style are final.
-  # To turn it back on, uncomment these lines.
+  # PAUSED: no automatic Shorts until the user approves a preview. To turn it on, uncomment these lines.
   # schedule:
-  #   # Shorts are scheduled for 12:30 & 19:30 IST (07:00 / 14:00 UTC); each run fills the next free slots.
-  #   # GitHub delays or drops scheduled runs, so fire 3 times; --top-up makes the later runs exit in ~1 min.
-  #   - cron: "40 3 * * *"    # 03:40 UTC (09:10 IST) main run
-  #   - cron: "47 5 * * *"    # 05:47 UTC backup
-  #   - cron: "13 9 * * *"    # 09:13 UTC last backup (before the 14:00 UTC slot)
+  #   # Publish slots 11:00 & 19:30 US Eastern; each run fills the next free slots (--top-up).
+  #   # GitHub delays or drops scheduled runs, so fire 3 times; later runs exit in ~1 min when nothing is due.
+  #   - cron: "20 4 * * *"    # 04:20 UTC main run
+  #   - cron: "47 7 * * *"    # backup
+  #   - cron: "13 11 * * *"   # last backup (before the 11:00 ET = 15:00/16:00 UTC slot)
   workflow_dispatch:
     inputs:
       count:
@@ -17,28 +16,28 @@ on:
       preview:
         description: "Preview: make 1 Short, no YouTube upload (download it from the run's artifacts)"
         type: boolean
-        default: false
+        default: true
 
 permissions:
-  contents: write           # to commit data/history-hindi.json back
+  contents: write           # to commit data/history-myth.json back
 
 concurrency:
-  group: hindi-shorts
+  group: myth-shorts
   cancel-in-progress: false
 
 jobs:
   shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 60
     steps:
-      - name: Skip until the Andhera Files channel is connected (previews always run)
+      - name: Check the image key is set
         id: gate
         env:
-          YT_TOKEN_HINDI: ${{ secrets.YT_TOKEN_HINDI }}
-          PREVIEW: ${{ inputs.preview }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
-          if [ -z "$YT_TOKEN_HINDI" ] && [ "$PREVIEW" != "true" ]; then
-            echo "YT_TOKEN_HINDI secret not set yet: skipping (no LLM quota used)."; echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$CF_ACCOUNT_ID" ] || [ -z "$CF_API_TOKEN" ]; then
+            echo "CF_ACCOUNT_ID / CF_API_TOKEN secrets not set yet: skipping."; echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -52,19 +51,9 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Install dependencies + Veena narrator (CPU torch, llama.cpp, SNAC)
+      - name: Install dependencies
         if: steps.gate.outputs.ready == 'true'
-        run: |
-          pip install -r requirements.txt
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-hindi.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-
-      - name: Cache Veena model (2.3 GB) and SNAC decoder
-        if: steps.gate.outputs.ready == 'true'
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/huggingface
-          key: veena-q4km-snac24k
+        run: pip install -r requirements.txt
 
       - name: Cache voice model
         if: steps.gate.outputs.ready == 'true'
@@ -81,52 +70,56 @@ jobs:
           [ -f models/kokoro-v1.0.onnx ] || curl -sSfL -o models/kokoro-v1.0.onnx "$base/kokoro-v1.0.onnx"
           [ -f models/voices-v1.0.bin ] || curl -sSfL -o models/voices-v1.0.bin "$base/voices-v1.0.bin"
 
-      - name: Write YouTube credentials (Hindi channel)
+      - name: Write YouTube credentials (Astra Chronicles)
         if: steps.gate.outputs.ready == 'true' && inputs.preview != true
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_TOKEN_HINDI: ${{ secrets.YT_TOKEN_HINDI }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN_MYTH || secrets.YT_TOKEN_HINDI }}   # same channel login, either name
         run: |
           mkdir -p secrets
           printf '%s' "$YT_CLIENT_SECRET" > secrets/client_secret.json
-          printf '%s' "$YT_TOKEN_HINDI" > secrets/token.hindi.json
+          printf '%s' "$YT_TOKEN" > secrets/token.myth.json
 
       - name: Preview - make one Short without uploading or saving history
         if: steps.gate.outputs.ready == 'true' && inputs.preview == true
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_API_KEY_HINDI: ${{ secrets.GROQ_API_KEY_HINDI }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GROQ_API_KEY_MYTH: ${{ secrets.GROQ_API_KEY_MYTH }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           PYTHONIOENCODING: utf-8
-        run: python -m ytcg --channel hindi make
+        run: python -m ytcg --channel myth make
 
-      - name: Make and upload Hindi Shorts
+      - name: Make and upload Shorts
         if: steps.gate.outputs.ready == 'true' && inputs.preview != true
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_API_KEY_HINDI: ${{ secrets.GROQ_API_KEY_HINDI }}   # optional: separate free quota
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GROQ_API_KEY_MYTH: ${{ secrets.GROQ_API_KEY_MYTH }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PYTHONIOENCODING: utf-8
-        run: python -m ytcg --channel hindi run --count "${{ inputs.count || '2' }}" ${{ github.event_name == 'schedule' && '--top-up' || '' }}
+        run: python -m ytcg --channel myth run --count "${{ inputs.count || '2' }}" ${{ github.event_name == 'schedule' && '--top-up' || '' }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
         if: always() && steps.gate.outputs.ready == 'true' && inputs.preview != true
         run: |
           git config user.name "ytcg-bot"
           git config user.email "ytcg-bot@users.noreply.github.com"
-          git add data/history-hindi.json 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "Update Hindi history [skip ci]"
-          git pull --rebase --autostash || true   # the English workflow may have pushed meanwhile
+          git add data/history-myth.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Update Astra Chronicles history [skip ci]"
+          git pull --rebase --autostash || true
           git push
 
-      - name: Keep videos for 3 days
+      - name: Keep videos and keyframes for 3 days
         if: always() && steps.gate.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: hindi-shorts-${{ github.run_number }}
+          name: astra-shorts-${{ github.run_number }}
           path: |
             output/*/short.mp4
             output/*/script.json
+            output/*/key_*.jpg
+            output/*/ref_*.png
           retention-days: 3
           if-no-files-found: ignore

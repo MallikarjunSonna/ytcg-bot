@@ -1,0 +1,265 @@
+# Astra Chronicles topic bank: one entry per Short. `category` = content pillar (matches the formats in myth.yaml).
+# `wiki` = English Wikipedia articles the Researcher reads (checked against the API when the bank was built).
+# sensitivity: medium = central deity / living devotion -> extra respect, tell strictly as scripture/legend.
+topics:
+  # ---------------- WARRIOR BACKSTORIES ----------------
+  - {id: karna-kavacha, name: "Karna", category: warrior, sensitivity: low, wiki: ["Karna", "Karnabharam"],
+     hook: "Born with golden armour fused to his skin, he gave it away to a beggar who was really Indra."}
+  - {id: karna-curses, name: "Karna's curses", category: warrior, sensitivity: low, wiki: ["Karna", "Parashurama"],
+     hook: "Three curses made sure the greatest archer of his age would fail at the one moment that mattered."}
+  - {id: karna-kunti, name: "Karna and Kunti", category: warrior, sensitivity: low, wiki: ["Karna", "Kunti"],
+     hook: "On the eve of war his mother revealed he was the eldest Pandava, and he still refused to switch sides."}
+  - {id: ekalavya, name: "Ekalavya", category: warrior, sensitivity: low, wiki: ["Ekalavya", "Drona"],
+     hook: "A tribal boy taught himself archery from a clay statue of a teacher, who then demanded his thumb."}
+  - {id: barbarika, name: "Barbarika", category: warrior, sensitivity: low, wiki: ["Barbarika", "Khatushyamji"],
+     hook: "With three arrows he could have ended the Kurukshetra war in a minute, so Krishna asked for his head."}
+  - {id: abhimanyu, name: "Abhimanyu", category: warrior, sensitivity: low, wiki: ["Abhimanyu", "Chakravyuha"],
+     hook: "He learned how to break into the deadliest battle formation while still in his mother's womb, but never how to get out."}
+  - {id: bhishma-vow, name: "Bhishma's vow", category: warrior, sensitivity: low, wiki: ["Bhishma", "Shantanu"],
+     hook: "A prince swore never to marry or rule, and the gods rewarded him with the power to choose the day he died."}
+  - {id: bhishma-arrows, name: "Bhishma on the bed of arrows", category: warrior, sensitivity: low, wiki: ["Bhishma", "Shikhandi"],
+     hook: "Pierced by countless arrows, he lay on them for days, waiting for the sun to turn north before he would die."}
+  - {id: amba-shikhandi, name: "Amba and Shikhandi", category: warrior, sensitivity: low, wiki: ["Amba (Mahabharata)", "Shikhandi"],
+     hook: "A princess wronged by Bhishma was reborn for one purpose: to be the reason he fell."}
+  - {id: drona-death, name: "Drona", category: warrior, sensitivity: low, wiki: ["Drona", "Ashvatthama"],
+     hook: "The unbeatable teacher laid down his weapons because of a half-truth about an elephant."}
+  - {id: ghatotkacha, name: "Ghatotkacha", category: warrior, sensitivity: low, wiki: ["Ghatotkacha", "List of magical weapons"],
+     hook: "A giant half-rakshasa son of Bhima grew so huge as he died that his falling body crushed an army."}
+  - {id: jayadratha, name: "Jayadratha", category: warrior, sensitivity: low, wiki: ["Jayadratha", "Arjuna"],
+     hook: "His father's boon said whoever dropped his head to the ground would die, so Arjuna's arrow carried it away."}
+  - {id: duryodhana-thigh, name: "Duryodhana and Gandhari's gaze", category: warrior, sensitivity: low, wiki: ["Duryodhana", "Gandhari"],
+     hook: "His blindfolded mother's one look could make his body unbreakable, except where he was covered."}
+  - {id: jarasandha, name: "Jarasandha", category: warrior, sensitivity: low, wiki: ["Jarasandha", "Bhima"],
+     hook: "A king born in two halves, joined by a demoness, could only be killed by tearing him apart the right way."}
+  - {id: shishupala, name: "Shishupala", category: warrior, sensitivity: low, wiki: ["Shishupala", "Sudarshana Chakra"],
+     hook: "Krishna promised to forgive him a hundred insults. He made the hundred-and-first."}
+  - {id: arjuna-kirata, name: "Arjuna vs the hunter", category: warrior, sensitivity: medium, wiki: ["Kirata", "Arjuna", "Pashupatastra"],
+     hook: "Arjuna fought a mysterious hunter over a boar, and lost, then realised who he was fighting."}
+  - {id: bhima-hanuman, name: "Bhima meets Hanuman", category: warrior, sensitivity: medium, wiki: ["Bhima", "Hanuman"],
+     hook: "The strongest Pandava could not lift an old monkey's tail blocking his path."}
+  - {id: draupadi-swayamvara, name: "Draupadi's swayamvara", category: warrior, sensitivity: low, wiki: ["Draupadi", "Arjuna"],
+     hook: "To win her, a warrior had to hit a spinning fish's eye looking only at its reflection in oil."}
+  - {id: kumbhakarna, name: "Kumbhakarna", category: warrior, sensitivity: low, wiki: ["Kumbhakarna", "Ravana"],
+     hook: "He meant to ask the gods for Indra's throne. His tongue slipped, and he got endless sleep instead."}
+  - {id: indrajit, name: "Indrajit", category: warrior, sensitivity: low, wiki: ["Indrajit", "Lakshmana"],
+     hook: "Ravana's son defeated the king of the gods himself, and fought from behind clouds no one could see through."}
+  - {id: vali, name: "Vali", category: warrior, sensitivity: low, wiki: ["Vali (Ramayana)", "Sugriva"],
+     hook: "Anyone who faced him in battle lost half their strength to him, so Rama shot from behind a tree."}
+  - {id: jatayu, name: "Jatayu", category: warrior, sensitivity: low, wiki: ["Jatayu", "Sampati"],
+     hook: "An old vulture king flew against Ravana's flying chariot to save Sita, knowing he would lose."}
+  - {id: lakshmana-sanjeevani, name: "Lakshmana and the mountain", category: warrior, sensitivity: medium, wiki: ["Lakshmana", "Hanuman", "Sanjeevani"],
+     hook: "When no one could find the healing herb before dawn, Hanuman brought back the whole mountain."}
+  - {id: parashurama-kshatriyas, name: "Parashurama's vow", category: warrior, sensitivity: medium, wiki: ["Parashurama", "Kartavirya Arjuna"],
+     hook: "After a thousand-armed king killed his father, a sage with an axe swore vengeance on the whole warrior class."}
+  - {id: kartavirya, name: "Kartavirya Arjuna", category: warrior, sensitivity: low, wiki: ["Kartavirya Arjuna", "Ravana"],
+     hook: "A king with a thousand arms once held back a river with them and took Ravana prisoner."}
+  - {id: vishwamitra, name: "Vishwamitra", category: warrior, sensitivity: low, wiki: ["Vishvamitra", "Vasishtha", "Kamadhenu"],
+     hook: "A king lost a war to a sage's magic cow, gave up his crown and became the most feared sage of all."}
+  - {id: trishanku, name: "Trishanku's heaven", category: cosmic, sensitivity: low, wiki: ["Trishanku", "Vishvamitra"],
+     hook: "Thrown out of heaven, he was caught halfway, so a sage built him a heaven of his own."}
+  - {id: nahusha, name: "Nahusha", category: curse_boon, sensitivity: low, wiki: ["Nahusha", "Agastya"],
+     hook: "A mortal became king of the gods, and his arrogance turned him into a serpent."}
+  - {id: shakuni, name: "Shakuni", category: warrior, sensitivity: low, wiki: ["Shakuni", "Sabha Parva"],
+     hook: "One game of dice, played by a man who never lost, set off the greatest war of the epics."}
+  - {id: savitri, name: "Savitri and Yama", category: curse_boon, sensitivity: low, wiki: ["Savitri and Satyavan", "Yama"],
+     hook: "She followed Death himself and won back her husband with three cleverly worded wishes."}
+  - {id: nachiketa, name: "Nachiketa", category: cosmic, sensitivity: low, wiki: ["Nachiketa", "Katha Upanishad"],
+     hook: "A boy waited three days at Death's door, and as a reward asked the one question Death begged him not to."}
+  - {id: markandeya, name: "Markandeya", category: immortal, sensitivity: medium, wiki: ["Markandeya", "Kalantaka"],
+     hook: "Destined to die at sixteen, a boy hugged a Shiva linga when Death came, and Death was the one destroyed."}
+  - {id: dhruva, name: "Dhruva", category: cosmic, sensitivity: low, wiki: ["Dhruva", "Pole star"],
+     hook: "A rejected five-year-old prince meditated so hard that he became the star that never moves."}
+  - {id: ashtavakra, name: "Ashtavakra", category: warrior, sensitivity: low, wiki: ["Ashtavakra"],
+     hook: "Cursed in the womb and born bent in eight places, he out-argued a king's court as a boy."}
+  - {id: hanuman-sun, name: "Hanuman and the Sun", category: warrior, sensitivity: medium, wiki: ["Hanuman", "Surya"],
+     hook: "As a baby he thought the rising sun was a fruit, and leapt into the sky to eat it."}
+  - {id: hanuman-lanka, name: "Hanuman burns Lanka", category: warrior, sensitivity: medium, wiki: ["Hanuman", "Lanka"],
+     hook: "They set his tail on fire to humiliate him. He used it to set the golden city ablaze."}
+  - {id: ravana-kailash, name: "Ravana lifts Kailash", category: warrior, sensitivity: medium, wiki: ["Ravana", "Mount Kailash", "Ravananugraha"],
+     hook: "The demon king tried to lift Shiva's mountain, was pinned under it, and sang his way free."}
+  - {id: ravana-atmalinga, name: "Ravana and the Atmalinga", category: curse_boon, sensitivity: medium, wiki: ["Ravana", "Gokarna, Karnataka", "Mahabaleshwar Temple, Gokarna"],
+     hook: "He won Shiva's own soul-linga on one condition: never set it down. Then a boy asked to hold it."}
+  - {id: gandiva, name: "Arjuna and the Khandava forest", category: astra, sensitivity: low, wiki: ["Khandava Forest", "Gandiva"],
+     hook: "To feed the fire god, Arjuna and Krishna fought Indra himself, and won the bow Gandiva."}
+  - {id: kurukshetra-day18, name: "The last night of Kurukshetra", category: warrior, sensitivity: low, wiki: ["Kurukshetra War", "Sauptika Parva"],
+     hook: "The war was over. Then Ashwatthama walked into the sleeping camp at night."}
+  - {id: chakravyuha, name: "The Chakravyuha", category: warrior, sensitivity: low, wiki: ["Chakravyuha", "Abhimanyu"],
+     hook: "A spinning, ever-tightening battle formation that only a handful of warriors alive knew how to break."}
+  - {id: yudhishthira-yaksha, name: "Yudhishthira and the Yaksha", category: curse_boon, sensitivity: low, wiki: ["Yaksha Prashna", "Yudhishthira"],
+     hook: "Four brothers drank from a lake and fell dead. The fifth had to answer a spirit's riddles to save them."}
+  - {id: eklavya-vs-arjuna, name: "Arjuna vs Ekalavya", category: warrior, sensitivity: low, wiki: ["Ekalavya", "Arjuna", "Drona"],
+     hook: "One was promised he'd be the greatest archer alive. The other proved he already was."}
+  - {id: karna-vs-arjuna, name: "Karna vs Arjuna", category: warrior, sensitivity: low, wiki: ["Karna", "Arjuna"],
+     hook: "Two brothers who never knew it, the two greatest archers of the age, meet on the battlefield."}
+  - {id: bhima-duryodhana, name: "Bhima vs Duryodhana", category: warrior, sensitivity: low, wiki: ["Bhima", "Duryodhana", "Gada (mace)"],
+     hook: "The final duel of the war broke the one rule of mace fighting: never strike below the waist."}
+
+  # ---------------- CELESTIAL WEAPONS (ASTRAS) ----------------
+  - {id: brahmastra, name: "Brahmastra", category: astra, sensitivity: low, wiki: ["Brahmastra", "Astra (weapon)"],
+     hook: "Invoked with a single blade of grass, it could burn a land so that nothing grew for years."}
+  - {id: brahmashirsha, name: "Brahmashirsha astra", category: astra, sensitivity: low, wiki: ["Brahmashirsha astra", "Ashvatthama"],
+     hook: "Four times stronger than the Brahmastra, and the man who fired it never learned how to call it back."}
+  - {id: pashupatastra, name: "Pashupatastra", category: astra, sensitivity: medium, wiki: ["Pashupatastra", "Shiva"],
+     hook: "Shiva's personal weapon was too terrible to be used on any lesser enemy. Arjuna carried it and never fired it."}
+  - {id: narayanastra, name: "Narayanastra", category: astra, sensitivity: medium, wiki: ["Narayanastra", "Ashvatthama"],
+     hook: "Its rain of fire grew stronger the more you fought it. The only defence was to surrender."}
+  - {id: sudarshana, name: "Sudarshana Chakra", category: astra, sensitivity: medium, wiki: ["Sudarshana Chakra", "Vishnu"],
+     hook: "A spinning disc with countless serrated edges that returns to its owner after every strike."}
+  - {id: vajra, name: "Vajra", category: astra, sensitivity: low, wiki: ["Vajra", "Dadhichi", "Vritra"],
+     hook: "To kill an unbeatable serpent, the gods needed a weapon made from the bones of a sage, who gave them willingly."}
+  - {id: trishula, name: "Trishula", category: astra, sensitivity: medium, wiki: ["Trishula", "Shiva"],
+     hook: "Three points, each said to stand for a force of the universe, in the hand of the destroyer."}
+  - {id: vasavi-shakti, name: "List of magical weapons", category: astra, sensitivity: low, wiki: ["List of magical weapons", "Karna", "Ghatotkacha"],
+     hook: "A spear that never misses, usable only once. Karna saved it for Arjuna, then had to throw it at someone else."}
+  - {id: pinaka, name: "Pinaka and Shiva's bow", category: astra, sensitivity: medium, wiki: ["Pinaka", "Sita"],
+     hook: "Kings could not even lift Shiva's bow. Rama lifted it and broke it in two."}
+  - {id: sharanga, name: "Sharanga", category: astra, sensitivity: medium, wiki: ["Sharanga", "Vishnu"],
+     hook: "Vishnu's bow, forged by the divine architect, was said to be the match of Shiva's own."}
+  - {id: kaumodaki, name: "Kaumodaki", category: astra, sensitivity: medium, wiki: ["Kaumodaki", "Vishnu"],
+     hook: "Vishnu's mace, a weapon of the preserver, is said to crush the pride of demons and men alike."}
+  - {id: agneyastra, name: "Agneyastra", category: astra, sensitivity: low, wiki: ["Agneyastra", "Astra (weapon)"],
+     hook: "Arrows that burst into flames no ordinary water could put out."}
+  - {id: nagastra, name: "Nagastra and Karna's serpent arrow", category: astra, sensitivity: low, wiki: ["Khandava Forest", "Karna"],
+     hook: "A serpent with a grudge hid inside Karna's arrow, aimed straight at Arjuna's head."}
+  - {id: gandiva-bow, name: "Gandiva", category: astra, sensitivity: low, wiki: ["Gandiva", "Arjuna"],
+     hook: "Its string's twang was like thunder, and its quivers never ran out of arrows."}
+  - {id: vijaya-bow, name: "Vijaya, Karna's bow", category: astra, sensitivity: low, wiki: ["Vijaya (bow)", "Karna"],
+     hook: "A bow made for the king of the gods ended up in the hands of a charioteer's son."}
+  - {id: pushpaka, name: "Pushpaka Vimana", category: astra, sensitivity: low, wiki: ["Pushpaka Vimana", "Kubera"],
+     hook: "A flying palace that could carry any number of people. Ravana stole it from his own brother."}
+  - {id: kavacha-kundala, name: "Kavacha and Kundala", category: astra, sensitivity: low, wiki: ["Karnabharam", "Karna"],
+     hook: "Armour and earrings no weapon could pierce, born with him and cut from his body."}
+  - {id: sanjeevani-mantra, name: "Mrita Sanjivani", category: astra, sensitivity: low, wiki: ["Shukra", "Devayani"],
+     hook: "The demons' teacher knew the secret to raise the dead, so the gods sent a student to steal it."}
+  - {id: syamantaka, name: "Syamantaka jewel", category: astra, sensitivity: low, wiki: ["Syamantaka", "Jambavan"],
+     hook: "A jewel that produced gold every day, and brought death to anyone impure who carried it."}
+  - {id: kamadhenu-war, name: "Kamadhenu", category: astra, sensitivity: low, wiki: ["Kamadhenu", "Vasishtha"],
+     hook: "A wish-granting cow produced an entire army out of thin air to defend her sage."}
+  - {id: rama-setu, name: "Rama's bridge", category: cosmic, sensitivity: medium, wiki: ["Adam's Bridge", "Nala (Ramayana)"],
+     hook: "An army of vanaras built a bridge across the sea to Lanka, with stones that, the epic says, floated."}
+
+  # ---------------- CURSES, BOONS & LOOPHOLES ----------------
+  - {id: hiranyakashipu, name: "Hiranyakashipu and Narasimha", category: curse_boon, sensitivity: medium, wiki: ["Hiranyakashipu", "Narasimha"],
+     hook: "Not by man or beast, not inside or outside, not by day or night. The gods found the gap in every word."}
+  - {id: mahishasura, name: "Mahishasura and Durga", category: curse_boon, sensitivity: medium, wiki: ["Mahishasura", "Durga"],
+     hook: "No man or god could kill him. He never thought a woman would be the one."}
+  - {id: bhasmasura, name: "Bhasmasura", category: curse_boon, sensitivity: medium, wiki: ["Bhasmasura", "Mohini"],
+     hook: "He gained the power to burn anyone to ash by touching their head, and tried it on the god who gave it."}
+  - {id: raktabija, name: "Raktabija", category: curse_boon, sensitivity: medium, wiki: ["Raktabija", "Kali"],
+     hook: "Every drop of his blood that hit the ground became a new demon. So Kali made sure none did."}
+  - {id: ravana-boon, name: "Ravana's boon", category: curse_boon, sensitivity: medium, wiki: ["Ravana", "Rama"],
+     hook: "He asked to be safe from gods, demons and spirits, and didn't bother to mention humans."}
+  - {id: tripura, name: "Tripurasura's three cities", category: curse_boon, sensitivity: medium, wiki: ["Tripura (mythology)", "Tripurantaka"],
+     hook: "Three flying cities could only be destroyed by a single arrow, at the one moment in a thousand years they aligned."}
+  - {id: vritra, name: "Vritra", category: curse_boon, sensitivity: low, wiki: ["Vritra", "Indra"],
+     hook: "Not by wood, stone or iron, not by wet or dry, not by day or night. Indra struck at twilight with sea foam."}
+  - {id: andhaka, name: "Andhaka", category: curse_boon, sensitivity: medium, wiki: ["Andhaka"],
+     hook: "Born blind from Shiva's sweat, he gained a boon that made him nearly impossible to destroy."}
+  - {id: jalandhara, name: "Jalandhara", category: curse_boon, sensitivity: medium, wiki: ["Jalandhara", "Vrinda"],
+     hook: "As long as his wife stayed faithful, no one could kill him, not even Shiva."}
+  - {id: madhu-kaitabha, name: "Madhu and Kaitabha", category: curse_boon, sensitivity: medium, wiki: ["Madhu-Kaitabha", "Vishnu"],
+     hook: "Two demons asked to be killed only where there was no water, while the whole universe was ocean."}
+  - {id: tarakasura, name: "Tarakasura", category: curse_boon, sensitivity: medium, wiki: ["Tarakasura", "Kartikeya"],
+     hook: "Only a son of Shiva could kill him, and Shiva had sworn off the world."}
+  - {id: shumbha-nishumbha, name: "Shumbha and Nishumbha", category: curse_boon, sensitivity: medium, wiki: ["Shumbha and Nishumbha", "Kaushiki"],
+     hook: "Two demon brothers conquered heaven, then sent a proposal of marriage to the goddess."}
+  - {id: kamadeva, name: "Kamadeva and Shiva's third eye", category: curse_boon, sensitivity: medium, wiki: ["Kamadeva", "Third eye"],
+     hook: "The god of love shot an arrow at Shiva in meditation. Shiva opened his third eye."}
+  - {id: ganesha-head, name: "Ganesha's head", category: curse_boon, sensitivity: medium, wiki: ["Ganesha", "Parvati"],
+     hook: "A boy guarding his mother's door refused to let anyone in, even Shiva."}
+  - {id: ahalya, name: "Ahalya", category: curse_boon, sensitivity: low, wiki: ["Ahalya", "Gautama Maharishi"],
+     hook: "Cursed to become stone, she waited ages for the touch of a prince's foot."}
+  - {id: yayati, name: "Yayati", category: curse_boon, sensitivity: low, wiki: ["Yayati", "Puru"],
+     hook: "Cursed with sudden old age, a king asked his sons to trade him their youth."}
+  - {id: pandu-curse, name: "Pandu's curse", category: curse_boon, sensitivity: low, wiki: ["Pandu", "Kindama"],
+     hook: "A king shot a deer that was really a sage, and was cursed to die the moment he embraced his wife."}
+  - {id: parikshit-takshaka, name: "Parikshit and Takshaka", category: curse_boon, sensitivity: low, wiki: ["Parikshit", "Takshaka"],
+     hook: "Cursed to die by snakebite in seven days, a king hid in a sealed tower. The snake came in a fruit."}
+  - {id: janamejaya, name: "Janamejaya's snake sacrifice", category: curse_boon, sensitivity: low, wiki: ["Janamejaya", "Sarpa Satra"],
+     hook: "To avenge his father, a king lit a fire that pulled every snake in the world into it."}
+  - {id: urvashi-arjuna, name: "Urvashi's curse on Arjuna", category: curse_boon, sensitivity: low, wiki: ["Urvashi", "Arjuna"],
+     hook: "He refused a celestial dancer in heaven, and her curse later became his perfect disguise."}
+  - {id: gandhari-curse, name: "Gandhari curses Krishna", category: curse_boon, sensitivity: medium, wiki: ["Gandhari", "Mausala Parva"],
+     hook: "A grieving mother who lost a hundred sons cursed God himself, and he accepted it."}
+  - {id: shukra-sanjivani, name: "Devayani", category: curse_boon, sensitivity: low, wiki: ["Devayani", "Shukra"],
+     hook: "The demons killed the gods' spy, burned him, and hid his ashes in their teacher's wine."}
+  - {id: kumbhakarna-boon, name: "Kumbhakarna's slip of the tongue", category: curse_boon, sensitivity: low, wiki: ["Kumbhakarna", "Saraswati"],
+     hook: "The gods made sure the giant asked for the wrong boon."}
+  - {id: hiranyaksha, name: "Hiranyaksha and Varaha", category: curse_boon, sensitivity: medium, wiki: ["Hiranyaksha", "Varaha"],
+     hook: "A demon dragged the Earth to the bottom of the cosmic ocean, and a boar rose to bring it back."}
+  - {id: jaya-vijaya, name: "Jaya and Vijaya", category: curse_boon, sensitivity: medium, wiki: ["Jaya-Vijaya", "Four Kumaras"],
+     hook: "Vishnu's gatekeepers chose three lives as his enemies over seven as his devotees, to come home sooner."}
+
+  # ---------------- COSMIC BATTLES & ORIGINS ----------------
+  - {id: samudra-manthan, name: "Samudra Manthan", category: cosmic, sensitivity: medium, wiki: ["Samudra Manthana", "Amrita"],
+     hook: "Gods and demons churned the cosmic ocean with a mountain and a serpent to get the nectar of immortality."}
+  - {id: halahala, name: "Halahala and Neelakantha", category: cosmic, sensitivity: medium, wiki: ["Halahala", "Shiva"],
+     hook: "The churning released a poison that could end all creation. Shiva drank it."}
+  - {id: rahu-ketu, name: "Rahu and Ketu", category: cosmic, sensitivity: low, wiki: ["Rahu", "Ketu (mythology)", "Mohini"],
+     hook: "A demon stole a sip of immortality, lost his head, and the head has been chasing the Sun ever since."}
+  - {id: kurma, name: "Kurma", category: cosmic, sensitivity: medium, wiki: ["Kurma", "Samudra Manthana"],
+     hook: "When the mountain began to sink into the ocean, Vishnu became a giant turtle to hold it up."}
+  - {id: matsya, name: "Matsya and the great flood", category: cosmic, sensitivity: medium, wiki: ["Matsya", "Manu (Hinduism)"],
+     hook: "A tiny fish begged a king to save it, then grew until it towed his ship through the end of the world."}
+  - {id: vamana, name: "Vamana and Mahabali", category: cosmic, sensitivity: medium, wiki: ["Vamana", "Mahabali"],
+     hook: "A dwarf asked a generous king for three steps of land, then grew until two steps covered the universe."}
+  - {id: tandava, name: "Shiva's Tandava", category: cosmic, sensitivity: medium, wiki: ["Tandava", "Nataraja"],
+     hook: "The dance that, the scriptures say, destroys a universe so a new one can begin."}
+  - {id: daksha-yagna, name: "Daksha's sacrifice", category: cosmic, sensitivity: medium, wiki: ["Daksha yajna", "Virabhadra", "Sati (Hindu goddess)"],
+     hook: "A king insulted Shiva at a sacred fire. What came next was the birth of Virabhadra."}
+  - {id: ganga-descent, name: "The descent of Ganga", category: cosmic, sensitivity: medium, wiki: ["Ganga", "Bhagiratha"],
+     hook: "A river from heaven fell so hard it would have shattered the Earth, so Shiva caught it in his hair."}
+  - {id: kartikeya-birth, name: "Kartikeya", category: cosmic, sensitivity: medium, wiki: ["Kartikeya", "Krittika"],
+     hook: "A war god born of fire, raised by six star-mothers, given command of heaven's army as a child."}
+  - {id: kurukshetra-gita, name: "The Gita on the battlefield", category: cosmic, sensitivity: medium, wiki: ["Bhagavad Gita", "Vishvarupa"],
+     hook: "Between two armies, a warrior dropped his bow, and his charioteer showed him a form containing the universe."}
+  - {id: vishvarupa, name: "Vishvarupa", category: cosmic, sensitivity: medium, wiki: ["Vishvarupa", "Arjuna"],
+     hook: "Arjuna asked to see God's true form, and begged him to stop."}
+  - {id: kalki, name: "Kalki", category: cosmic, sensitivity: medium, wiki: ["Kalki", "Kali Yuga"],
+     hook: "A rider on a white horse, the Puranas say, will end this age of darkness."}
+  - {id: yugas, name: "The four Yugas", category: cosmic, sensitivity: low, wiki: ["Yuga", "Yuga cycle"],
+     hook: "Hindu cosmology says time runs in vast cycles, and we are living in the darkest of the four ages."}
+  - {id: pralaya, name: "Pralaya", category: cosmic, sensitivity: low, wiki: ["Pralaya", "Kalpa (time)"],
+     hook: "The universe, these texts say, has been destroyed and reborn more times than can be counted."}
+  - {id: mount-meru, name: "Mount Meru", category: cosmic, sensitivity: low, wiki: ["Mount Meru", "Hindu cosmology"],
+     hook: "A golden mountain at the centre of the universe, with the sun and stars circling it."}
+  - {id: devas-asuras, name: "The war of gods and demons", category: cosmic, sensitivity: low, wiki: ["Devas", "Asura"],
+     hook: "Gods and demons are cousins in the Puranas, born of the same father, at war forever."}
+  - {id: garuda-amrita, name: "Garuda steals the nectar", category: cosmic, sensitivity: low, wiki: ["Garuda", "Vinata"],
+     hook: "To free his mother from slavery, a giant eagle stormed heaven and fought every god for the nectar of immortality."}
+  - {id: narasimha-pillar, name: "The pillar", category: cosmic, sensitivity: medium, wiki: ["Prahlada", "Narasimha"],
+     hook: "A king asked his son where his god was. 'In this pillar too.' The king struck the pillar."}
+  - {id: krishna-govardhan, name: "Govardhan", category: cosmic, sensitivity: medium, wiki: ["Govardhan Hill", "Krishna"],
+     hook: "When Indra sent a storm to drown a village, a boy lifted a mountain on his little finger."}
+  - {id: kaliya, name: "Kaliya", category: cosmic, sensitivity: medium, wiki: ["Kaliya", "Krishna"],
+     hook: "A many-headed serpent poisoned a river, until a child danced on his heads."}
+  - {id: dwarka, name: "The sinking of Dwarka", category: cosmic, sensitivity: medium, wiki: ["Dwarka", "Mausala Parva"],
+     hook: "After Krishna left the world, the epic says, the sea swallowed his golden city."}
+  - {id: swargarohana, name: "The last journey of the Pandavas", category: cosmic, sensitivity: low, wiki: ["Mahaprasthanika Parva", "Yudhishthira"],
+     hook: "Five brothers and their wife climbed toward heaven. One by one, they fell."}
+
+  # ---------------- MYSTERIES & IMMORTALS (CHIRANJEEVIS) ----------------
+  - {id: ashwatthama, name: "Ashwatthama", category: immortal, sensitivity: low, wiki: ["Ashvatthama", "Chiranjivi"],
+     hook: "Cursed by Krishna to wander the earth for 3,000 years with a wound that never heals."}
+  - {id: chiranjeevis, name: "The seven Chiranjeevis", category: immortal, sensitivity: medium, wiki: ["Chiranjivi"],
+     hook: "Seven beings, the texts say, will live until the end of this age. Some were blessed. One was cursed."}
+  - {id: hanuman-immortal, name: "Hanuman the immortal", category: immortal, sensitivity: medium, wiki: ["Hanuman", "Chiranjivi"],
+     hook: "Hanuman asked to stay on earth as long as Rama's story is told. Devotees believe he is still here."}
+  - {id: parashurama-immortal, name: "Parashurama the immortal", category: immortal, sensitivity: medium, wiki: ["Parashurama", "Kalki"],
+     hook: "The axe-wielding sage, the Puranas say, is still meditating, waiting to train the last avatar."}
+  - {id: vibhishana, name: "Vibhishana", category: immortal, sensitivity: low, wiki: ["Vibhishana", "Chiranjivi"],
+     hook: "He betrayed his brother Ravana to side with what was right, and was granted life until the end of the age."}
+  - {id: mahabali-immortal, name: "Mahabali", category: immortal, sensitivity: medium, wiki: ["Mahabali", "Onam"],
+     hook: "A demon king so beloved that, the legend says, he returns once a year to visit his people."}
+  - {id: kripa, name: "Kripacharya", category: immortal, sensitivity: low, wiki: ["Kripa", "Chiranjivi"],
+     hook: "He fought on the losing side of the greatest war, survived it, and the texts say he never died."}
+  - {id: vyasa, name: "Vyasa", category: immortal, sensitivity: low, wiki: ["Vyasa", "Mahabharata"],
+     hook: "The author of the Mahabharata is also a character in it, and is counted among the immortals."}
+  - {id: jambavan, name: "Jambavan", category: immortal, sensitivity: low, wiki: ["Jambavan", "Syamantaka"],
+     hook: "A bear king who fought beside Rama, then, ages later, wrestled Krishna for 28 days."}
+  - {id: ashwatthama-gem, name: "Ashwatthama's gem", category: immortal, sensitivity: low, wiki: ["Ashvatthama", "Sauptika Parva"],
+     hook: "A jewel on his forehead protected him from hunger, weapons and spirits, until it was cut out."}
+  - {id: barbarika-khatu, name: "Barbarika's head", category: immortal, sensitivity: medium, wiki: ["Barbarika", "Khatushyamji"],
+     hook: "His severed head watched the entire war from a hilltop, and only he knew who really won it."}
+  - {id: kakabhushundi, name: "Kakabhushundi", category: immortal, sensitivity: low, wiki: ["Kakbhushundi"],
+     hook: "An immortal crow, one tradition says, has watched the Ramayana happen eleven times."}

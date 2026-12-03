@@ -54,7 +54,51 @@ def _riser(n: int, rng: np.random.Generator) -> np.ndarray:
     return _norm(out) * t ** 2.2
 
 
-def make_bed(durations: list[float], out_wav, seed_text: str = "") -> None:
+def _taiko(n: int, rng: np.random.Generator, pitch: float = 1.0) -> np.ndarray:
+    """Big war drum: a fast 120 -> 50 Hz body sweep, a skin slap and a short room tail."""
+    t = np.arange(n) / SR
+    freq = (50 + 70 * np.exp(-t * 28)) * pitch
+    body = np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t * 7)
+    slap = _band(rng.standard_normal(n), 300, 2500) * np.exp(-t * 60)
+    return np.tanh(2.2 * (body + 0.35 * _norm(slap)))
+
+
+def _drums(durations: list[float], n: int, rng: np.random.Generator) -> np.ndarray:
+    """Epic percussion that builds: sparse at the hook, a driving pattern toward the twist, a breath of silence
+    right before the reveal (the boom lands there), then a calm heartbeat under the ending."""
+    out = np.zeros(n)
+    bpm = rng.choice([78, 84, 90])
+    beat = 60 / bpm
+    starts = np.cumsum([0.0, *durations[:-1]])
+    total = float(sum(durations))
+    reveal = float(starts[-2]) if len(durations) >= 3 else total
+    hit = _taiko(int(1.2 * SR), rng)
+    hi = _taiko(int(0.8 * SR), rng, pitch=1.6)
+    t = 0.0
+    while t < total:
+        bar_pos = round(t / beat) % 8
+        build = min(1.0, t / max(1.0, reveal))                       # 0 at the hook -> 1 at the reveal
+        if reveal - 1.2 <= t < reveal:                               # silence just before the twist
+            t += beat / 2
+            continue
+        after = t >= reveal
+        pattern = {0: 1.0, 4: 0.8} if after else (
+            {0: 1.0, 3: 0.55, 4: 0.85, 6: 0.6, 7: 0.7} if build > 0.55 else {0: 1.0, 4: 0.7})
+        if bar_pos in pattern:
+            a = int(t * SR)
+            seg = (hit if bar_pos in (0, 4) else hi)[: n - a]
+            out[a:a + len(seg)] += seg * pattern[bar_pos] * (0.35 if after else 0.55 + 0.45 * build)
+        if not after and build > 0.75 and bar_pos == 7:             # "da-da" pickup into the next bar
+            for k in (0.25, 0.5):
+                a = int((t + beat * k) * SR)
+                if a < n:
+                    seg = hi[: n - a]
+                    out[a:a + len(seg)] += 0.45 * seg
+        t += beat / 2
+    return out
+
+
+def make_bed(durations: list[float], out_wav, seed_text: str = "", style: str = "dark") -> None:
     total = sum(durations) + 1.5
     n = int(total * SR)
     t = np.arange(n) / SR
@@ -79,6 +123,8 @@ def make_bed(durations: list[float], out_wav, seed_text: str = "") -> None:
     shimmer *= _lfo(t, rng.uniform(0.03, 0.06), rng.uniform(0, 6.28), 1.0) ** 3
 
     bed = 0.55 * drone + 0.30 * wind + 0.05 * shimmer
+    if style == "epic":  # mythology: war drums over a lower, quieter drone
+        bed = 0.35 * drone + 0.12 * wind + 0.05 * shimmer + 0.9 * _drums(durations, n, rng)
 
     starts = np.cumsum([0.0, *durations[:-1]])
     hits = [0.0]

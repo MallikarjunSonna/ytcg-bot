@@ -44,7 +44,8 @@ def _scene_clip(clip: str, out: str, seconds: float, v: dict, cwd: Path) -> None
     """
     frames = max(1, round(seconds * v["fps"]))
     w, h = v["width"], v["height"]
-    vf = (f"{_black_border_crop(clip, cwd)}"
+    bars = _black_border_crop(clip, cwd) if v.get("cropdetect", True) else ""  # dark AI art isn't letterboxed
+    vf = (f"{bars}"
           f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
           f"fps={v['fps']},setsar=1,"
           f"{v.get('grade', 'null')},"                     # cinematic colour grade
@@ -91,7 +92,7 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
     if music is None and v.get("ambience"):
         from .ambience import make_bed  # generated per video: drone + wind + hits timed to the scenes
         music = work / "bed.wav"
-        make_bed(durations, music, seed_text=work.name)
+        make_bed(durations, music, seed_text=work.name, style=v.get("ambience_style", "dark"))
         inputs += ["-i", music.name]
         # Duck the bed under the narrator (sidechain), so the voice stays clear but pauses feel ominous.
         audio = (f"[{a}:a]asplit=2[vo][key];[{a + 1}:a]volume={v.get('ambience_volume', 0.3)}[bed];"
