@@ -63,16 +63,17 @@ def next_slot(cfg: dict, taken: set[str]) -> datetime:
 
 
 def next_weekly_slot(cfg: dict, taken: set[str]) -> datetime:
-    """Next free long-form slot: `long.publish_weekday` (0=Mon) at `long.publish_time`, US Eastern."""
+    """Next free long-form slot: `long.publish_weekday` (0=Mon; one day or a list) at `long.publish_time`."""
     lf, up = cfg["long"], cfg["upload"]
     taken = _instants(taken)
     tz = ZoneInfo(up["schedule_timezone"])
     now = datetime.now(tz) + timedelta(minutes=60)
     h, m = map(int, lf["publish_time"].split(":"))
+    days = lf["publish_weekday"] if isinstance(lf["publish_weekday"], list) else [lf["publish_weekday"]]
     for day in range(0, 35):
         date = (now + timedelta(days=day)).date()
         slot = datetime(date.year, date.month, date.day, h, m, tzinfo=tz)
-        if slot.weekday() == lf["publish_weekday"] and slot > now and slot not in taken:
+        if slot.weekday() in days and slot > now and slot not in taken:
             return slot
     raise RuntimeError("No free long-form slot in the next 5 weeks")
 

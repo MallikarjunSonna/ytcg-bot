@@ -121,6 +121,13 @@ def main() -> int:
         if count == 0:
             log("Nothing to do; today's Shorts are already scheduled.")
             return 0
+    try:  # learn from how this channel's past uploads performed before making new ones
+        from . import learn
+        from .store import load_history as _lh
+        ins = learn.refresh(cfg, _lh(cfg), log)
+        cfg["_insights"], cfg["_format_weights"] = ins.get("lessons", ""), ins.get("format_weights", {})
+    except Exception as e:
+        log(f"    [Learn] skipped ({str(e)[:120]})")
     failures = 0
     for n in range(count):
         log(f"=== Short {n + 1}/{count} ===")

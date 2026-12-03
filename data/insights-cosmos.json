@@ -1,0 +1,63 @@
+{
+ "videos": {
+  "h8-y2YnEh28": {
+   "title": "If the Moon Vanished for 24 Hours",
+   "kind": "short",
+   "format": null,
+   "views": 113,
+   "likes": 3,
+   "comments": 0,
+   "age_days": 4.0,
+   "score": 42.9,
+   "checked": "2026-12-03T19:19+00:00"
+  },
+  "9VDDTL0aKvY": {
+   "title": "Why Saturn's Rings Sparkle",
+   "kind": "short",
+   "format": null,
+   "views": 46,
+   "likes": 3,
+   "comments": 0,
+   "age_days": 3.9,
+   "score": 27.3,
+   "checked": "2026-12-03T19:19+00:00"
+  },
+  "LznHi4jks-s": {
+   "title": "What Happens When a Black Hole Stumbles Into Our Solar System?",
+   "kind": "short",
+   "format": null,
+   "views": 326,
+   "likes": 8,
+   "comments": 0,
+   "age_days": 3.1,
+   "score": 157.9,
+   "checked": "2026-12-03T19:19+00:00"
+  },
+  "GCf_zgSJ51w": {
+   "title": "Earth's Magnetic Field Flips Overnight - What Would Happen?",
+   "kind": "short",
+   "format": null,
+   "views": 95,
+   "likes": 4,
+   "comments": 0,
+   "age_days": 3.1,
+   "score": 56.9,
+   "checked": "2026-12-03T19:19+00:00"
+  },
+  "laZnNQtOOzw": {
+   "title": "3 Cosmic Events That Could Turn Earth Into a Magnetar",
+   "kind": "short",
+   "format": "countdown",
+   "views": 188,
+   "likes": 11,
+   "comments": 0,
+   "age_days": 2.8,
+   "score": 145.5,
+   "checked": "2026-12-03T19:19+00:00"
+  }
+ },
+ "lessons": "AUDIENCE DATA from this channel's own uploads (learn from it; it beats any guess):\nBest performers:\n- \"What Happens When a Black Hole Stumbles Into Our Solar System?\" (?): 326 views, 8 likes, 0 comments in 3.1 days\n- \"3 Cosmic Events That Could Turn Earth Into a Magnetar\" (countdown): 188 views, 11 likes, 0 comments in 2.8 days\nWeakest:\n- \"If the Moon Vanished for 24 Hours\" (?): 113 views, 3 likes, 0 comments in 4.0 days\n- \"Why Saturn's Rings Sparkle\" (?): 46 views, 3 likes, 0 comments in 3.9 days\nFormats by performance (1.0 = channel average): countdown 1.69\nWork out what the best ones share (kind of character, stakes, twist, title shape, first words) and what the weakest share, then plan this video like the best ones without copying their topic.",
+ "format_weights": {
+  "countdown": 1.69
+ }
+}

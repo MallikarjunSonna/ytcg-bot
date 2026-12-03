@@ -1,8 +1,10 @@
-name: Weekly Long Video
+name: Long Videos (Wed + Sat)
 
 on:
   schedule:
     - cron: "0 6 * * 5"     # Fridays 06:00 UTC; the video is scheduled to go public Saturday 11:00 US Eastern
+    - cron: "0 18 * * 2"    # Tuesdays 18:00 UTC (after the day's Shorts, so they never share the free LLM quota);
+                            # goes public Wednesday 11:00 US Eastern
   workflow_dispatch:         # "Run workflow" button for manual runs
 
 concurrency:

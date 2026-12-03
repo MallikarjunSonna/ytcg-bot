@@ -361,7 +361,8 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         f = state["fmt"]
         common = dict(concept=ch["concept"], audience=ch["audience"], format_name=f["name"],
                       format_structure=f["structure"], format_title=f["title_style"],
-                      past="\n".join(f"- {t}" for t in past[-80:]) or "- (none)",
+                      past=("\n".join(f"- {t}" for t in past[-80:]) or "- (none)")
+                      + (f"\n\n{cfg['_insights']}" if cfg.get("_insights") else ""),
                       rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)")
         cands = _candidates(topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f)
         if cands:
@@ -411,6 +412,14 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         plan = state["plan"]
         redraft = "script" in state  # sent back for a structural problem (scene count / length)
         fb = state.get("feedback", "") if redraft else ""
+        if fb and state.get("structural"):  # show the draft with counts so it is trimmed/extended, not restarted
+            prev = state["script"].get("scenes") or []
+            if prev:
+                total = sum(len(str(s.get("text", "")).split()) for s in prev)
+                fb += ("\nYour previous draft (keep its story, scenes and shots; only cut or add words to fix the "
+                       f"problems above; total now {total} words):\n" + "\n".join(
+                           f"{i + 1}. ({len(str(s.get('text', '')).split())} words) {s.get('text', '')}"
+                           for i, s in enumerate(prev)))
         script = chat_json(cfg, "Reply with JSON only.", P.WRITER.format(**extra, ending=ending(state),
             audience=ch["audience"], title=plan["title"], angle=plan.get("angle", ""),
             format_name=state["fmt"]["name"], format_structure=state["fmt"]["structure"],
@@ -601,6 +610,11 @@ def pick_format(cfg: dict, recent_formats: list[str]) -> dict:
     for i, name in enumerate(recent_formats):
         if name in last_used:
             last_used[name] = i
+    weights = cfg.get("_format_weights") or {}
+    if weights:  # learned from the channel's stats: better formats come up more often, all keep rotating
+        recent = set(recent_formats[-2:])
+        pool = [f for f in formats if f["name"] not in recent] or formats
+        return random.choices(pool, weights=[weights.get(f["name"], 1.0) for f in pool])[0]
     oldest = min(last_used.values())
     return random.choice([f for f in formats if last_used[f["name"]] == oldest])
 

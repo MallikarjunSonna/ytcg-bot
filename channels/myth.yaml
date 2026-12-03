@@ -1,7 +1,8 @@
 # Astra Chronicles: cinematic Indian mythology & untold epic lore, in English.
 # Merged on top of config.yaml: run with `python -m ytcg --channel myth make` (preview) or `run`.
 channel:
-  name: "Astra Chronicles"            # rename the YouTube channel in Studio (the API can't)
+  name: "Astra Chronicles"
+  youtube_id: "UCs1uU23z_JzsiPCWwHNUp1Q"   # public stats feed for learning (ytcg/learn.py)
   concept: "Cinematic Indian mythology and untold epic lore: tragic warriors, celestial weapons, curses and loopholes, cosmic battles and the immortals"
   audience: "Global anime/fantasy fans and the Indian diaspora (US, UK, Canada, India), English-speaking, 16-40, who love high-stakes lore and have often never heard these stories"
   shorts_per_day: 2
@@ -63,8 +64,10 @@ voice:
   gap: 0.28                 # a beat between lines: trailer pacing
 
 video:
-  width: 1080               # AI keyframes are 864x1536; 1080p keeps them crisp (4K would only upscale)
+  width: 1080               # motion is rendered at 1080x1920 (AI keyframes are 864x1536) ...
   height: 1920
+  output_size: [2160, 3840] # ... then upscaled to 4K with sharp 4K captions (YouTube gives 4K a higher bitrate)
+  preset: "fast"
   fps: 30
   cropdetect: false         # dark art has black areas that are not letterbox bars
   crossfade: 0.35
@@ -88,11 +91,11 @@ visuals:
   embers: true
   flicker: true
   style: >-
-    cinematic anime film still, dark fantasy, epic Indian mythology, moody low-key lighting, chiaroscuro,
-    deep shadows with a single strong light source, desaturated background with warm highlights, volumetric
-    light rays through smoke, floating embers, atmospheric haze, dramatic rim light, detailed painterly
-    anime rendering, ancient Indian costume, jewellery and architecture, vertical 9:16 composition,
-    no text, no letters, no watermark, no logo
+    epic 3D animated feature film still, stylized realistic 3D characters, Unreal Engine 5 cinematic render,
+    ray-traced global illumination, volumetric god rays through smoke and dust, dramatic rim light, deep
+    cinematic shadows with warm fire highlights and cool teal ambient light, subsurface skin, ultra-detailed
+    ornate ancient Indian armour, silk, gold jewellery and temple architecture, floating embers, epic scale,
+    shallow depth of field, vertical 9:16 composition, no text, no letters, no watermark, no logo
 
 upload:
   token_file: "secrets/token.myth.json"      # the channel's own login (msonna account)

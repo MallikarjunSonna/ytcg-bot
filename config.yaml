@@ -1,5 +1,6 @@
 # YTCG — automated YouTube Shorts pipeline
 channel:
+  youtube_id: "UCy78ZAU9NWlruVWmLIZbsFw"   # public stats feed for learning (ytcg/learn.py)
   concept: "Science & Space What-Ifs and mind-blowing facts"
   audience: "US first, India second, English-speaking global"
   shorts_per_day: 2
@@ -111,7 +112,7 @@ long:
   chapter_pause: 0.8            # seconds of picture after each chapter's last line
   preset: "veryfast"            # 4K x 9 min: keep the cloud render well inside the time limit
   crf: 19
-  publish_weekday: 5            # 0=Mon ... 5=Sat
+  publish_weekday: [2, 5]       # 0=Mon ... 5=Sat: Wednesday and Saturday
   publish_time: "11:00"         # US Eastern (weekend late morning = long-form prime time)
   playlist:
     title: "What If? Deep Dives"

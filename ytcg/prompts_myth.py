@@ -8,12 +8,27 @@ the characters, gods are treated with respect, and every scene also carries a sh
 _BANNED = ('"Imagine", "Picture this", "Have you ever", "Ever wondered", "Did you know", "What if", "In a world", '
            '"Let\'s", "Today", "Long ago", "Once upon a time", "In ancient India", "Legend has it", "Meet"')
 
-_VISUAL_RULES = """- "visual" = ONE shot for an AI illustrator (dark-fantasy anime / 3D epic key art), 15-35 words: who is in it
+_VISUAL_RULES = """- "visual" = ONE shot for a 3D animation artist (epic 3D animated feature film), 15-35 words: who is in it
   (use the cast names exactly), what they are doing, the setting, the camera (close-up, low angle, wide shot,
   over-the-shoulder, extreme close-up of a weapon or eyes), and the light (fire, dusk, lightning, divine glow).
-  Every shot is different (vary distance and angle). No text, letters or logos in the image. No gore: show
-  impact through light, dust and silhouettes. Gods keep their traditional look (e.g. Krishna and Vishnu blue-skinned,
-  Shiva with matted hair, crescent moon and trident, Hanuman as a mighty vanara)."""
+- The shot shows EXACTLY what that scene's narration says: the same characters, the same action and the SAME
+  weapon (if the line says arrow, the shot shows a bow and a glowing arrow, never a sword). If the narration is
+  abstract, show the character or the weapon at that moment.
+- Every shot is different (vary distance and angle); at least 2 shots are big wide shots that show the scale
+  (armies, gods, cosmic sky). No text, words, letters, runes, scrolls with writing, signs or logos anywhere in
+  the image. No gore: show impact through light, dust, shockwaves and silhouettes. Gods keep their traditional
+  look (e.g. Krishna and Vishnu blue-skinned, Shiva with matted hair, crescent moon and trident, Hanuman as a
+  mighty vanara)."""
+
+_STORY_CRAFT = """WHAT MAKES THIS CHANNEL WORK (a US/UK viewer who has never heard of Indian myths should finish
+the Short thinking "wait, WHAT? how have I never heard this?" and send it to a friend):
+- ONE story, ONE epic, ONE main character's journey. Never jump to a different epic, era or hero mid-video
+  (a Mahabharata story stays in the Mahabharata). Side characters only if they drive this story.
+- Open a loop in scene 1 (a shocking claim or a moment frozen mid-action) and close it in the final scene.
+- Concrete, visual, high-stakes details beat vague epic words: what the weapon DOES, what the curse SAYS word
+  for word, what the hero LOSES. Ban filler like "unimaginable power", "the fate of all", "legendary".
+- One clear twist (a loophole, a betrayal, a tragic irony, a hidden identity) that recontextualises the start.
+- Short sentences. One idea per line. Every line raises a question the next line answers."""
 
 PLANNER = """You plan videos for "Astra Chronicles", a YouTube Shorts channel: {concept}. Audience: {audience}.
 Pick ONE topic from the candidates below and plan a 45-60 second Short about it, told in THIS FORMAT:
@@ -23,6 +38,9 @@ Pick ONE topic from the candidates below and plan a 45-60 second Short about it,
 Candidates (id | name | pillar | angle):
 {candidates}
 
+Choose the candidate with the most jaw-dropping, self-contained story for a Western viewer who has never
+heard of it: a clear hero, clear stakes and a real twist (loophole, betrayal, tragic irony, impossible feat).
+The whole story must come from ONE epic or Purana.
 The title must make a global anime/fantasy fan who has never heard of this character click: name the character
 AND the stakes ("Karna: The Greatest Archer Who Was Cursed to Forget"). It must be clearly different from every
 past video and rejected idea below, in topic AND wording (don't start the title the same way as recent titles).
@@ -32,7 +50,7 @@ Past videos:
 Rejected ideas:
 {rejected}
 
-Return JSON: {{"topic_id": "id from the list", "topic": "short topic name",
+Return JSON: {{"topic_id": "id from the list", "topic": "short topic name (the character or weapon)",
 "title": "max 70 char title, no hashtags", "angle": "one sentence: the hook and the twist/payoff"}}"""
 
 RESEARCHER = """You are a research assistant for a mythology channel. Topic: {topic}. Angle: {angle}.
@@ -54,6 +72,8 @@ Follow this format's structure exactly; it's what makes this video feel differen
 
 You may ONLY use these facts from the sources (cite them by id):
 {facts}
+
+{story_craft}
 
 Rules:
 - LENGTH IS STRICT: 6 to 9 scenes, 115 to 145 words in TOTAL (about 15-20 words per scene, 1-2 short sentences
@@ -77,7 +97,9 @@ Rules:
 - "cast": the 1-3 characters who appear in the shots, each with a FIXED visual design reused in every image:
   build, skin, hair, face details, costume colours, jewellery, weapon (e.g. "tall, sun-bronzed skin, long black
   hair, golden armour fused to his chest, golden earrings, carries a massive black bow"). Keep traditional
-  iconography where the sources describe it.
+  iconography where the sources describe it. Every character must look CLEARLY DIFFERENT from the others at a
+  glance: different colour palette (e.g. one in crimson and black, one in white and gold, one in deep blue),
+  different build, age, hair and weapon. Never give two characters gold armour and long black hair.
 {feedback}
 Return JSON: {{"title": "...", "cast": [{{"name": "...", "look": "..."}}],
 "scenes": [{{"text": "...", "visual": "...", "fact_ids": [1]}}],
@@ -132,6 +154,8 @@ Verified facts (the only facts allowed):
 Fact-checked script (numbered scenes):
 {scenes}
 {notes}
+{story_craft}
+
 Make it an epic story a stranger to Indian mythology can follow, not a list of facts. Revise so that:
 - Scene 1 is a gripping, mid-action hook that stops a scrolling viewer in 3 seconds.
 - BANNED first words: {banned}.
@@ -153,6 +177,7 @@ Indian diaspora). Score this script 1-10 on each, honestly (7 = good enough to p
 - wow: is there a genuinely epic, surprising, share-worthy moment (a twist, a loophole, a tragic irony)?
 - flow: does each scene pull into the next like a movie trailer (not a list of facts)?
 - ending: does it land the twist and end on a question people want to answer?
+Score clarity and flow at most 5 if the script jumps between different epics, eras or heroes.
 Title: {title}
 Format: {format_name}
 Script:
@@ -163,6 +188,8 @@ Return JSON: {{"hook": n, "clarity": n, "wow": n, "flow": n, "ending": n,
 "notes": "specific, line-level fixes for every score below 8"}}"""
 
 # Fill the shared rule text into the templates once (they are str.format templates afterwards).
-WRITER = WRITER.replace("{banned}", _BANNED).replace("{visual_rules}", _VISUAL_RULES)
-STORY = STORY.replace("{banned}", _BANNED).replace("{visual_rules}", _VISUAL_RULES)
+WRITER = (WRITER.replace("{banned}", _BANNED).replace("{visual_rules}", _VISUAL_RULES)
+          .replace("{story_craft}", _STORY_CRAFT))
+STORY = (STORY.replace("{banned}", _BANNED).replace("{visual_rules}", _VISUAL_RULES)
+         .replace("{story_craft}", _STORY_CRAFT))
 CRITIC = CRITIC.replace("{banned}", _BANNED)

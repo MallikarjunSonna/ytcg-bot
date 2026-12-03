@@ -106,7 +106,11 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
     else:
         audio = f"[{a}:a]anull[a]"
     # Relative paths avoid Windows drive-letter escaping inside the filter graph.
-    vignette = "vignette=angle=PI/6," if v.get("vignette", True) else ""
+    # output_size upscales before the captions, so the text is drawn sharp at full resolution (e.g. 4K Shorts:
+    # YouTube streams 4K uploads at a much higher bitrate, so even a 1080p render looks cleaner on phones).
+    up = (f"scale={v['output_size'][0]}:{v['output_size'][1]}:flags=lanczos,unsharp=5:5:0.35,"
+          if v.get("output_size") else "")
+    vignette = up + ("vignette=angle=PI/6," if v.get("vignette", True) else "")
     captions = f"ass={ass_file.name}:fontsdir=fonts," if ass_file else ""
     total = sum(durations)
     fades = (f"fade=t=in:st=0:d={edge_fade},fade=t=out:st={max(0.0, total - edge_fade):.3f}:d={edge_fade},"
