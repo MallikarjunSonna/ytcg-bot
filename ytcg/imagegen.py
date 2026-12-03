@@ -76,7 +76,8 @@ def scene_prompt(style: str, visual: str, cast: list[dict], with_refs: bool = Fa
     """Style + shot + the fixed look of every character the shot names."""
     who = [c for c in cast if c.get("name") and c["name"].split()[0].lower() in visual.lower()]
     looks = "; ".join(f"{c['name']}: {c.get('look', '')}" for c in who)
-    ref_note = (" Keep each character exactly as in the reference image(s): same face, hair, costume, colours."
+    ref_note = (" Use the reference image(s) only for each character's identity (same face, hair, costume, colours);"
+                " the pose, action, camera angle and setting come from this shot, not from the reference."
                 if with_refs and who else "")
     return f"{visual}. {('Characters - ' + looks + '.') if looks else ''}{ref_note} Style: {style}"
 
