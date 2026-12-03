@@ -1,12 +1,14 @@
 name: Hindi Shorts
 
 on:
-  schedule:
-    # Shorts are scheduled for 12:30 & 19:30 IST (07:00 / 14:00 UTC); each run fills the next free slots.
-    # GitHub delays or drops scheduled runs, so fire 3 times; --top-up makes the later runs exit in ~1 min.
-    - cron: "40 3 * * *"    # 03:40 UTC (09:10 IST) main run
-    - cron: "47 5 * * *"    # 05:47 UTC backup
-    - cron: "13 9 * * *"    # 09:13 UTC last backup (before the 14:00 UTC slot)
+  # PAUSED 2026-12-03: no automatic Hindi Shorts until the concept and visual style are final.
+  # To turn it back on, uncomment these lines.
+  # schedule:
+  #   # Shorts are scheduled for 12:30 & 19:30 IST (07:00 / 14:00 UTC); each run fills the next free slots.
+  #   # GitHub delays or drops scheduled runs, so fire 3 times; --top-up makes the later runs exit in ~1 min.
+  #   - cron: "40 3 * * *"    # 03:40 UTC (09:10 IST) main run
+  #   - cron: "47 5 * * *"    # 05:47 UTC backup
+  #   - cron: "13 9 * * *"    # 09:13 UTC last backup (before the 14:00 UTC slot)
   workflow_dispatch:
     inputs:
       count:
