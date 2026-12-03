@@ -8,6 +8,8 @@ channel:
   topic_bank: "channels/myth_topics.yaml"
   fallback_search: "ancient battlefield at dusk"
   country: "IN"
+  banner: "assets/branding/myth/banner.jpg"        # set by `python -m ytcg --channel myth channel`
+  watermark: "assets/branding/myth/watermark.png"  # profile.png must be uploaded in Studio (no API)
   # The 5 content pillars are the formats (least-recently-used rotation), each tied to its topic categories.
   formats:
     - name: "warrior_arc"

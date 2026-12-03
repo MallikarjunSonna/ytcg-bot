@@ -158,7 +158,31 @@ def setup_channel(cfg: dict) -> dict:
         branding.setdefault("image", {})["bannerExternalUrl"] = url
     youtube.channels().update(part="brandingSettings",
                               body={"id": me["id"], "brandingSettings": branding}).execute()
+    mark = resolve(ch.get("watermark", ""))
+    if ch.get("watermark") and mark.is_file():  # the subscribe button in the corner of the player (whole video)
+        set_watermark(cfg, me["id"], mark)
     return {"id": me["id"], "title": me["snippet"]["title"], "playlist": ensure_playlist(cfg, youtube)}
+
+
+def set_watermark(cfg: dict, channel_id: str, png) -> None:
+    """watermarks.set answers 204 with no body, which the client library fails to decode; send it directly."""
+    import json
+    import uuid
+
+    from google.auth.transport.requests import AuthorizedSession
+
+    meta = {"timing": {"type": "offsetFromStart", "offsetMs": 0},
+            "position": {"type": "corner", "cornerPosition": "topRight"}}
+    b = uuid.uuid4().hex
+    nl = "\r\n"
+    body = (f"--{b}{nl}Content-Type: application/json; charset=UTF-8{nl}{nl}{json.dumps(meta)}{nl}"
+            f"--{b}{nl}Content-Type: image/png{nl}{nl}").encode() + png.read_bytes() + f"{nl}--{b}--".encode()
+    r = AuthorizedSession(authorize(cfg)).post(
+        "https://www.googleapis.com/upload/youtube/v3/watermarks/set",
+        params={"channelId": channel_id, "uploadType": "multipart"}, data=body,
+        headers={"Content-Type": f"multipart/related; boundary={b}"})
+    if r.status_code not in (200, 204):
+        raise RuntimeError(f"watermark not set: HTTP {r.status_code} {r.text[:300]}")
 
 
 def make_public(cfg: dict, video_ids: list[str]) -> None:
