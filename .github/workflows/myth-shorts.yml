@@ -16,6 +16,10 @@ on:
         description: "Preview: make 1 Short, no YouTube upload (download it from the run's artifacts)"
         type: boolean
         default: false
+      top_up:
+        description: "Only fill empty publish slots (never makes extra Shorts)"
+        type: boolean
+        default: false
       requeue:
         description: "Remake the Shorts already scheduled but not yet public (deletes them, makes new ones)"
         type: boolean
@@ -104,7 +108,7 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PYTHONIOENCODING: utf-8
-        run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '2', github.event_name == 'schedule' && '--top-up' || '') }}
+        run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '2', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
         if: always() && steps.gate.outputs.ready == 'true' && inputs.preview != true

@@ -13,6 +13,10 @@ on:
       count:
         description: "Number of Shorts to make"
         default: "2"
+      top_up:
+        description: "Only fill empty publish slots (never makes extra Shorts)"
+        type: boolean
+        default: false
       requeue:
         description: "Remake the Shorts already scheduled but not yet public (deletes them, makes new ones)"
         type: boolean
@@ -70,7 +74,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }} # free GPU: keyframes -> real video
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # hosted PostgreSQL (Neon); empty = data/history.json
-        run: python -m ytcg ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '2', github.event_name == 'schedule' && '--top-up' || '') }}
+        run: python -m ytcg ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '2', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
         if: always()
