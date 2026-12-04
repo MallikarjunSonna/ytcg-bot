@@ -10,3 +10,4 @@ google-auth-oauthlib
 tzdata
 langgraph
 psycopg[binary]
+kaggle>=2.0

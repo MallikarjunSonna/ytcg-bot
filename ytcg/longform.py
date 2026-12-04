@@ -164,7 +164,8 @@ def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list
             feedback=f"\nYour previous draft was rejected: {feedback}\n" if feedback else ""), role="writer")
         scenes = [{"text": _units(cfg, _clean(s.get("text", ""))),
                    "search": _clean(s.get("search", "")) or cfg["channel"].get("fallback_search", "space"),
-                   **({"visual": _clean(s["visual"])} if s.get("visual") else {})}
+                   **({"visual": _clean(s["visual"])} if s.get("visual") else {}),
+                   **({"motion": _clean(s["motion"])} if s.get("motion") else {})}
                   for s in out.get("scenes", []) if _clean(s.get("text", ""))]
         count = sum(len(s["text"].split()) for s in scenes)
         lo, hi = map(int, words.split("-"))
@@ -259,7 +260,7 @@ def make_long(cfg: dict, log=print) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     (work / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
 
-    ai = cfg.get("visuals", {}).get("source") == "ai"
+    ai = (lf.get("visuals_source") or cfg.get("visuals", {}).get("source")) == "ai"
     # AI channels animate at render_size (1080p: the keyframes are ~1344x768) and upscale the final to 4K.
     rw, rh = lf.get("render_size") or [lf["width"], lf["height"]]
     video = {"width": rw, "height": rh, "crossfade": lf["crossfade"], "preset": lf["preset"], "crf": lf["crf"],
@@ -286,7 +287,7 @@ def make_long(cfg: dict, log=print) -> dict:
             clips = ai_scene_clips(cfg, [s.get("visual") or s["text"] for s in chapter["scenes"]], durations, cdir,
                                    title=script["title"], cast=script.get("cast") or [], width=rw, height=rh,
                                    image_size=lf.get("image_size", [1344, 768]), refs=refs, max_images=share,
-                                   seed=seed + 1000 * ci, log=log)
+                                   seed=seed + 1000 * ci, real_video=False, log=log)  # TODO one GPU batch per film
         else:
             clips = [pick_visual(s["search"], cdir, i, used, d, lf["width"], lf["height"], title=script["title"])
                      for i, (s, d) in enumerate(zip(chapter["scenes"], durations))]

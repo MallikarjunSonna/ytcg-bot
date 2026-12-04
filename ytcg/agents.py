@@ -124,8 +124,13 @@ Rules:
 - "search" is 1-3 plain words for cinematic stock VIDEO footage showing this scene (e.g. "earth orbit", "full moon",
   "ocean waves", "volcano eruption", "rocket launch", "galaxy stars", "storm clouds"). Use common visual words that
   footage libraries tag, not proper names of missions or obscure objects.
+- "visual" = ONE photorealistic shot for a VFX artist, 15-30 words: the subject, the setting, the camera (wide,
+  close-up, from orbit, from the surface), the light. It shows exactly what this scene says. Realistic, like a
+  NASA visualisation or a big-budget space film; no people's faces unless the line is about "you", no text.
+- "motion" = what MOVES during the shot, 10-20 words: the physical event (planet rotating, debris flying,
+  clouds swirling, shockwave expanding, lava flowing) and ONE smooth camera move (slow push-in, orbit, drift).
 {feedback}
-Return JSON: {{"title": "...", "scenes": [{{"text": "...", "search": "...", "fact_ids": [1]}}],
+Return JSON: {{"title": "...", "scenes": [{{"text": "...", "search": "...", "visual": "...", "motion": "...", "fact_ids": [1]}}],
 "description": "2-3 sentences", "tags": ["5-10 lowercase tags"]}}"""
 
 CHECKER = """You are a strict science fact-checker for a YouTube Short.
@@ -188,7 +193,8 @@ Make it a story, not a list of trivia. Revise so that:
 - 6 to 9 scenes, 100 to 130 words in total; short, spoken sentences.
 - Use only the verified facts; add no new numbers or claims. Keep American units.
 Return JSON: {{"title": "final title, max 70 characters, no hashtags or emojis",
-"scenes": [{{"text": "...", "search": "1-3 plain words for cinematic stock video footage of this scene"}}]}}"""
+"scenes": [{{"text": "...", "search": "1-3 plain words for cinematic stock video footage of this scene",
+"visual": "keep or adapt the scene's photorealistic shot", "motion": "keep or adapt what moves in it"}}]}}"""
 
 CRITIC = """You are the producer of a top-1% YouTube Shorts science channel. Score this script 1-10 on each,
 honestly (7 = good enough to publish, 9-10 = viral-level):
@@ -475,7 +481,8 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
             log(f"    [Story Editor] revision rejected ({'; '.join(problems)[:150]}); keeping approved script")
             return {"story_done": True}
         old = script.get("scenes", [])
-        scenes = [{**({"visual": old[i]["visual"]} if i < len(old) and old[i].get("visual") else {}), **s}
+        scenes = [{**{k: old[i][k] for k in ("visual", "motion") if i < len(old) and old[i].get(k)},
+                   **{k: v for k, v in s.items() if v}}
                   for i, s in enumerate(revised["scenes"])]  # a missing shot keeps the approved one
         merged = {**script, "scenes": scenes,"title": revised.get("title") or script.get("title"),
                   "title_roman": revised.get("title_roman") or script.get("title_roman")}
@@ -660,7 +667,8 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
     fallback = cfg["channel"].get("fallback_search", "space")
     script["scenes"] = [{"text": _clean(s["text"]), "search": _clean(s.get("search", "")) or fallback,
                          **({"text_en": s["text_en"]} if s.get("text_en") else {}),
-                         **({"visual": _clean(s["visual"])} if s.get("visual") else {})}
+                         **({"visual": _clean(s["visual"])} if s.get("visual") else {}),
+                         **({"motion": _clean(s["motion"])} if s.get("motion") else {})}
                         for s in script["scenes"] if _clean(s.get("text", ""))]
     script["tags"] = [_clean(t).lower() for t in script.get("tags", []) if _clean(t)][:15]
     script["sources"] = [{"title": s["title"], "url": s["url"]} for s in final.get("sources", [])]

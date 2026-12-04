@@ -98,6 +98,9 @@ visuals:
     ornate ancient Indian armour, silk, gold jewellery and temple architecture, floating embers, epic scale,
     shallow depth of field, vertical 9:16 composition, no text, no letters, no watermark, no logo
 
+video_ai:
+  prompt_style: "epic 3D animated feature film, cinematic lighting, smooth natural motion, expressive face, highly detailed"
+
 upload:
   token_file: "secrets/token.myth.json"      # the channel's own login (msonna account)
   language: "en"
@@ -108,7 +111,7 @@ upload:
   hashtags: "#mythology #mahabharata #indianmythology #shorts"
   extra_tags: ["indian mythology", "hindu mythology", "mythology", "lore", "shorts"]
   sources_label: "Sources"
-  credit: "Visuals: AI-generated illustrations (FLUX). Narration: AI voice."
+  credit: "Visuals: AI-generated video (FLUX + LTX-Video). Narration: AI voices."
 
 llm:
   # Same open-weight models; a separate free Groq key (if set) keeps this channel's quota apart from Cosmos.
@@ -135,6 +138,7 @@ agents:
   max_rewrites: 5
 
 long:
+  visuals_source: "ai"          # AI keyframes (camera moves for now; real video per film is next)
   enabled: true
   prompts: "myth"           # LONG_* prompts in ytcg/prompts_myth.py
   width: 3840               # final video: 4K 16:9 ...

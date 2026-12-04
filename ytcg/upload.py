@@ -191,3 +191,37 @@ def make_public(cfg: dict, video_ids: list[str]) -> None:
     for vid in video_ids:
         youtube.videos().update(part="status", body={"id": vid, "status": {
             "privacyStatus": "public", "selfDeclaredMadeForKids": False}}).execute()
+
+
+def unschedule(cfg: dict, log=print) -> int:
+    """Delete this channel's Shorts that are scheduled but not public yet, so they can be made again.
+
+    Only videos YouTube confirms as deleted leave the history (no duplicates if the token can't delete).
+    Long videos are never touched. Returns how many Shorts were removed.
+    """
+    from datetime import datetime, timezone
+    from googleapiclient.errors import HttpError
+    from .store import delete_records, load_history
+    now = datetime.now(timezone.utc)
+    queued = [h for h in load_history(cfg)
+              if h.get("kind", "short") == "short" and h.get("video_id") and h.get("publish_at")
+              and datetime.fromisoformat(str(h["publish_at"])) > now]
+    if not queued:
+        return 0
+    youtube = _youtube(cfg)
+    gone = []
+    for h in queued:
+        try:
+            st = youtube.videos().list(part="status", id=h["video_id"]).execute().get("items", [])
+            if st and st[0]["status"]["privacyStatus"] == "public":
+                log(f"    keep (already public): {h['title']}")
+                continue
+            if st:
+                youtube.videos().delete(id=h["video_id"]).execute()
+            gone.append(h)
+            log(f"    deleted scheduled Short {h['video_id']} ({h['publish_at']}): {h['title']}")
+        except HttpError as e:
+            log(f"    could not delete {h['video_id']} ({str(e)[:160]}); kept as is")
+    delete_records(cfg, gone)
+    log(f"Requeue: {len(gone)} of {len(queued)} scheduled Short(s) removed; making them again.")
+    return len(gone)

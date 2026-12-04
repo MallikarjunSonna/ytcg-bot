@@ -18,7 +18,11 @@ _VISUAL_RULES = """- "visual" = ONE shot for a 3D animation artist (epic 3D anim
   (armies, gods, cosmic sky). No text, words, letters, runes, scrolls with writing, signs or logos anywhere in
   the image. No gore: show impact through light, dust, shockwaves and silhouettes. Gods keep their traditional
   look (e.g. Krishna and Vishnu blue-skinned, Shiva with matted hair, crescent moon and trident, Hanuman as a
-  mighty vanara)."""
+  mighty vanara).
+- "motion" = what MOVES during that shot's 4-8 seconds of animation, 12-25 words: the character's action
+  (draws the bow, turns to face the enemy, raises a hand in blessing, eyes narrow, lips tighten), the cloth,
+  hair, fire, smoke or divine light, and ONE camera move (slow push-in, orbit, crane up, tracking shot).
+  Physical, visible, continuous action; no cuts, no text."""
 
 _STORY_CRAFT = """WHAT MAKES THIS CHANNEL WORK (a US/UK viewer who has never heard of Indian myths should finish
 the Short thinking "wait, WHAT? how have I never heard this?" and send it to a friend):
@@ -102,7 +106,7 @@ Rules:
   different build, age, hair and weapon. Never give two characters gold armour and long black hair.
 {feedback}
 Return JSON: {{"title": "...", "cast": [{{"name": "...", "look": "..."}}],
-"scenes": [{{"text": "...", "visual": "...", "fact_ids": [1]}}],
+"scenes": [{{"text": "...", "visual": "...", "motion": "...", "fact_ids": [1]}}],
 "description": "2-3 sentences that explain who the character is and why the story matters",
 "tags": ["5-10 lowercase tags"]}}"""
 
@@ -168,7 +172,7 @@ Make it an epic story a stranger to Indian mythology can follow, not a list of f
 - Use only the verified facts; add no new events, names or numbers.
 {visual_rules}
 Return JSON: {{"title": "final title, max 70 characters, no hashtags or emojis",
-"scenes": [{{"text": "...", "visual": "..."}}]}}"""
+"scenes": [{{"text": "...", "visual": "...", "motion": "..."}}]}}"""
 
 CRITIC = """You are the producer of a top-1% cinematic mythology Shorts channel (global anime/fantasy fans and the
 Indian diaspora). Score this script 1-10 on each, honestly (7 = good enough to publish, 9-10 = viral-level):
@@ -274,9 +278,10 @@ Rules:
   setting, camera (wide establishing shot, low angle, close-up, over-the-shoulder, aerial), light. It shows
   exactly what the narration says (the same weapon, the same action). Vary every shot. No text or letters in
   the image, no gore (impact through light, dust, shockwaves, silhouettes). Gods keep their traditional look.
+- "motion" = what MOVES during the shot, 12-25 words: the character's action, cloth/fire/smoke, ONE camera move.
 - No hashtags, emojis or stage directions.
 {feedback}
-Return JSON: {{"scenes": [{{"text": "...", "visual": "...", "fact_ids": [1]}}]}}"""
+Return JSON: {{"scenes": [{{"text": "...", "visual": "...", "motion": "...", "fact_ids": [1]}}]}}"""
 
 LONG_META = """Write YouTube metadata for this cinematic Indian-mythology film. Audience: {audience}.
 Title: {title}

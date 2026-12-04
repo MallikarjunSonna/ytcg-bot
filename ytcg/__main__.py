@@ -3,6 +3,8 @@
   python -m ytcg auth              one-time YouTube login (pick the channel's Google/brand account)
   python -m ytcg make              make one Short (no upload)
   python -m ytcg run [--count N]   make N Shorts and upload them (daily job)
+  python -m ytcg requeue           delete the Shorts scheduled but not yet public and make them again
+                                   (e.g. after a visual upgrade); long videos are never touched
   python -m ytcg channel           apply channel description/keywords/language/country from config
   python -m ytcg long [--no-upload]  make the weekly 4K long-form video and schedule it (Saturday, US Eastern)
 """
@@ -30,6 +32,7 @@ def main() -> int:
     run.add_argument("--now", action="store_true", help="publish immediately instead of scheduling")
     run.add_argument("--top-up", action="store_true",
                      help="only make enough Shorts to keep `count` scheduled ahead (safe to run many times a day)")
+    sub.add_parser("requeue")
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):  # Hindi titles/logs on a Windows (cp1252) console
         try:
@@ -106,7 +109,15 @@ def main() -> int:
     if args.cmd == "make":
         return 0 if make_with_retries() else 1
 
-    count = args.count or cfg["channel"]["shorts_per_day"]
+    if args.cmd == "requeue":
+        from .upload import unschedule
+        count = unschedule(cfg, log)
+        if count == 0:
+            log("Requeue: no scheduled Shorts to remake.")
+            return 0
+        args.top_up, args.now = False, False
+    else:
+        count = args.count or cfg["channel"]["shorts_per_day"]
     if args.top_up:
         # GitHub's cron is best-effort (runs get delayed or dropped), so the workflow fires several times
         # a day. Each run only fills the gap: Shorts already scheduled for the future count toward today.

@@ -103,6 +103,22 @@ def save_history(cfg, history: list[dict]) -> None:
     path.write_text(json.dumps(history, indent=2), encoding="utf-8")
 
 
+def delete_records(cfg, records: list[dict]) -> None:
+    """Remove records (matched by title + created) from this channel's history."""
+    if not records:
+        return
+    keys = {(r["title"], str(r["created"])) for r in records}
+    if db_url():
+        with _connect() as conn:
+            for title, created in keys:
+                conn.execute("DELETE FROM public.shorts WHERE channel = %s AND title = %s AND created = %s",
+                             (_channel(cfg), title, created))
+    hist = _json_history(cfg)  # also the file (a cloud run without the DB writes there)
+    kept = [h for h in hist if (h["title"], str(h["created"])) not in keys]
+    if len(kept) != len(hist):
+        resolve(cfg["paths"]["history_file"]).write_text(json.dumps(kept, indent=2), encoding="utf-8")
+
+
 class DBLogHandler(logging.Handler):
     """Sends log lines to the Postgres `logs` table instead of a local file."""
 

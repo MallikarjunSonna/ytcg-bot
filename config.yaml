@@ -80,10 +80,11 @@ voice:
   lang: "en-us"
 
 video:
-  # 4K vertical. YouTube gives 2160p uploads a much higher bitrate (VP9/AV1), so even 1080p
-  # sources look visibly sharper than a 1080p upload.
-  width: 2160
-  height: 3840
+  # Rendered at 1080x1920, then upscaled to 4K with captions drawn at 4K. YouTube gives 2160p uploads a much
+  # higher bitrate (VP9/AV1), so it looks visibly sharper than a 1080p upload.
+  width: 1080
+  height: 1920
+  output_size: [2160, 3840]
   fps: 30
   crf: 18                       # final encode quality (lower = better/larger)
   preset: "medium"
@@ -101,6 +102,7 @@ video:
 
 # Weekly long-form video (the ad-revenue format: ~$10 RPM vs ~$0.30 for Shorts).
 long:
+  visuals_source: "pixabay"     # long films keep stock footage for now (Shorts use AI video)
   width: 3840                   # 4K 16:9
   height: 2160
   chapters: 6
@@ -118,6 +120,30 @@ long:
     title: "What If? Deep Dives"
     description: "Full-length What If Cosmos documentaries: the biggest space and physics what-ifs, explored in depth."
 
+# Real AI video for every scene (ytcg/videogen.py): keyframe + motion line -> moving clip with LTX-Video
+# (open weights) on Kaggle's free T4 GPUs. Needs KAGGLE_API_TOKEN. If the GPU job fails, the Short is not made
+# that slot (no still-photo videos), apart from a few scenes (max_still_share) that get a camera move instead.
+video_ai:
+  enabled: true
+  kaggle_user: "mallikarjunsonna"
+  timeout_min: 150              # free GPUs can queue ~30 min
+  max_still_share: 0.25
+  size_portrait: [576, 1024]    # generated size; upscaled to 4K in the render
+  size_landscape: [1024, 576]
+  prompt_style: "photorealistic, cinematic, IMAX space documentary, smooth motion, highly detailed, 4K"
+
+# Cosmos scenes: photorealistic AI keyframes (Cloudflare FLUX, free daily allowance) brought to life as video.
+visuals:
+  source: "ai"
+  image_size: [864, 1536]
+  character_refs: false
+  embers: false
+  flicker: false
+  style: >-
+    photorealistic cinematic space shot, IMAX documentary, NASA-style scientific visualisation, physically
+    accurate lighting, deep black space, vivid natural colours, volumetric light, epic scale, ultra-detailed,
+    shallow depth of field, vertical 9:16 composition, no text, no letters, no watermark, no logo
+
 upload:
   enabled: true
   client_secret: "secrets/client_secret.json"
@@ -125,7 +151,8 @@ upload:
   # "private" while you review quality; switch to "public" for fully hands-off.
   privacy: "public"
   category_id: "28"             # Science & Technology
-  contains_synthetic_media: false  # real NASA imagery + AI narration; set true if visuals become AI-generated
+  contains_synthetic_media: true   # AI-generated video (disclosed, YouTube policy)
+  credit: "Visuals: AI-generated video (FLUX + LTX-Video). Narration: AI voice."
   # Publish slots in US Eastern time (prime Shorts viewing). Scheduled uploads go live automatically.
   schedule_timezone: "America/New_York"
   publish_times: ["12:00", "19:00"]
