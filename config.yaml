@@ -121,13 +121,12 @@ long:
     description: "Full-length What If Cosmos documentaries: the biggest space and physics what-ifs, explored in depth."
 
 # Real AI video for every scene (ytcg/videogen.py): keyframe + motion line -> moving clip with LTX-Video
-# (open weights) on Kaggle's free T4 GPUs. Needs KAGGLE_API_TOKEN. If the GPU job fails, the Short is not made
-# that slot (no still-photo videos), apart from a few scenes (max_still_share) that get a camera move instead.
+# (open weights) on Kaggle's free T4 GPUs. Needs KAGGLE_API_TOKEN. Publish slots are never missed: if the GPU
+# job fails or runs past timeout_min, the scenes it didn't return get the old camera-move animation instead.
 video_ai:
   enabled: true
   kaggle_user: "mallikarjunsonna"
-  timeout_min: 150              # free GPUs can queue ~30 min
-  max_still_share: 0.25
+  timeout_min: 70               # free GPUs can queue ~30 min; after this the backup keeps the slot
   size_portrait: [576, 1024]    # generated size; upscaled to 4K in the render
   size_landscape: [1024, 576]
   prompt_style: "photorealistic, cinematic, IMAX space documentary, smooth motion, highly detailed, 4K"

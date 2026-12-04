@@ -123,9 +123,8 @@ def ai_scene_clips(cfg: dict, shots: list[str], durations: list[float], work: Pa
             videos = videogen.animate_scenes(cfg, items, work, log)
         except RuntimeError as e:
             log(f"    [Video] GPU job failed: {str(e)[:300]}")
-        missing = n - len(videos)
-        if missing > n * float(va.get("max_still_share", 0.25)):
-            raise RuntimeError(f"Only {len(videos)}/{n} scenes came back as real video; not publishing stills")
+        if len(videos) < n:  # never miss a publish slot: missing scenes fall back to a camera move
+            log(f"    [Video] WARNING: {n - len(videos)}/{n} scene(s) without AI video; using the camera-move backup")
 
     moves = motion.plan_moves(n, title)
     ember = None
