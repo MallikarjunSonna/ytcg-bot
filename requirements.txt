@@ -11,3 +11,4 @@ tzdata
 langgraph
 psycopg[binary]
 kaggle>=2.0
+six                  # kaggle imports it but does not declare it
