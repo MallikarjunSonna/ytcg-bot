@@ -70,7 +70,19 @@ def chat_json(cfg: dict, system: str, user: str, temperature: float | None = Non
     """
     llm = cfg["llm"]
     temp = llm.get("temperature", 0.8) if temperature is None else temperature
-    errors = []
+    for round_ in range(3):  # every model rate-limited: wait out the shortest limit (<= 10 min), try again
+        errors, waits = [], []
+        result = _try_all(llm, system, user, temp, role, errors, waits)
+        if result is not None:
+            return result
+        if not waits or min(waits) > 600 or round_ == 2:
+            break
+        log.warning("All models rate limited; waiting %.0fs", min(waits) + 5)
+        time.sleep(min(waits) + 5)
+    raise RuntimeError("All LLM providers failed: " + " | ".join(errors))
+
+
+def _try_all(llm, system, user, temp, role, errors, waits):
     for provider in llm["providers"]:
         for model in _models(provider, role):
             try:
@@ -83,4 +95,7 @@ def chat_json(cfg: dict, system: str, user: str, temperature: float | None = Non
             except Exception as e:  # fall through to the next model / provider
                 errors.append(f"{provider['name']}/{model}: {e}")
                 log.warning("LLM %s/%s failed: %s", provider["name"], model, e)
-    raise RuntimeError("All LLM providers failed: " + " | ".join(errors))
+                if isinstance(e, RateLimited):
+                    m = re.search(r"retry in (\d+)s", str(e))
+                    waits.append(float(m.group(1)) if m else 60.0)
+    return None
