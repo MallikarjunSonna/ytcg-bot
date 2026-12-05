@@ -85,12 +85,29 @@ def main() -> int:
                 log(f"Long-form upload failed:\n{traceback.format_exc()}")
                 return 1
         return 0
+    images_out = []  # set once the free AI image allowance is gone: later Shorts in this run stop at once
+
     def make_with_retries():
         from .agents import CriticRejected
+        from .imagegen import QuotaExhausted
+        vis = cfg.get("visuals") or {}
+        needs_ai = vis.get("source") == "ai" and vis.get("quota_fallback") != "stock"
+        if needs_ai and not images_out:
+            from .imagegen import enabled, quota_left
+            if enabled() and not quota_left():
+                images_out.append(True)
+        if images_out:
+            log("Free AI image allowance (Cloudflare, 10,000/day for both channels) is used up; skipping this "
+                "Short without spending the script quota. A later scheduled run fills the slot.")
+            return None
         best = None  # best fact-checked script the Critic turned down: the channel never misses a day
         for attempt in range(3):
             try:
                 return make_short(cfg, log)
+            except QuotaExhausted:
+                images_out.append(True)
+                log("Free AI image allowance used up mid-run; stopping (a later run fills the slot).")
+                return None
             except CriticRejected as e:
                 log(f"Attempt {attempt + 1}: {e}")
                 if best is None or e.score > best.score:
@@ -102,6 +119,9 @@ def main() -> int:
                 f"{best.script['title']}")
             try:
                 return make_short(cfg, log, script=best.script)
+            except QuotaExhausted:
+                images_out.append(True)
+                log("Free AI image allowance used up; stopping (a later run fills the slot).")
             except Exception:
                 log(f"Fallback failed:\n{traceback.format_exc()}")
         return None

@@ -76,11 +76,20 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
 
     past_ids = {nid for h in history for nid in h.get("nasa_ids", [])}
     used = set(past_ids)  # each pick is added, so no image or clip repeats across videos
-    if (cfg.get("visuals") or {}).get("source") == "ai":
+    vis_cfg = cfg.get("visuals") or {}
+    images = None
+    if vis_cfg.get("source") == "ai" and not cfg.get("_ai_images_out"):
         log("3/5 Drawing and animating keyframes...")
+        from .imagegen import QuotaExhausted
         from .visuals import ai_clips
-        images = ai_clips(cfg, script, durations, work, log)
-    else:
+        try:
+            images = ai_clips(cfg, script, durations, work, log)
+        except QuotaExhausted:
+            if vis_cfg.get("quota_fallback") != "stock":
+                raise
+            cfg["_ai_images_out"] = True
+            log("    [Images] free AI image allowance used up; this Short uses stock video footage instead")
+    if images is None:
         log("3/5 Fetching visuals...")
         images = []
         for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):

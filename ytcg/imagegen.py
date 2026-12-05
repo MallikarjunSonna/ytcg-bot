@@ -20,6 +20,10 @@ KLEIN = "@cf/black-forest-labs/flux-2-klein-4b"      # any size 256-1920, refere
 SCHNELL = "@cf/black-forest-labs/flux-1-schnell"      # square only, JSON input: backup
 
 
+class QuotaExhausted(RuntimeError):
+    """Cloudflare's free daily allowance (10,000 neurons, shared by every channel) is used up: retrying is waste."""
+
+
 def enabled() -> bool:
     return bool(os.getenv("CF_ACCOUNT_ID") and os.getenv("CF_API_TOKEN"))
 
@@ -42,6 +46,8 @@ def _post(model: str, **kw) -> bytes:
                 last = f"no image in response: {str(data)[:300]}"
             else:
                 last = f"HTTP {r.status_code}: {r.text[:300]}"
+                if r.status_code == 429 and ("4006" in r.text or "daily free allocation" in r.text):
+                    raise QuotaExhausted("Cloudflare free daily image allowance used up")
                 if r.status_code in (400, 401, 403):  # bad prompt / key / quota: retrying won't help
                     break
         time.sleep(3 * (attempt + 1))
@@ -71,6 +77,8 @@ def generate(prompt: str, out: Path, width: int, height: int, seed: int,
         try:
             raw = attempt()
             break
+        except QuotaExhausted:
+            raise
         except RuntimeError as e:
             errors.append(str(e)[:160])
             print(f"    [Images] retrying ({str(e)[:110]})")
@@ -86,6 +94,17 @@ def generate(prompt: str, out: Path, width: int, height: int, seed: int,
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out, quality=95)
     return out
+
+
+def quota_left() -> bool:
+    """Cheap check (one tiny 1-step image) before spending LLM calls on a script that could not be drawn."""
+    try:
+        _post(SCHNELL, json={"prompt": "dot", "steps": 1})
+    except QuotaExhausted:
+        return False
+    except RuntimeError:
+        pass  # other errors: let the real run decide
+    return True
 
 
 def scene_prompt(style: str, visual: str, cast: list[dict], with_refs: bool = False) -> str:

@@ -133,8 +133,17 @@ class DBLogHandler(logging.Handler):
             pass
 
     def emit(self, record: logging.LogRecord) -> None:
-        try:
-            self.conn.execute("INSERT INTO public.logs (at, message) VALUES (%s, %s)",
-                              (datetime.fromtimestamp(record.created).astimezone(), record.getMessage()))
-        except Exception:
-            self.handleError(record)
+        row = (datetime.fromtimestamp(record.created).astimezone(), record.getMessage())
+        for attempt in range(2):  # Neon closes idle connections (e.g. during a long GPU wait): reconnect once
+            try:
+                if self.conn is None or self.conn.closed:
+                    self.conn = _connect()
+                self.conn.execute("INSERT INTO public.logs (at, message) VALUES (%s, %s)", row)
+                return
+            except Exception:
+                try:
+                    self.conn.close()
+                except Exception:
+                    pass
+                self.conn = None
+        self.handleError(record)

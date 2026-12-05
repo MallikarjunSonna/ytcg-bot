@@ -55,6 +55,8 @@ def cast_refs(cfg: dict, cast: list[dict], seed: int, work: Path, log=print) -> 
         return {}
     try:
         refs = imagegen.character_sheet(cast, vis["style"].strip(), work, seed)
+    except imagegen.QuotaExhausted:
+        raise
     except RuntimeError as e:  # references help consistency but are never worth losing the video for
         log(f"    [Images] character sheet skipped ({str(e)[:100]})")
         return {}
@@ -105,7 +107,7 @@ def ai_scene_clips(cfg: dict, shots: list[str], durations: list[float], work: Pa
         try:
             made[k] = imagegen.generate(prompt, work / f"key_{k:03d}.jpg", iw, ih, seed + k, refs=mine)
         except RuntimeError as e:
-            if not made:
+            if not made or (isinstance(e, imagegen.QuotaExhausted) and len(made) < len(set(img_of)) / 2):
                 raise
             log(f"    [Images] scene {i + 1} reuses the previous frame ({str(e)[:100]})")
             made[k] = made[max(made)]

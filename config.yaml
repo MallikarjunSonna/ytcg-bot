@@ -134,6 +134,7 @@ video_ai:
 # Cosmos scenes: photorealistic AI keyframes (Cloudflare FLUX, free daily allowance) brought to life as video.
 visuals:
   source: "ai"
+  quota_fallback: "stock"       # free AI image allowance used up -> Pixabay stock video (never miss a slot)
   image_size: [864, 1536]
   character_refs: false
   embers: false
