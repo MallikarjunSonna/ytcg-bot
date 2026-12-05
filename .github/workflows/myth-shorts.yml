@@ -7,6 +7,7 @@ on:
     - cron: "20 4 * * *"    # 04:20 UTC main run
     - cron: "47 7 * * *"    # backup
     - cron: "13 11 * * *"   # last backup (before the 11:00 ET = 16:00 UTC slot)
+    - cron: "41 19 * * *"   # evening safety run: fills a missed 11:00 ET slot at once, tops up 19:30 ET
   workflow_dispatch:
     inputs:
       count:
@@ -35,7 +36,7 @@ concurrency:
 jobs:
   shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 330       # each Short waits for a free Kaggle GPU (real AI video)
+    timeout-minutes: 330       # generous: LLM rate-limit waits + 4K renders
     steps:
       - name: Check the image key is set
         id: gate

@@ -8,6 +8,7 @@ on:
     - cron: "17 9 * * *"    # 09:17 UTC backup
     - cron: "43 12 * * *"   # 12:43 UTC backup
     - cron: "23 15 * * *"   # 15:23 UTC last backup (before the 17:00 UTC / 12:00 ET slot)
+    - cron: "11 20 * * *"   # 20:11 UTC evening safety run: fills a missed 12:00 ET slot at once, tops up 19:00 ET
   workflow_dispatch:        # "Run workflow" button for manual runs
     inputs:
       count:
@@ -32,7 +33,7 @@ concurrency:
 jobs:
   shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 330       # each Short waits for a free Kaggle GPU (real AI video)
+    timeout-minutes: 330       # generous: LLM rate-limit waits + 4K renders
     steps:
       - uses: actions/checkout@v4
 
