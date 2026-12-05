@@ -36,15 +36,63 @@ def pick_visual(query: str, work: Path, idx: int, used: set[str], seconds: float
     raise RuntimeError(f"No stock video found for scene '{query}'")
 
 
-def ai_clips(cfg: dict, script: dict, durations: list[float], work: Path, log=print) -> list[Path]:
-    """Story channels with `visuals.source: ai`: one AI keyframe per scene, brought to life by motion.py."""
+def split_shots(durations: list[float], target: float = 2.4, max_per: int = 3) -> list[dict]:
+    """Storytelling pace: each narration line is cut into 1-3 shots of about `target` seconds."""
+    shots = []
+    for i, d in enumerate(durations):
+        k = max(1, min(max_per, round(d / target)))
+        shots += [{"scene": i, "part": j, "parts": k, "seconds": d / k} for j in range(k)]
+    return shots
+
+
+def shot_fades(shots: list[dict], scene_fade: float, cut: float = 0.04) -> list[float]:
+    """Fade after each shot: a quick dissolve between lines, a hard cut inside a line (last shot: 0)."""
+    return [0.0 if i == len(shots) - 1 else (scene_fade if shots[i + 1]["scene"] != s["scene"] else cut)
+            for i, s in enumerate(shots)]
+
+
+def stock_shots(cfg: dict, script: dict, shots: list[dict], work: Path, used: set[str]) -> list[Path]:
+    """Real footage for every shot: each cut inside a line gets a different clip of the same subject."""
+    v, vis = cfg["video"], cfg.get("visuals") or {}
+    moods = vis.get("fallback_queries")  # story channels: mood footage only (the scene text won't match stock)
+    if moods:
+        cfg = {**cfg, "visuals": {**vis, "generic_footage": moods}}
+    clips = []
+    for i, s in enumerate(shots):
+        query = moods[i % len(moods)] if moods else script["scenes"][s["scene"]].get("search") or script["title"]
+        title = moods[(i + 3) % len(moods)] if moods else script.get("visual_title", script["title"])
+        for _ in range(4):  # a nearly black clip is a swipe: skip it (its id stays used) and take the next one
+            clip = pick_visual(query, work, i, used, s["seconds"] + 0.5, v["width"], v["height"], title=title, cfg=cfg)
+            if _brightness(clip) >= float(vis.get("min_brightness", 22)):
+                break
+        clips.append(clip)
+    return clips
+
+
+def _brightness(clip: Path) -> float:
+    """Average luma (0-255) over the first seconds of a clip; 255 if it can't be measured."""
+    import re
+    import subprocess
+
+    from .render import FFMPEG
+    proc = subprocess.run([FFMPEG, "-hide_banner", "-t", "3", "-i", str(clip), "-vf",
+                           "scale=270:-2,signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-f", "null", "-"],
+                          capture_output=True, text=True, errors="replace")
+    vals = [float(x) for x in re.findall(r"YAVG=([\d.]+)", proc.stderr)]
+    return sum(vals) / len(vals) if vals else 255.0
+
+
+def ai_clips(cfg: dict, script: dict, durations: list[float], work: Path, log=print,
+             story_shots: list[dict] | None = None) -> list[Path]:
+    """Story channels with `visuals.source: ai`: one AI keyframe per scene, brought to life by motion.py.
+    With `story_shots` (split_shots) every shot gets its own clip: wide, close-up and detail cut from the keyframe."""
     v, vis = cfg["video"], cfg["visuals"]
     shots = [s.get("visual") or s.get("search") or script["title"] for s in script["scenes"]]
     motions = [s.get("motion", "") for s in script["scenes"]]
     cast = [c for c in script.get("cast") or [] if isinstance(c, dict) and c.get("name")]
     return ai_scene_clips(cfg, shots, durations, work, title=script["title"], cast=cast, width=v["width"],
                           height=v["height"], image_size=vis.get("image_size", [864, 1536]), motions=motions,
-                          log=log)
+                          story_shots=story_shots, log=log)
 
 
 def cast_refs(cfg: dict, cast: list[dict], seed: int, work: Path, log=print) -> dict:
@@ -72,7 +120,7 @@ def title_seed(title: str) -> int:
 def ai_scene_clips(cfg: dict, shots: list[str], durations: list[float], work: Path, *, title: str,
                    cast: list[dict], width: int, height: int, image_size, refs: dict | None = None,
                    max_images: int | None = None, seed: int | None = None, motions: list[str] | None = None,
-                   real_video: bool = True, log=print) -> list[Path]:
+                   real_video: bool = True, story_shots: list[dict] | None = None, log=print) -> list[Path]:
     """Shots -> AI keyframes -> moving clips of each scene's duration.
 
     With `video_ai` on (ytcg/videogen.py), every keyframe becomes REAL video: an open video model animates the
@@ -128,8 +176,31 @@ def ai_scene_clips(cfg: dict, shots: list[str], durations: list[float], work: Pa
         if len(videos) < n:  # never miss a publish slot: missing scenes fall back to a camera move
             log(f"    [Video] WARNING: {n - len(videos)}/{n} scene(s) without AI video; using the camera-move backup")
 
-    moves = motion.plan_moves(n, title)
+    depth_on = vis.get("depth", True)
     ember = None
+    if vis.get("embers", True):
+        ember = motion.embers(work / "embers.mp4", w=width // 2, h=height // 2, fps=v["fps"])
+    flicker = vis.get("flicker", True)
+
+    if story_shots:  # Shorts: 1-3 shots per line, each its own framing and 2.5D move
+        plan = motion.plan_depth_moves if depth_on else motion.plan_moves
+        moves = plan(len(story_shots), title)
+        fades = shot_fades(story_shots, float(cfg.get("story", {}).get("scene_fade", fade)))
+        framings = ["wide", "close", "detail"]
+        clips = []
+        for j, s in enumerate(story_shots):
+            i = s["scene"]
+            vid = videos.get(f"s{i:03d}") if s["part"] == 0 else None
+            if vid:
+                clips.append(vid)
+                continue
+            framing = motion.FRAMINGS[framings[s["part"] % 3]]
+            clips.append(motion.animate(made[img_of[i]], work / f"shot_{j:03d}.mp4", s["seconds"] + fades[j] + 0.2,
+                                        width, height, v["fps"], moves[j], ember, flicker=flicker, framing=framing))
+            log(f"    [{j + 1}/{len(story_shots)}] {framings[s['part'] % 3]} {moves[j]}: {shots[i][:60]}")
+        return clips
+
+    moves = motion.plan_depth_moves(n, title) if depth_on else motion.plan_moves(n, title)
     clips = []
     for i, (shot, dur) in enumerate(zip(shots, durations)):
         vid = videos.get(f"s{i:03d}")
@@ -137,9 +208,7 @@ def ai_scene_clips(cfg: dict, shots: list[str], durations: list[float], work: Pa
             clips.append(vid)
             log(f"    [{i + 1}/{n}] video: {(motions[i] or shot)[:70]}")
             continue
-        if ember is None and vis.get("embers", True):
-            ember = motion.embers(work / "embers.mp4", w=width // 2, h=height // 2, fps=v["fps"])
         clips.append(motion.animate(made[img_of[i]], work / f"scene_{i:03d}.mp4", dur + fade + 0.2, width, height,
-                                    v["fps"], moves[i], ember, flicker=vis.get("flicker", True)))
+                                    v["fps"], moves[i], ember, flicker=flicker))
         log(f"    [{i + 1}/{n}] {moves[i]}: {shot[:70]}")
     return clips

@@ -106,6 +106,7 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # backup footage if the image allowance runs out
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PYTHONIOENCODING: utf-8
         run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '2', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}

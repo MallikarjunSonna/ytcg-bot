@@ -110,6 +110,8 @@ Rules:
 - Every scene states at least one fact from the list and moves the story forward — stay on the title's
   topic; don't drift into unrelated trivia. No two scenes may say the same thing.
 - Only the last scene ends with a question that makes people comment.
+- CALLBACK ENDING: the last line echoes the hook's key words with their new meaning (the viewer sees the opening
+  differently and rewatches), then a short question for the comments.
 - Plain words a 14-year-old understands. No jargon, chemical symbols, isotopes, acronyms or mission trivia.
 - Sound confident and vivid. Use "may"/"could"/"might" at most twice in the whole script: set up a hypothetical
   once ("If it happened...") and then describe the textbook consequences with certainty.
@@ -190,6 +192,8 @@ Make it a story, not a list of trivia. Revise so that:
   a striking statement, a sound, a number from the facts, or a direct command ("Look up.", "Stop.", "Right now,").
 - Scenes build on each other toward a payoff/twist, with a natural flow ("but", "so", "and then").
 - The LAST scene ends with a short question inviting comments.
+- CALLBACK ENDING: the last line echoes the hook's key words with their new meaning (the viewer sees the opening
+  differently and rewatches), then a short question for the comments.
 - 6 to 9 scenes, 100 to 130 words in total; short, spoken sentences.
 - Use only the verified facts; add no new numbers or claims. Keep American units.
 Return JSON: {{"title": "final title, max 70 characters, no hashtags or emojis",

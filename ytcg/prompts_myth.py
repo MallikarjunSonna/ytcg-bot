@@ -92,6 +92,11 @@ Rules:
 - Every scene states at least one listed fact and moves the story forward; no two scenes say the same thing.
 - Tension builds to a twist; the LAST scene lands the twist and ends with a short question people will want to
   answer in the comments.
+- In 1 or 2 scenes a character speaks ONE short line (under 10 words) in double quotes, only words the sources
+  give or plainly imply: a vow, a curse, a boon's exact wording ("Karna said: \"Take it.\""). It is voiced by
+  the character, so name the speaker right before the quote. Never more than one quote per scene.
+- CALLBACK ENDING: the last line echoes the hook's key words with their new, twisted meaning (the viewer sees
+  the opening differently and rewatches), then a short question for the comments.
 - It is lore: tell it as what the epic/legend says ("the Mahabharata says", "in the legend"), never as proven
   history, and when a fact comes from a folk or regional version, say so ("one folk tale says").
 - Respect: these are living traditions. No jokes about gods, no mockery, no modern slang ("OP", "bro", "GOAT").
@@ -166,6 +171,11 @@ Make it an epic story a stranger to Indian mythology can follow, not a list of f
 - Each character is introduced in a few words the first time; no unexplained Sanskrit terms.
 - Scenes escalate toward the twist with natural flow ("but", "so", "and then"); the LAST scene lands the twist and
   ends with a short question inviting comments.
+- In 1 or 2 scenes a character speaks ONE short line (under 10 words) in double quotes, only words the sources
+  give or plainly imply: a vow, a curse, a boon's exact wording ("Karna said: \"Take it.\""). It is voiced by
+  the character, so name the speaker right before the quote. Never more than one quote per scene.
+- CALLBACK ENDING: the last line echoes the hook's key words with their new, twisted meaning (the viewer sees
+  the opening differently and rewatches), then a short question for the comments.
 - LENGTH IS STRICT: 6 to 9 scenes, 115 to 145 words in TOTAL (about 15-20 words per scene). Count before you
   answer; longer scripts are rejected.
 - Lore is told as legend ("the epic says"), never as proven history; respectful toward gods and traditions.

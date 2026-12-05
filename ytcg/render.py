@@ -57,11 +57,15 @@ def _scene_clip(clip: str, out: str, seconds: float, v: dict, cwd: Path) -> None
 
 def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
            voice_wav: Path, ass_file: Path | None, out_mp4: Path, video: dict | None = None,
-           edge_fade: float = 0.0) -> Path:
+           edge_fade: float = 0.0, fades: list[float] | None = None,
+           bed_durations: list[float] | None = None) -> Path:
     """Crossfaded scenes + narration (+ music) (+ burned-in captions when `ass_file` is given).
 
     `video` overrides cfg["video"] (e.g. the 16:9 long-form settings); `edge_fade` fades the whole
     segment in from / out to black (used between long-form chapters).
+    `fades` sets the transition after each clip (storytelling: hard cuts inside a line, short dissolves between
+    lines); `bed_durations` are the narration lines, so the sound bed's hook/riser/boom follow the story while
+    a whoosh marks every cut.
     """
     v = {**cfg["video"], **(video or {})}
     font = resolve(v["font_file"])
@@ -70,11 +74,14 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
 
     fade = float(v.get("crossfade", 0.4))
     n = len(clips)
+    fades = fades or [fade if i < n - 1 else 0.0 for i in range(n)]
     parts = []
     for i, (clip, dur) in enumerate(zip(clips, durations)):
         part = f"part_{i:02d}.mp4"
-        # Every scene but the last runs `fade` seconds longer; the overlap keeps the total length = narration.
-        _scene_clip(clip.name, part, dur + (fade if i < n - 1 else 0), v, work)
+        # Every clip but the last runs its fade longer; the overlap keeps the total length = narration.
+        # +0.15 s safety tail: clips are cut to whole frames, and a clip even 1 ms shorter than its transition
+        # ends the whole video there (xfade stops). The tail is dropped by the transition / -shortest anyway.
+        _scene_clip(clip.name, part, dur + fades[i] + (0.15 if i < n - 1 else 0.6), v, work)
         parts.append(part)
 
     inputs = []
@@ -86,13 +93,15 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
     chain, prev, offset = [], "0:v", 0.0
     for i in range(1, n):
         offset += durations[i - 1]
-        chain.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}[x{i}]")
+        chain.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={fades[i - 1]:.3f}:offset={offset:.3f}[x{i}]")
         prev = f"x{i}"
     music = _pick_music(v)
     if music is None and v.get("ambience"):
         from .ambience import make_bed  # generated per video: drone + wind + hits timed to the scenes
         music = work / "bed.wav"
-        make_bed(durations, music, seed_text=work.name, style=v.get("ambience_style", "dark"))
+        cuts = list(__import__("itertools").accumulate(durations))[:-1] if bed_durations else []
+        make_bed(bed_durations or durations, music, seed_text=work.name, style=v.get("ambience_style", "dark"),
+                 cuts=cuts)
         inputs += ["-i", music.name]
         # Duck the bed under the narrator (sidechain), so the voice stays clear but pauses feel ominous.
         audio = (f"[{a}:a]asplit=2[vo][key];[{a + 1}:a]volume={v.get('ambience_volume', 0.3)}[bed];"

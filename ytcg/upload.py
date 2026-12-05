@@ -62,6 +62,28 @@ def next_slot(cfg: dict, taken: set[str]) -> datetime:
     raise RuntimeError("No free publish slot in the next 14 days")
 
 
+def missed_slots(cfg: dict, history: list[dict], hours: float = 12) -> list[datetime]:
+    """Publish slots of the last `hours` that passed with no Short going public near them (within 90 min).
+
+    A run that comes after such a slot publishes a Short at once instead of leaving the gap (never miss a day).
+    """
+    up = cfg["upload"]
+    tz = ZoneInfo(up["schedule_timezone"])
+    now = datetime.now(tz)
+    published = _instants({str(h["publish_at"]) for h in history
+                           if h.get("kind", "short") == "short" and h.get("video_id") and h.get("publish_at")})
+    out = []
+    for day in (1, 0):
+        date = (now - timedelta(days=day)).date()
+        for hhmm in up["publish_times"]:
+            hr, mi = map(int, hhmm.split(":"))
+            slot = datetime(date.year, date.month, date.day, hr, mi, tzinfo=tz)
+            filled = any(abs((p - slot).total_seconds()) <= 5400 for p in published)
+            if now - timedelta(hours=hours) < slot < now and not filled:
+                out.append(slot)
+    return out
+
+
 def next_weekly_slot(cfg: dict, taken: set[str]) -> datetime:
     """Next free long-form slot: `long.publish_weekday` (0=Mon; one day or a list) at `long.publish_time`."""
     lf, up = cfg["long"], cfg["upload"]

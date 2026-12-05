@@ -314,6 +314,12 @@ def make_long(cfg: dict, log=print) -> dict:
     script["chapter_starts"] = [round(s, 1) for s in starts]
     (work / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
     log(f"    Saved: {out} ({t / 60:.1f} min)")
+    from .qc import check
+    lf = cfg["long"]
+    problems = check(cfg, out, t, size=(lf.get("width", 3840), lf.get("height", 2160)))
+    if problems:  # never upload a broken film; the command's second attempt makes it again
+        raise RuntimeError("Quality check failed: " + "; ".join(problems))
+    log("    [QC] passed")
 
     record = {"title": script["title"], "created": datetime.now().isoformat(timespec="seconds"),
               "seconds": round(t, 1), "file": str(out), "nasa_ids": sorted(used - past), "script": script,

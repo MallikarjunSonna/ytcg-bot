@@ -10,7 +10,7 @@ from .config import resolve
 from .render import render
 from .store import load_history as _load_history, save_history as _save_history
 from .agents import write_script
-from .visuals import pick_visual
+from .visuals import pick_visual, shot_fades, split_shots, stock_shots
 from .voice import narrate
 
 
@@ -52,14 +52,15 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
 
     log("2/5 Recording narration...")
     voice_wav = work / "voice.wav"
-    durations = narrate(cfg, script["scenes"], voice_wav)
+    cast = [c for c in script.get("cast") or [] if isinstance(c, dict) and c.get("name")]
+    durations = narrate(cfg, script["scenes"], voice_wav, cast=cast)
     total = sum(durations)
     if total > v["max_seconds"]:
         speed = cfg["voice"]["speed"] * total / (v["max_seconds"] - 1)
         if speed > 1.35:
             raise RuntimeError(f"Script too long ({total:.0f}s); regenerate")
         if cfg["voice"].get("engine", "kokoro") == "kokoro":
-            durations = narrate(cfg, script["scenes"], voice_wav, speed=speed)
+            durations = narrate(cfg, script["scenes"], voice_wav, speed=speed, cast=cast)
         else:  # slow engines (Veena: minutes per line): speed up the finished take instead of re-recording
             from .render import FFMPEG
             import subprocess
@@ -69,6 +70,7 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
                             "-af", f"atempo={factor:.4f}", str(fast)], check=True)
             fast.replace(voice_wav)
             durations = [d / factor for d in durations]
+            narrate.speech = [d / factor for d in getattr(narrate, "speech", [])]
         total = sum(durations)
     log(f"    Length: {total:.1f}s")
     if total < v["min_seconds"]:
@@ -77,13 +79,17 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
     past_ids = {nid for h in history for nid in h.get("nasa_ids", [])}
     used = set(past_ids)  # each pick is added, so no image or clip repeats across videos
     vis_cfg = cfg.get("visuals") or {}
+    story = cfg.get("story") or {}
+    shots = None
+    if story.get("enabled"):  # storytelling pace: each line cut into 1-3 shots
+        shots = split_shots(durations, float(story.get("shot_seconds", 2.4)), int(story.get("max_shots", 3)))
     images = None
     if vis_cfg.get("source") == "ai" and not cfg.get("_ai_images_out"):
         log("3/5 Drawing and animating keyframes...")
         from .imagegen import QuotaExhausted
         from .visuals import ai_clips
         try:
-            images = ai_clips(cfg, script, durations, work, log)
+            images = ai_clips(cfg, script, durations, work, log, story_shots=shots)
         except QuotaExhausted:
             if vis_cfg.get("quota_fallback") != "stock":
                 raise
@@ -91,21 +97,32 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
             log("    [Images] free AI image allowance used up; this Short uses stock video footage instead")
     if images is None:
         log("3/5 Fetching visuals...")
-        images = []
-        for i, (scene, dur) in enumerate(zip(script["scenes"], durations)):
+        images = stock_shots(cfg, script, shots, work, used) if shots else []
+        for i, (scene, dur) in enumerate([] if shots else zip(script["scenes"], durations)):
             images.append(pick_visual(scene.get("search") or script["title"], work, i, used, dur,
                                       v["width"], v["height"], title=script.get("visual_title", script["title"]),
                                       cfg=cfg))
-    log(f"    {len(images)} full-screen video clip(s)")
+    log(f"    {len(images)} full-screen video clip(s)" + (f" for {len(durations)} lines" if shots else ""))
     fresh_ids = sorted(used - past_ids)
 
     log("4/5 Rendering video...")
     ass = None
     if v.get("captions", True):  # story channels can run without subtitles (narration + picture only)
         ass = work / "captions.ass"
-        write_ass(cfg, script["scenes"], durations, ass)
-    video = render(cfg, work, images, durations, voice_wav, ass, work / "short.mp4")
+        write_ass(cfg, script["scenes"], durations, ass, speech=getattr(narrate, "speech", None),
+                  names=[c["name"] for c in cast])
+    if shots:  # storytelling: cut on every shot, dissolve between lines, sound bed follows the lines
+        fade = float(story.get("scene_fade", cfg["video"].get("crossfade", 0.4)))
+        video = render(cfg, work, images, [s["seconds"] for s in shots], voice_wav, ass, work / "short.mp4",
+                       fades=shot_fades(shots, fade), bed_durations=durations)
+    else:
+        video = render(cfg, work, images, durations, voice_wav, ass, work / "short.mp4")
     log(f"    Saved: {video}")
+    from .qc import check
+    problems = check(cfg, video, sum(durations))
+    if problems:  # never upload a broken file: the run remakes it (new topic) or a later run fills the slot
+        raise RuntimeError("Quality check failed: " + "; ".join(problems))
+    log("    [QC] passed: length, 4K picture, sound, no black or frozen stretches")
 
     record = {
         "title": script["title"],
@@ -156,10 +173,13 @@ def upload_record(cfg: dict, record: dict, log=print, now: bool = False) -> dict
     log("5/5 Uploading to YouTube...")
     video_id = upload(cfg, record["file"], meta, slot)
     scheduled = cfg["upload"]["privacy"] == "public" and slot is not None
+    public_now = cfg["upload"]["privacy"] == "public" and slot is None
     for h in history:
         if h["file"] == record["file"]:
             h["video_id"] = video_id
-            h["publish_at"] = slot.isoformat() if scheduled else None
+            # published-now Shorts keep their time too, so a missed slot counts as filled
+            when_public = datetime.now().astimezone().isoformat() if public_now else None
+            h["publish_at"] = slot.isoformat() if scheduled else when_public
             record = h
     _save_history(cfg, history)
     if cfg["upload"].get("delete_after_upload", True):

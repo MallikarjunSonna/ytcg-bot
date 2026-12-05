@@ -63,6 +63,11 @@ voice:
   speed: 0.95
   lang: "en-us"
   gap: 0.28                 # a beat between lines: trailer pacing
+  hook_pause: 0.50
+  twist_pause: 0.85
+  character_voices:         # words in "double quotes" are spoken by the character (Kokoro, British = regal)
+    male: "bm_george"
+    female: "bf_emma"
 
 video:
   width: 1080               # motion is rendered at 1080x1920 (AI keyframes are 864x1536) ...
@@ -85,8 +90,26 @@ video:
   min_seconds: 38
   max_seconds: 59
 
+story:
+  shot_seconds: 2.2         # epic trailer pace
+
 visuals:
   source: "ai"              # Cloudflare Workers AI keyframes (ytcg/imagegen.py) + motion (ytcg/motion.py)
+  # Never miss a slot: if the free image allowance is used up, the Short is cut from dark, epic stock footage
+  # (fire, temples, storms, armies of clouds) instead, so the story still goes out on time.
+  quota_fallback: "stock"
+  min_brightness: 12        # firelight footage is dark by design; only near-black clips are skipped
+  depth: true
+  theme_tags: ["fire", "flame", "flames", "smoke", "storm", "lightning", "thunder", "clouds", "dark", "night",
+               "ember", "embers", "sparks", "candle", "torch", "fog", "mist", "dramatic", "burning", "blaze"]
+  off_topic_tags: ["christmas", "office", "business", "laptop", "computer", "phone", "car", "city", "traffic",
+                   "food", "kitchen", "party", "wedding", "baby", "cat", "dog", "shopping", "money", "toy", "china",
+                   "wall", "easter", "moai", "village", "tourism", "travel", "green", "spring", "beach", "people",
+                   "woman", "man", "girl", "boy", "fireplace", "barbecue", "grill", "campfire", "fireworks"]
+  min_theme_tags: 1
+  # Backup shots ignore the scene text (stock libraries have no Indian epics): moody footage that fits any legend.
+  fallback_queries: ["fire flames dark", "smoke dark", "storm lightning", "dark clouds storm", "embers sparks",
+                     "burning fire night", "candle flame dark", "fog night", "lightning night", "fire sparks"]
   image_size: [864, 1536]   # exact 9:16; ~156 of the 10,000 free daily units per image
   character_refs: true      # one portrait per main character, passed into every scene they appear in
   embers: true
@@ -127,6 +150,12 @@ llm:
         writer:     ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
         checker:    ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
         story:      ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+    - name: cloudflare                # last resort when Groq stays rate-limited: open models on Workers AI
+      base_url: "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/v1"
+      api_key_env: "CF_API_TOKEN"
+      model: ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
+      json_mode: false
+      last_resort: true
     - name: ollama
       base_url: "http://localhost:11434/v1"
       model: "qwen2.5:3b"

@@ -1,4 +1,9 @@
-"""OpenAI-compatible chat calls with model and provider fallback (Groq free tier -> local Ollama)."""
+"""OpenAI-compatible chat calls with model and provider fallback.
+
+Groq free tier first; a provider marked `last_resort` (Cloudflare Workers AI: open models on the same free daily
+allowance the images use) is only tried once the others are still rate-limited after waiting, so a cloud run
+never stalls on a busy free tier; local Ollama last (offline / laptop runs).
+"""
 import json
 import logging
 import os
@@ -26,18 +31,20 @@ def _call(provider: dict, model: str, system: str, user: str, temperature: float
     body = {
         "model": model,
         "temperature": temperature,
-        "response_format": {"type": "json_object"},
+        **({"response_format": {"type": "json_object"}} if provider.get("json_mode", True) else {}),
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
     }
     for attempt in range(4):
-        base = provider["base_url"]
+        base = os.path.expandvars(provider["base_url"])  # e.g. ${CF_ACCOUNT_ID} in the Cloudflare URL
         if provider["name"] == "ollama":  # inside Docker, Ollama is on the host
             base = os.getenv("OLLAMA_BASE_URL", base)
         resp = requests.post(base.rstrip("/") + "/chat/completions",
                              headers=headers, json=body, timeout=600)
+        if resp.status_code == 429 and ("4006" in resp.text or "daily free allocation" in resp.text):
+            raise RateLimited(f"{model} rate limited (retry in 86400s)")  # Cloudflare: allowance gone today
         if resp.status_code == 429:
             wait = float(resp.headers.get("retry-after", 0) or 0) or 10 * (attempt + 1)
             if wait > 60 or attempt == 3:  # daily quota gone: switch models rather than stall
@@ -57,7 +64,8 @@ def _call(provider: dict, model: str, system: str, user: str, temperature: float
 def _models(provider: dict, role: str | None) -> list[str]:
     chosen = provider.get("role_models", {}).get(role) if role else None
     if chosen is None:
-        return [provider["model"]]
+        m = provider["model"]
+        return [m] if isinstance(m, str) else list(m)
     return [chosen] if isinstance(chosen, str) else list(chosen)
 
 
@@ -70,12 +78,18 @@ def chat_json(cfg: dict, system: str, user: str, temperature: float | None = Non
     """
     llm = cfg["llm"]
     temp = llm.get("temperature", 0.8) if temperature is None else temperature
+    main = [p for p in llm["providers"] if not p.get("last_resort")]
+    backup = [p for p in llm["providers"] if p.get("last_resort")]
     for round_ in range(3):  # every model rate-limited: wait out the shortest limit (<= 10 min), try again
         errors, waits = [], []
-        result = _try_all(llm, system, user, temp, role, errors, waits)
+        result = _try_all({**llm, "providers": main}, system, user, temp, role, errors, waits)
         if result is not None:
             return result
         if not waits or min(waits) > 600 or round_ == 2:
+            if backup:  # still nothing: the paid-by-allowance backup keeps the Short on schedule
+                result = _try_all({**llm, "providers": backup}, system, user, temp, None, errors, [])
+                if result is not None:
+                    return result
             break
         log.warning("All models rate limited; waiting %.0fs", min(waits) + 5)
         time.sleep(min(waits) + 5)

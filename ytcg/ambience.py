@@ -4,7 +4,9 @@ Every video gets its own bed, seeded by its title:
 - a low drone (detuned sines with slow swells) under the whole story,
 - wind (brown noise, low-passed, rising and falling),
 - a faint high shimmer that drifts in and out,
-- a sub "boom" on the hook, a riser into the reveal (second-to-last scene) and a boom when it lands.
+- a sub "boom" on the hook, a riser into the reveal (second-to-last scene) and a boom when it lands,
+- a soft whoosh into every cut (storytelling pace: the ear feels each new shot).
+Styles: "dark" (mystery), "epic" (war drums, mythology), "space" (wide drone and shimmer, little wind).
 """
 import hashlib
 
@@ -54,6 +56,21 @@ def _riser(n: int, rng: np.random.Generator) -> np.ndarray:
     return _norm(out) * t ** 2.2
 
 
+def _whoosh(n: int, rng: np.random.Generator) -> np.ndarray:
+    """Air whoosh: noise swept up then down through a band, swelling into the cut and dying just after it."""
+    noise = rng.standard_normal(n)
+    out = np.zeros(n)
+    steps = 10
+    for i in range(steps):
+        a, b = i * n // steps, (i + 1) * n // steps
+        k = i / (steps - 1)
+        lo = 300 + 2200 * np.sin(np.pi * k)
+        out[a:b] = _band(noise, lo, lo * 2.2)[a:b]
+    t = np.linspace(0, 1, n)
+    env = np.where(t < 0.7, (t / 0.7) ** 2, np.exp(-(t - 0.7) * 14))
+    return _norm(out) * env
+
+
 def _taiko(n: int, rng: np.random.Generator, pitch: float = 1.0) -> np.ndarray:
     """Big war drum: a fast 120 -> 50 Hz body sweep, a skin slap and a short room tail."""
     t = np.arange(n) / SR
@@ -98,7 +115,8 @@ def _drums(durations: list[float], n: int, rng: np.random.Generator) -> np.ndarr
     return out
 
 
-def make_bed(durations: list[float], out_wav, seed_text: str = "", style: str = "dark") -> None:
+def make_bed(durations: list[float], out_wav, seed_text: str = "", style: str = "dark",
+             cuts: list[float] | None = None) -> None:
     total = sum(durations) + 1.5
     n = int(total * SR)
     t = np.arange(n) / SR
@@ -125,6 +143,8 @@ def make_bed(durations: list[float], out_wav, seed_text: str = "", style: str = 
     bed = 0.55 * drone + 0.30 * wind + 0.05 * shimmer
     if style == "epic":  # mythology: war drums over a lower, quieter drone
         bed = 0.35 * drone + 0.12 * wind + 0.05 * shimmer + 0.9 * _drums(durations, n, rng)
+    elif style == "space":  # vast and calm: drone and shimmer up front, almost no wind
+        bed = 0.55 * drone + 0.06 * wind + 0.16 * shimmer
 
     starts = np.cumsum([0.0, *durations[:-1]])
     hits = [0.0]
@@ -139,6 +159,12 @@ def make_bed(durations: list[float], out_wav, seed_text: str = "", style: str = 
         a = int(h * SR)
         seg = _boom(min(int(2.8 * SR), n - a), rng)
         bed[a:a + len(seg)] += 0.95 * seg
+
+    for c in cuts or []:
+        wlen = int(0.42 * SR)
+        a = max(0, int((c - 0.3) * SR))  # peaks just after the cut
+        seg = _whoosh(wlen, rng)[: n - a]
+        bed[a:a + len(seg)] += 0.22 * seg
 
     fade = int(1.2 * SR)
     bed[:int(0.02 * SR)] *= np.linspace(0, 1, int(0.02 * SR))

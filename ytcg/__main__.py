@@ -139,6 +139,7 @@ def main() -> int:
         args.top_up, args.now = False, False
     else:
         count = args.count or cfg["channel"]["shorts_per_day"]
+    catch_up = 0  # Shorts to publish immediately because their slot already passed empty
     if args.top_up:
         # GitHub's cron is best-effort (runs get delayed or dropped), so the workflow fires several times
         # a day. Each run only fills the gap: Shorts already scheduled for the future count toward today.
@@ -150,9 +151,16 @@ def main() -> int:
                     and datetime.fromisoformat(str(h["publish_at"])) > now]
         log(f"Top-up: {len(upcoming)} Short(s) already scheduled ahead, target {count}.")
         count = max(0, count - len(upcoming))
-        if count == 0:
+        from .upload import missed_slots
+        missed = missed_slots(cfg, load_history(cfg))
+        if missed:  # a slot passed empty (failed or late runs): fill it now, then keep the schedule
+            catch_up = min(2, len(missed))
+            log(f"Catch-up: {len(missed)} slot(s) passed without a Short "
+                f"({', '.join(f'{m:%a %H:%M %Z}' for m in missed)}); publishing {catch_up} right away.")
+        if count == 0 and not catch_up:
             log("Nothing to do; today's Shorts are already scheduled.")
             return 0
+        count += catch_up
     try:  # learn from how this channel's past uploads performed before making new ones
         from . import learn
         from .store import load_history as _lh
@@ -169,7 +177,7 @@ def main() -> int:
             continue
         if cfg["upload"]["enabled"]:
             try:
-                upload_record(cfg, record, log, now=args.now)
+                upload_record(cfg, record, log, now=args.now or n < catch_up)
             except Exception:
                 # The video is kept in output/ and history; it can be uploaded on a later run.
                 log(f"Upload failed:\n{traceback.format_exc()}")

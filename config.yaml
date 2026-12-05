@@ -60,6 +60,12 @@ llm:
         writer:     ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
         checker:    ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
         story:      ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+    - name: cloudflare                # last resort when Groq stays rate-limited: open models on Workers AI
+      base_url: "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/v1"
+      api_key_env: "CF_API_TOKEN"
+      model: ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
+      json_mode: false
+      last_resort: true
     - name: ollama                    # local fallback, fully offline
       base_url: "http://localhost:11434/v1"
       model: "qwen2.5:3b"
@@ -78,6 +84,8 @@ voice:
   voice: "am_michael"           # Kokoro voices: am_michael, am_adam, af_heart, bf_emma, ...
   speed: 1.05
   lang: "en-us"
+  hook_pause: 0.40              # a beat after the hook so it lands
+  twist_pause: 0.70             # held breath before the twist (the last line)
 
 video:
   # Rendered at 1080x1920, then upscaled to 4K with captions drawn at 4K. YouTube gives 2160p uploads a much
@@ -99,6 +107,18 @@ video:
   caption_size: 132             # at 1080p; scaled automatically for 4K
   music_dir: "assets/music"     # optional royalty-free tracks (.mp3/.wav); empty = no music
   music_volume: 0.12
+  ambience: true                # generated sound bed (ytcg/ambience.py): nothing to license
+  ambience_style: "space"       # wide drone + shimmer, boom on the hook and the reveal, whoosh on every cut
+  ambience_volume: 0.24
+
+# Storytelling engine (Shorts): every narration line is cut into 1-3 shots of ~shot_seconds (hard cuts inside a
+# line, a quick dissolve between lines), with a whoosh on each cut. Stock footage: a different clip per shot.
+# AI keyframes: wide / close-up / detail framings of the same image, each with its own 2.5D depth move.
+story:
+  enabled: true
+  shot_seconds: 2.4
+  max_shots: 3
+  scene_fade: 0.25
 
 # Weekly long-form video (the ad-revenue format: ~$10 RPM vs ~$0.30 for Shorts).
 long:
@@ -136,6 +156,7 @@ video_ai:
 # free Cloudflare image allowance is reserved for Astra Chronicles, which has no real footage to use.
 visuals:
   source: "stock"
+  depth: true                   # AI keyframes move in 2.5D (ytcg/depth.py: Depth Anything V2 Small, CPU)
   quota_fallback: "stock"       # free AI image allowance used up -> Pixabay stock video (never miss a slot)
   image_size: [864, 1536]
   character_refs: false
