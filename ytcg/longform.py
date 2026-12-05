@@ -323,7 +323,10 @@ def make_long(cfg: dict, log=print) -> dict:
     return record
 
 
-def upload_long(cfg: dict, record: dict, log=print) -> dict:
+def upload_long(cfg: dict, record: dict, log=print, now: bool = False) -> dict:
+    """now=True publishes at once (a make-up film for a missed slot) instead of the next weekly slot."""
+    from datetime import datetime, timezone
+
     from .upload import next_weekly_slot, upload
 
     script = record["script"]
@@ -337,7 +340,7 @@ def upload_long(cfg: dict, record: dict, log=print) -> dict:
                    f"\n\n{cfg['long'].get('hashtags', '#space #science #whatif')}")
     history = load_history(cfg)
     taken = {h["publish_at"] for h in history if h.get("publish_at") and h.get("kind") == "long"}
-    slot = next_weekly_slot(cfg, taken)
+    slot = None if now else next_weekly_slot(cfg, taken)
     log("5/5 Uploading the long-form video to YouTube...")
     thumb = Path(record.get("thumbnail") or Path(record["file"]).parent / "thumbnail.jpg")
     video_id = upload(cfg, record["file"], {"title": script["title"], "description": description,
@@ -347,11 +350,11 @@ def upload_long(cfg: dict, record: dict, log=print) -> dict:
     for h in history:
         if h["title"] == record["title"] and h["created"] == record["created"]:
             h["video_id"] = video_id
-            h["publish_at"] = slot.isoformat() if scheduled else None
+            h["publish_at"] = ((slot or datetime.now(timezone.utc)).isoformat()) if scheduled else None
             record = h
     save_history(cfg, history)
     if cfg["upload"].get("delete_after_upload", True):
         shutil.rmtree(Path(record["file"]).parent, ignore_errors=True)
-    when = f"goes public {slot:%a %d %b %H:%M %Z}" if scheduled else f"uploaded as {cfg['upload']['privacy']}"
+    when = "public now" if scheduled and slot is None else f"goes public {slot:%a %d %b %H:%M %Z}" if scheduled else f"uploaded as {cfg['upload']['privacy']}"
     log(f"    https://youtu.be/{video_id} ({when})")
     return record

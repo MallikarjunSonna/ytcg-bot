@@ -27,6 +27,7 @@ def main() -> int:
     sub.add_parser("channel")
     lng = sub.add_parser("long")
     lng.add_argument("--no-upload", action="store_true")
+    lng.add_argument("--now", action="store_true", help="publish immediately (make-up for a missed slot)")
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=None)
     run.add_argument("--now", action="store_true", help="publish immediately instead of scheduling")
@@ -80,7 +81,7 @@ def main() -> int:
             return 1
         if cfg["upload"]["enabled"] and not args.no_upload:
             try:
-                upload_long(cfg, record, log)
+                upload_long(cfg, record, log, now=args.now)
             except Exception:
                 log(f"Long-form upload failed:\n{traceback.format_exc()}")
                 return 1
