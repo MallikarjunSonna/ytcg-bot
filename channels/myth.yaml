@@ -111,7 +111,7 @@ upload:
   hashtags: "#mythology #mahabharata #indianmythology #shorts"
   extra_tags: ["indian mythology", "hindu mythology", "mythology", "lore", "shorts"]
   sources_label: "Sources"
-  credit: "Visuals: AI-generated video (FLUX + LTX-Video). Narration: AI voices."
+  credit: "Visuals: AI-generated art (FLUX). Narration: AI voices."
 
 llm:
   # Same open-weight models; a separate free Groq key (if set) keeps this channel's quota apart from Cosmos.

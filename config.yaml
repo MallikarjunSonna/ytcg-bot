@@ -124,16 +124,18 @@ long:
 # (open weights) on Kaggle's free T4 GPUs. Needs KAGGLE_API_TOKEN. Publish slots are never missed: if the GPU
 # job fails or runs past timeout_min, the scenes it didn't return get the old camera-move animation instead.
 video_ai:
-  enabled: true
+  enabled: false                # 2026-12-05: off. The free GPU queue (30+ min) blocked runs and never shipped a clip;
+                                # storytelling (fast cuts, depth motion, sound) replaces it.
   kaggle_user: "mallikarjunsonna"
   timeout_min: 70               # free GPUs can queue ~30 min; after this the backup keeps the slot
   size_portrait: [576, 1024]    # generated size; upscaled to 4K in the render
   size_landscape: [1024, 576]
   prompt_style: "photorealistic, cinematic, IMAX space documentary, smooth motion, highly detailed, 4K"
 
-# Cosmos scenes: photorealistic AI keyframes (Cloudflare FLUX, free daily allowance) brought to life as video.
+# Cosmos scenes: real stock space footage (Pixabay video). AI keyframes ("ai") are kept as an option, but the
+# free Cloudflare image allowance is reserved for Astra Chronicles, which has no real footage to use.
 visuals:
-  source: "ai"
+  source: "stock"
   quota_fallback: "stock"       # free AI image allowance used up -> Pixabay stock video (never miss a slot)
   image_size: [864, 1536]
   character_refs: false
@@ -152,7 +154,7 @@ upload:
   privacy: "public"
   category_id: "28"             # Science & Technology
   contains_synthetic_media: true   # AI-generated video (disclosed, YouTube policy)
-  credit: "Visuals: AI-generated video (FLUX + LTX-Video). Narration: AI voice."
+  credit: "Footage: Pixabay (Pixabay Content License). Narration: AI voice."
   # Publish slots in US Eastern time (prime Shorts viewing). Scheduled uploads go live automatically.
   schedule_timezone: "America/New_York"
   publish_times: ["12:00", "19:00"]
