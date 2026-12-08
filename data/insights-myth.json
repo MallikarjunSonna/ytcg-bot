@@ -4,12 +4,12 @@
    "title": "Karna: The Sun-Son’s Unfailing Spear and the Price of Power",
    "kind": "short",
    "format": "astra_breakdown",
-   "views": 113,
+   "views": 114,
    "likes": 3,
    "comments": 0,
-   "age_days": 3.2,
-   "score": 53.9,
-   "checked": "2026-12-07T21:00+00:00"
+   "age_days": 3.6,
+   "score": 48.2,
+   "checked": "2026-12-08T06:33+00:00"
   },
   "yJHbEnMdT_0": {
    "title": "Barbarika: One Man’s Three Arrows Could End Kurukshetra",
@@ -18,22 +18,38 @@
    "views": 54,
    "likes": 0,
    "comments": 0,
-   "age_days": 2.9,
-   "score": 18.9,
-   "checked": "2026-12-07T21:00+00:00"
+   "age_days": 3.3,
+   "score": 16.6,
+   "checked": "2026-12-08T06:33+00:00"
   },
   "oUypfQgz6l4": {
    "title": "Jarasandha: The King Who Refused to Die",
    "kind": "short",
    "format": "warrior_arc",
-   "views": 39,
+   "views": 40,
    "likes": 1,
    "comments": 0,
-   "age_days": 1.9,
-   "score": 31.8,
-   "checked": "2026-12-07T21:00+00:00"
+   "age_days": 2.3,
+   "score": 26.6,
+   "checked": "2026-12-08T06:33+00:00"
+  },
+  "iBo9_6X0zYs": {
+   "title": "Shiva: The Hero Who Stopped a Falling River",
+   "kind": "short",
+   "format": "cosmic_event",
+   "views": 169,
+   "likes": 6,
+   "comments": 0,
+   "age_days": 1.6,
+   "score": 179.9,
+   "checked": "2026-12-08T06:33+00:00"
   }
  },
- "lessons": "",
- "format_weights": {}
+ "lessons": "AUDIENCE DATA from this channel's own uploads (learn from it; it beats any guess):\nBest performers:\n- \"Shiva: The Hero Who Stopped a Falling River\" (cosmic_event): 169 views, 6 likes, 0 comments in 1.6 days\n- \"Karna: The Sun-Son’s Unfailing Spear and the Price of Power\" (astra_breakdown): 114 views, 3 likes, 0 comments in 3.6 days\nWeakest:\n- \"Jarasandha: The King Who Refused to Die\" (warrior_arc): 40 views, 1 likes, 0 comments in 2.3 days\n- \"Barbarika: One Man’s Three Arrows Could End Kurukshetra\" (versus): 54 views, 0 likes, 0 comments in 3.3 days\nFormats by performance (1.0 = channel average): cosmic_event 2.0, astra_breakdown 0.71, warrior_arc 0.5, versus 0.5\nWork out what the best ones share (kind of topic or character, stakes, twist, title shape, first words) and what the weakest share, then plan this video like the best ones without copying their topic.",
+ "format_weights": {
+  "cosmic_event": 2.0,
+  "astra_breakdown": 0.71,
+  "warrior_arc": 0.5,
+  "versus": 0.5
+ }
 }
