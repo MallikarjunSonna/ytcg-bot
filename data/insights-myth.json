@@ -7,9 +7,9 @@
    "views": 114,
    "likes": 3,
    "comments": 0,
-   "age_days": 4.2,
-   "score": 41.8,
-   "checked": "2026-12-08T19:47+00:00"
+   "age_days": 4.5,
+   "score": 38.6,
+   "checked": "2026-12-09T04:18+00:00"
   },
   "yJHbEnMdT_0": {
    "title": "Barbarika: One Man’s Three Arrows Could End Kurukshetra",
@@ -18,9 +18,9 @@
    "views": 54,
    "likes": 0,
    "comments": 0,
-   "age_days": 3.8,
-   "score": 14.2,
-   "checked": "2026-12-08T19:47+00:00"
+   "age_days": 4.2,
+   "score": 13.0,
+   "checked": "2026-12-09T04:18+00:00"
   },
   "oUypfQgz6l4": {
    "title": "Jarasandha: The King Who Refused to Die",
@@ -29,9 +29,9 @@
    "views": 40,
    "likes": 1,
    "comments": 0,
-   "age_days": 2.8,
-   "score": 21.4,
-   "checked": "2026-12-08T19:47+00:00"
+   "age_days": 3.2,
+   "score": 19.0,
+   "checked": "2026-12-09T04:18+00:00"
   },
   "iBo9_6X0zYs": {
    "title": "Shiva: The Hero Who Stopped a Falling River",
@@ -40,27 +40,39 @@
    "views": 197,
    "likes": 6,
    "comments": 0,
-   "age_days": 2.2,
-   "score": 146.9,
-   "checked": "2026-12-08T19:47+00:00"
+   "age_days": 2.5,
+   "score": 126.1,
+   "checked": "2026-12-09T04:18+00:00"
   },
   "SWUQECwRhLU": {
    "title": "Ravana: The Demon Who Outsmarted Gods by Forgetting Humans",
    "kind": "short",
    "format": "loophole",
-   "views": 46,
-   "likes": 2,
+   "views": 51,
+   "likes": 3,
    "comments": 0,
-   "age_days": 1.8,
-   "score": 47.7,
-   "checked": "2026-12-08T19:47+00:00"
+   "age_days": 2.2,
+   "score": 51.4,
+   "checked": "2026-12-09T04:18+00:00"
+  },
+  "FRVxnl-NpYc": {
+   "title": "Hanuman: Immortal Until Rama’s Story Is Forgotten",
+   "kind": "short",
+   "format": "immortal",
+   "views": 77,
+   "likes": 5,
+   "comments": 0,
+   "age_days": 1.5,
+   "score": 117.0,
+   "checked": "2026-12-09T04:18+00:00"
   }
  },
- "lessons": "AUDIENCE DATA from this channel's own uploads (learn from it; it beats any guess):\nBest performers:\n- \"Shiva: The Hero Who Stopped a Falling River\" (cosmic_event): 197 views, 6 likes, 0 comments in 2.2 days\n- \"Ravana: The Demon Who Outsmarted Gods by Forgetting Humans\" (loophole): 46 views, 2 likes, 0 comments in 1.8 days\nWeakest:\n- \"Jarasandha: The King Who Refused to Die\" (warrior_arc): 40 views, 1 likes, 0 comments in 2.8 days\n- \"Barbarika: One Man’s Three Arrows Could End Kurukshetra\" (versus): 54 views, 0 likes, 0 comments in 3.8 days\nFormats by performance (1.0 = channel average): cosmic_event 2.0, loophole 0.88, astra_breakdown 0.77, warrior_arc 0.5, versus 0.5\nWork out what the best ones share (kind of topic or character, stakes, twist, title shape, first words) and what the weakest share, then plan this video like the best ones without copying their topic.",
+ "lessons": "AUDIENCE DATA from this channel's own uploads (learn from it; it beats any guess):\nBest performers:\n- \"Shiva: The Hero Who Stopped a Falling River\" (cosmic_event): 197 views, 6 likes, 0 comments in 2.5 days\n- \"Hanuman: Immortal Until Rama’s Story Is Forgotten\" (immortal): 77 views, 5 likes, 0 comments in 1.5 days\nWeakest:\n- \"Jarasandha: The King Who Refused to Die\" (warrior_arc): 40 views, 1 likes, 0 comments in 3.2 days\n- \"Barbarika: One Man’s Three Arrows Could End Kurukshetra\" (versus): 54 views, 0 likes, 0 comments in 4.2 days\nFormats by performance (1.0 = channel average): cosmic_event 2.0, immortal 1.92, loophole 0.84, astra_breakdown 0.63, warrior_arc 0.5, versus 0.5\nWork out what the best ones share (kind of topic or character, stakes, twist, title shape, first words) and what the weakest share, then plan this video like the best ones without copying their topic.",
  "format_weights": {
   "cosmic_event": 2.0,
-  "loophole": 0.88,
-  "astra_breakdown": 0.77,
+  "immortal": 1.92,
+  "loophole": 0.84,
+  "astra_breakdown": 0.63,
   "warrior_arc": 0.5,
   "versus": 0.5
  }
