@@ -331,8 +331,9 @@ def make_long(cfg: dict, log=print) -> dict:
     return record
 
 
-def upload_long(cfg: dict, record: dict, log=print, now: bool = False) -> dict:
-    """now=True publishes at once (a make-up film for a missed slot) instead of the next weekly slot."""
+def upload_long(cfg: dict, record: dict, log=print, now: bool = False, on_date: str | None = None) -> dict:
+    """now=True publishes at once (a make-up film for a missed slot) instead of the next weekly slot.
+    on_date="YYYY-MM-DD" schedules it for that day at `long.publish_time` (US Eastern)."""
     from datetime import datetime, timezone
 
     from .upload import next_weekly_slot, upload
@@ -349,6 +350,13 @@ def upload_long(cfg: dict, record: dict, log=print, now: bool = False) -> dict:
     history = load_history(cfg)
     taken = {h["publish_at"] for h in history if h.get("publish_at") and h.get("kind") == "long"}
     slot = None if now else next_weekly_slot(cfg, taken)
+    if on_date and not now:
+        from zoneinfo import ZoneInfo
+        hh, mm = map(int, cfg["long"]["publish_time"].split(":"))
+        slot = datetime.fromisoformat(on_date).replace(hour=hh, minute=mm,
+                                                       tzinfo=ZoneInfo(cfg["upload"]["schedule_timezone"]))
+        if slot <= datetime.now(timezone.utc):
+            slot = None  # that time has already passed: publish at once
     log("5/5 Uploading the long-form video to YouTube...")
     thumb = Path(record.get("thumbnail") or Path(record["file"]).parent / "thumbnail.jpg")
     video_id = upload(cfg, record["file"], {"title": script["title"], "description": description,

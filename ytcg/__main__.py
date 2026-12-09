@@ -28,6 +28,7 @@ def main() -> int:
     lng = sub.add_parser("long")
     lng.add_argument("--no-upload", action="store_true")
     lng.add_argument("--now", action="store_true", help="publish immediately (make-up for a missed slot)")
+    lng.add_argument("--date", default=None, help="YYYY-MM-DD: go public that day at long.publish_time (US Eastern)")
     run = sub.add_parser("run")
     run.add_argument("--count", type=int, default=None)
     run.add_argument("--now", action="store_true", help="publish immediately instead of scheduling")
@@ -81,7 +82,7 @@ def main() -> int:
             return 1
         if cfg["upload"]["enabled"] and not args.no_upload:
             try:
-                upload_long(cfg, record, log, now=args.now)
+                upload_long(cfg, record, log, now=args.now, on_date=args.date)
             except Exception:
                 log(f"Long-form upload failed:\n{traceback.format_exc()}")
                 return 1
