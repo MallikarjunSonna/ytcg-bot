@@ -18,14 +18,15 @@ def _probe(video: Path, *filters: str) -> str:
     return subprocess.run(args + ["-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
 
 
-def check(cfg: dict, video: Path, expect_seconds: float, size: tuple[int, int] | None = None) -> list[str]:
+def check(cfg: dict, video: Path, expect_seconds: float, size: tuple[int, int] | None = None,
+          tolerance: float = 2.5) -> list[str]:
     """Problems found in the rendered file ([] = good to upload)."""
     v = cfg["video"]
     problems = []
     info = _probe(video, "-vf blackdetect=d=0.8:pic_th=0.97,freezedetect=n=0.001:d=4", "-af volumedetect")
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", info)
     seconds = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
-    if abs(seconds - expect_seconds) > 2.5:
+    if abs(seconds - expect_seconds) > tolerance:
         problems.append(f"length {seconds:.1f}s, expected {expect_seconds:.1f}s")
     want = size or tuple(v.get("output_size") or (v["width"], v["height"]))
     res = re.search(r"Video: .*?(\d{3,5})x(\d{3,5})", info)

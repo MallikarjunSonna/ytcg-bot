@@ -140,6 +140,8 @@ def render(cfg: dict, work: Path, clips: list[Path], durations: list[float],
 
 
 def _pick_music(v: dict) -> Path | None:
-    d = resolve(v.get("music_dir", ""))
+    if not v.get("music_dir"):
+        return None
+    d = resolve(v["music_dir"])
     tracks = [p for p in d.glob("*") if p.suffix.lower() in (".mp3", ".wav", ".ogg")] if d.is_dir() else []
     return random.choice(tracks) if tracks else None

@@ -316,7 +316,9 @@ def make_long(cfg: dict, log=print) -> dict:
     log(f"    Saved: {out} ({t / 60:.1f} min)")
     from .qc import check
     lf = cfg["long"]
-    problems = check(cfg, out, t, size=(lf.get("width", 3840), lf.get("height", 2160)))
+    # The dissolves between chapters overlap, so the film runs ~1 s per chapter shorter than the chapters added up:
+    # allow 3 % (a truncated film is minutes short, not seconds).
+    problems = check(cfg, out, t, size=(lf.get("width", 3840), lf.get("height", 2160)), tolerance=max(2.5, 0.03 * t))
     if problems:  # never upload a broken film; the command's second attempt makes it again
         raise RuntimeError("Quality check failed: " + "; ".join(problems))
     log("    [QC] passed")

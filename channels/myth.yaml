@@ -84,7 +84,7 @@ video:
   caption_size: 118
   caption_words: 2          # near word-by-word: fast, punchy
   caption_hot: "&H0040C8FF" # gold highlight (ASS &HAABBGGRR)
-  ambience: true            # procedural bed (no licensed music needed)
+  ambience: false           # NO background sound (drums/booms/whooshes): user wants voice only
   ambience_style: "epic"    # war drums that build to the twist, silence, boom on the reveal
   ambience_volume: 0.30
   min_seconds: 38
