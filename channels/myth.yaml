@@ -19,26 +19,32 @@ channel:
   # examined with reverence ("Was it right?"), as scholars and devotees have debated for centuries.
   formats:
     - name: "on_trial"
+      trial: true
       categories: [warrior]
       structure: "A warrior's most controversial act on trial. Line 1 states the charge like a court ('The charge: he abandoned his own brothers.'). Then the prosecution's strongest evidence from the epic, the defence's strongest evidence, and the twist evidence almost nobody knows. Last line hands the verdict to the viewer: guilty or not guilty?"
       title_style: "Karna Stands Accused: Traitor or the Truest Hero?"
     - name: "weapon_tribunal"
+      trial: true
       categories: [astra]
       structure: "The warrior who unleashed a celestial weapon is on trial for using it. Line 1: the charge and the weapon. Evidence: how they earned it, the rule they were given, the moment they broke or kept it, the damage. The defence's best argument, then the twist. Verdict to the viewer."
       title_style: "Ashwatthama Fired the Brahmastra at the Unborn. The Case Against Him"
     - name: "loophole_hearing"
+      trial: true
       categories: [curse_boon]
       structure: "A boon or curse defeated by a loophole: was it justice or cheating? Line 1: the exact words of the boon or curse. Prosecution: the loophole broke the spirit of the promise. Defence: it kept every word. The twist: who really set the trap. Verdict to the viewer: fair or foul?"
       title_style: "No Man, No Beast, No Weapon: Was Narasimha's Loophole Fair?"
     - name: "cosmic_court"
+      trial: true
       categories: [cosmic]
       structure: "A cosmic deal judged from the losing side. Line 1: what the losers say was taken from them. The case for the gods, the case for the other side, the detail in the text that changes everything. End by asking the viewer who was in the right, with reverence for the gods."
       title_style: "The Churning of the Ocean: Were the Asuras Cheated?"
     - name: "immortal_testimony"
+      trial: true
       categories: [immortal]
       structure: "An immortal said to still walk the earth gives testimony. Line 1: the claim that they are alive today and what they witnessed. Their deed or vow as evidence, what the texts say they do now, the eerie twist. For a revered immortal (Hanuman, Parashurama), examine the vow, never accuse. Verdict or question to the viewer."
       title_style: "Ashwatthama Has Walked for 5,000 Years. What Was His Crime?"
     - name: "cross_examination"
+      trial: true
       categories: [warrior, astra]
       structure: "Two legends accuse each other. Line 1: the moment the rules of war were broken. Each side's accusation and evidence from the epic, round by round. The twist that shows who broke the rules first. Verdict to the viewer: who was guilty?"
       title_style: "Arjuna vs Karna: Who Broke the Rules First?"

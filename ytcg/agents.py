@@ -91,6 +91,12 @@ LIVE_RULES = (" REAL-EVENT RULES: everything is real and dated, so use the exact
               " the real numbers are dramatic enough. Mention once, naturally, where the data comes from (NASA, JPL"
               " or NOAA). End with a specific question about this event, never a filler like 'Ready?'.")
 
+TRIAL_RULES = (" TRIAL RULES (45 seconds, viewers have never heard of these people): the accused plus AT MOST two"
+               " other named characters, each introduced in a few plain words the first time ('Krishna, the god"
+               " who was his cousin'). No extra names, kingdoms or back-story the viewer can't follow in one watch."
+               " One charge, one piece of evidence per side, one twist. Line 1 shows the act itself as a vivid image,"
+               " then the charge.")
+
 PLANNER_LIVE = """You plan today's Short for a YouTube channel: {concept}. Audience: {audience}.
 Every video is about a REAL event from NASA/JPL/NOAA data, so no other channel has made it. Pick ONE candidate
 and plan a 40-second Short about it in THIS FORMAT:
@@ -704,6 +710,8 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
         fmt = pick_format(cfg, recent_formats or [])
         if cfg["channel"].get("topic_source") == "live":
             fmt = {**fmt, "structure": fmt["structure"] + LIVE_RULES}
+        elif fmt.get("trial"):
+            fmt = {**fmt, "structure": fmt["structure"] + TRIAL_RULES}
         log(f"    [Format] {fmt['name']}")
         state = {"past_titles": past_titles, "fmt": fmt, "used_topics": used_topics or [], "blocked": blocked or {}}
         if fmt.get("series"):
