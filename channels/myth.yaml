@@ -81,7 +81,7 @@ video:
   font_file: "assets/fonts/Anton-Regular.ttf"
   font_name: "Anton"
   captions: true
-  caption_size: 118
+  caption_size: 62          # small; bottom of the frame (config.yaml caption_position)
   caption_words: 2          # near word-by-word: fast, punchy
   caption_hot: "&H0040C8FF" # gold highlight (ASS &HAABBGGRR)
   ambience: false           # NO background sound (drums/booms/whooshes): user wants voice only

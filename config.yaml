@@ -73,7 +73,7 @@ llm:
 
 agents:
   max_rewrites: 4          # editor <-> fact-checker fix rounds before giving up
-  max_topic_retries: 3     # planner retries when a topic repeats past videos
+  max_topic_retries: 6     # planner retries when a topic repeats past videos or a recent subject
   critic_min_avg: 7         # Critic agent: average of hook, clarity, wow, flow, ending must reach this
   critic_min_score: 6       # ...and no single score below this
   critic_rounds: 3          # rewrites the Critic may request before the topic is dropped
@@ -104,7 +104,9 @@ video:
   max_seconds: 58               # stay under 60 s for Shorts
   font_file: "assets/fonts/Anton-Regular.ttf"  # open source (SIL OFL)
   font_name: "Anton"            # family name inside font_file
-  caption_size: 132             # at 1080p; scaled automatically for 4K
+  caption_size: 62              # at 1080p (scaled for 4K): SMALL text, the picture stays visible
+  caption_position: "bottom"    # bottom | top: never in the middle of the frame
+  caption_margin: 400           # px above the bottom at 1080p: clears YouTube's title/channel overlay
   music_dir: ""                 # NO background music: the user wants voice only
   music_volume: 0.12
   ambience: false               # NO background sound bed (drone/whoosh/booms): user wants voice only

@@ -25,6 +25,7 @@ from langgraph.graph import END, StateGraph
 from . import prompts_hi, prompts_myth
 from .config import resolve
 from .llm import chat_json
+from .repeats import figures, prompt_note, repeats
 from .research import wikipedia
 
 
@@ -58,6 +59,7 @@ class State(TypedDict, total=False):
     critic_avg: float
     critic_best: float
     used_topics: list[str]  # topic-bank ids already made into videos
+    blocked: dict  # subjects/characters covered recently (ytcg/repeats.py): never repeated
     rejected_ids: list[str]
     series: dict  # {"part": 1|2} for two-part stories
     hindi: dict  # the Hindi Adapter's version of the approved English script
@@ -335,9 +337,12 @@ def load_topics(cfg: dict) -> list[dict]:
         return [t for t in (yaml.safe_load(f) or {}).get("topics", []) if t.get("id") and t.get("wiki")]
 
 
-def _candidates(topics: list[dict], used_ids: set[str], fmt: dict, k: int = 12) -> list[dict]:
-    """Unused topics, the format's favourite categories first (a countdown needs places, a case file needs a case)."""
-    fresh = [t for t in topics if t["id"] not in used_ids]
+def _candidates(topics: list[dict], used_ids: set[str], fmt: dict, k: int = 12,
+                banned_characters: set[str] | None = None) -> list[dict]:
+    """Unused topics, the format's favourite categories first (a countdown needs places, a case file needs a case).
+    A topic whose main character had a video recently is never offered (no Karna two days after Karna)."""
+    fresh = [t for t in topics if t["id"] not in used_ids
+             and not (figures(t) & (banned_characters or set()))]
     random.shuffle(fresh)
     liked = set(fmt.get("categories") or [])
     fresh.sort(key=lambda t: t.get("category") not in liked)
@@ -368,13 +373,16 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
     def planner(state: State) -> State:
         attempts = state.get("topic_attempts", 0) + 1
         past = state.get("past_titles", [])
+        blocked = state.get("blocked") or {}
         f = state["fmt"]
         common = dict(concept=ch["concept"], audience=ch["audience"], format_name=f["name"],
                       format_structure=f["structure"], format_title=f["title_style"],
                       past=("\n".join(f"- {t}" for t in past[-80:]) or "- (none)")
+                      + prompt_note(blocked)
                       + (f"\n\n{cfg['_insights']}" if cfg.get("_insights") else ""),
                       rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)")
-        cands = _candidates(topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f)
+        cands = _candidates(topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f,
+                            banned_characters=set(blocked.get("characters") or ()))
         if cands:
             listing = "\n".join(f"- id={t['id']} | {t['name']}" + (f" ({t['hindi']})" if t.get("hindi") else "")
                                 + f" | {t.get('category')} | {t.get('hook', '')}" for t in cands)
@@ -390,8 +398,10 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
             plan = chat_json(cfg, "Reply with JSON only.", template.format(**common),
                              temperature=1.0, role="planner")
         closest = max((_similar(plan.get("title", ""), t) for t in past), default=0.0)
-        novel = bool(plan.get("title")) and plan.get("wiki_queries") and closest < 0.6
-        log(f"    [Planner] {plan.get('title')}" + ("" if novel else "  (too similar, retrying)"))
+        dup = repeats(plan.get("title", ""), blocked)
+        novel = bool(plan.get("title")) and bool(plan.get("wiki_queries")) and closest < 0.6 and not dup
+        log(f"    [Planner] {plan.get('title')}" + ("" if novel else
+            f"  (repeats {', '.join(sorted(dup))}, retrying)" if dup else "  (too similar, retrying)"))
         rejected = state.get("rejected", []) + ([] if novel else [plan.get("title", "")])
         rejected_ids = state.get("rejected_ids", []) + ([] if novel else [plan.get("topic_id", "")])
         return {"plan": plan, "novel": novel, "topic_attempts": attempts, "rejected": rejected,
@@ -632,7 +642,7 @@ def pick_format(cfg: dict, recent_formats: list[str]) -> dict:
 
 def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print,
                  recent_formats: list[str] | None = None, used_topics: list[str] | None = None,
-                 pending: dict | None = None) -> dict:
+                 pending: dict | None = None, blocked: dict | None = None) -> dict:
     """Write one fact-checked, Critic-approved script.
 
     `pending` = the script of a part 1 whose part 2 isn't made yet: this run writes that part 2 from the same
@@ -650,13 +660,16 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
     else:
         fmt = pick_format(cfg, recent_formats or [])
         log(f"    [Format] {fmt['name']}")
-        state = {"past_titles": past_titles, "fmt": fmt, "used_topics": used_topics or []}
+        state = {"past_titles": past_titles, "fmt": fmt, "used_topics": used_topics or [], "blocked": blocked or {}}
         if fmt.get("series"):
             state["series"] = {"part": 1}
     final = graph.invoke(state, {"recursion_limit": 60})
     if not final.get("approved"):
         raise RuntimeError("Fact-checker did not approve the script:\n" + final.get("feedback", ""))
     script = final["script"]
+    dup = repeats(script.get("title", ""), blocked or {})
+    if dup and not pending:
+        raise RuntimeError(f"Repeated subject ({', '.join(sorted(dup))}): not making the same video again")
     plan = final["plan"]
     if final.get("hindi"):  # viewers get the Hindi; the fact-checked English stays alongside for reference
         hi = final["hindi"]

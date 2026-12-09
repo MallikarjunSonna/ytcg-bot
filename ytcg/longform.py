@@ -201,22 +201,32 @@ def _write_chapter(cfg, plan, facts, chapter, num, total, previous, log) -> list
 
 
 def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] = print,
-                      used_topics: list[str] | None = None) -> dict:
+                      used_topics: list[str] | None = None, blocked: dict | None = None) -> dict:
+    from .repeats import prompt_note, repeats
     lf, P = cfg["long"], _pack(cfg)
+    blocked = blocked or {}
     topics = load_topics(cfg)
     used = set(used_topics or [])
-    for _ in range(3):
-        cands = _candidates(topics, used, {"categories": ["warrior", "astra", "curse_boon"]}, k=15) if topics else []
+    for _ in range(5):
+        cands = _candidates(topics, used, {"categories": ["warrior", "astra", "curse_boon"]}, k=15,
+                            banned_characters=set(blocked.get("characters") or ())) if topics else []
         listing = "\n".join(f"- id={t['id']} | {t['name']} | {t.get('category', '')} | {t.get('hook', '')}"
                              for t in cands)
         plan = chat_json(cfg, "Reply with JSON only.", P["PLANNER"].format(
             concept=cfg["channel"]["concept"], audience=cfg["channel"]["audience"], candidates=listing,
-            past="\n".join(f"- {t}" for t in past_titles[-80:]) or "- (none)"), temperature=1.0, role="planner")
+            past=("\n".join(f"- {t}" for t in past_titles[-80:]) or "- (none)") + prompt_note(blocked)),
+            temperature=1.0, role="planner")
         picked = next((t for t in cands if t["id"] == plan.get("topic_id")), None)
         if picked:
             plan["topic_wiki"] = picked.get("wiki", [])
+        dup = repeats(plan.get("title", ""), blocked)
+        if dup:
+            log(f"    [Planner] {plan.get('title')}  (repeats {', '.join(sorted(dup))}, retrying)")
+            continue
         if plan.get("title") and max((_similar(plan["title"], t) for t in past_titles), default=0) < 0.6:
             break
+    else:
+        raise RuntimeError("No fresh topic for the long film: every idea repeated a recent subject")
     log(f"    [Planner] {plan['title']}")
     sources, facts = _research(cfg, plan, log)
     outline = chat_json(cfg, "Reply with JSON only.", P["OUTLINER"].format(
@@ -249,8 +259,10 @@ def make_long(cfg: dict, log=print) -> dict:
     lf = cfg["long"]
     history = load_history(cfg)
     log("1/5 Agents writing the long-form script...")
+    from .repeats import avoid
     script = write_long_script(cfg, [h["title"] for h in history], log,
-                               used_topics=[(h.get("script") or {}).get("topic_id") for h in history])
+                               used_topics=[(h.get("script") or {}).get("topic_id") for h in history],
+                               blocked=avoid(cfg, history, load_topics(cfg)))
     words = sum(len(s["text"].split()) for c in script["chapters"] for s in c["scenes"])
     log(f"    Title: {script['title']} ({len(script['chapters'])} chapters, {words} words)")
 

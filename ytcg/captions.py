@@ -40,7 +40,10 @@ def write_ass(cfg: dict, scenes: list[dict], durations: list[float], out_path,
     """`speech` = seconds of actual voice per line (without the pause after it), so captions keep time."""
     v = cfg["video"]
     k = v["width"] / 1080  # caption_size, outline and margins are specified for 1080p; scale for 4K
-    size, outline, shadow, margin = round(v["caption_size"] * k), round(7 * k), round(3 * k), round(80 * k)
+    size, outline, shadow, margin = round(v["caption_size"] * k), round(4 * k), round(2 * k), round(80 * k)
+    # Small, out of the way: bottom (just above YouTube's title/channel overlay) or top; never across the middle.
+    align = {"bottom": 2, "top": 8}.get(v.get("caption_position", "bottom"), 2)
+    lift = round(v.get("caption_margin", 400) * k)
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {v['width']}
@@ -49,8 +52,8 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{v['font_name']},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
-Style: Hot,{v['font_name']},{size},{v.get('caption_hot', '&H0000E5FF')},&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},5,{margin},{margin},0,1
+Style: Cap,{v['font_name']},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},{align},{margin},{margin},{lift},1
+Style: Hot,{v['font_name']},{size},{v.get('caption_hot', '&H0000E5FF')},&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},{align},{margin},{margin},{lift},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

@@ -41,8 +41,11 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
         shorts = [h for h in history if h.get("kind", "short") == "short"]
         recent = [(h.get("script") or {}).get("format") for h in shorts]
         used = [(h.get("script") or {}).get("topic_id") for h in history]
+        from .agents import load_topics
+        from .repeats import avoid
+        blocked = avoid(cfg, history, load_topics(cfg))
         script = write_script(cfg, [h["title"] for h in history], log, recent_formats=[f for f in recent if f],
-                              used_topics=[t for t in used if t], pending=pending_part2(shorts))
+                              used_topics=[t for t in used if t], pending=pending_part2(shorts), blocked=blocked)
     log(f"    Title: {script['title']}")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
