@@ -85,6 +85,37 @@ Rejected ideas (too similar to past videos):
 Return JSON: {{"topic": "short topic name", "title": "max 70 char curiosity title, no hashtags",
 "angle": "one sentence on the hook and payoff", "wiki_queries": ["2 or 3 Wikipedia article searches that contain the facts needed"]}}"""
 
+LIVE_RULES = (" REAL-EVENT RULES: everything is real and dated, so use the exact date; never say 'right now',"
+              " 'tonight' or 'look up' and never suggest the viewer can see it unless the facts say it is visible to"
+              " the naked eye. Plain units (miles, mph, 'closer than the Moon'), no jargon. No doom or fear-mongering:"
+              " the real numbers are dramatic enough. Mention once, naturally, where the data comes from (NASA, JPL"
+              " or NOAA). End with a specific question about this event, never a filler like 'Ready?'.")
+
+PLANNER_LIVE = """You plan today's Short for a YouTube channel: {concept}. Audience: {audience}.
+Every video is about a REAL event from NASA/JPL/NOAA data, so no other channel has made it. Pick ONE candidate
+and plan a 40-second Short about it in THIS FORMAT:
+  Format: {format_name} - {format_structure}
+  Title style example (match the style, not the topic): "{format_title}"
+
+Real events available now (id | name | kind | key numbers):
+{candidates}
+
+Choose the event with the strongest real-world hook for a curious 14-year-old: closest, biggest, fastest, most
+extreme, or something they can see themselves. Prefer the format's kind of event. The title must be TRUE to the
+data (no exaggeration, no "could destroy Earth" unless the data says so), specific (a date, a number) and make
+people click. Use dates ("on Dec 10"), never "tonight" or "right now" (the video goes out hours later).
+Title in plain words: miles, mph, "closer than the Moon", "the size of a house" (only if the numbers support it);
+never jargon like "lunar distances", "AU", "kt", "Kp" or catalogue codes in parentheses.
+It must be different from every past video and rejected idea below, in topic AND wording.
+
+Past videos:
+{past}
+Rejected ideas:
+{rejected}
+
+Return JSON: {{"topic_id": "id from the list", "topic": "short topic name", "title": "max 70 char title, no hashtags",
+"angle": "one sentence on the hook and payoff"}}"""
+
 RESEARCHER = """You are a research assistant. Topic: {topic}. Angle: {angle}.
 From the SOURCE TEXTS below only, extract 10 to 14 short, concrete, surprising facts useful for this Short.
 Copy numbers exactly as written. Do not add anything that is not in the texts.
@@ -328,8 +359,17 @@ def _normalize_scenes(script: dict, cfg: dict | None = None) -> dict:
     return script
 
 
+_LIVE = None  # live seeds are fetched once per run
+
+
 def load_topics(cfg: dict) -> list[dict]:
     """The channel's curated topic bank (`channel.topic_bank`), each with verified Wikipedia sources."""
+    if cfg["channel"].get("topic_source") == "live":  # real events from NASA/JPL/NOAA (ytcg/skynews.py)
+        global _LIVE
+        if _LIVE is None:
+            from .skynews import seeds
+            _LIVE = seeds()
+        return _LIVE
     path = cfg["channel"].get("topic_bank")
     if not path or not resolve(path).exists():
         return []
@@ -386,10 +426,13 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         if cands:
             listing = "\n".join(f"- id={t['id']} | {t['name']}" + (f" ({t['hindi']})" if t.get("hindi") else "")
                                 + f" | {t.get('category')} | {t.get('hook', '')}" for t in cands)
-            plan = chat_json(cfg, "Reply with JSON only.", P.PLANNER.format(candidates=listing, **common),
+            template = PLANNER_LIVE if ch.get("topic_source") == "live" else P.PLANNER
+            plan = chat_json(cfg, "Reply with JSON only.", template.format(candidates=listing, **common),
                              temperature=0.9, role="planner")
             topic = next((t for t in cands if t["id"] == plan.get("topic_id")), None) or cands[0]
             plan["topic_id"], plan["wiki_queries"] = topic["id"], topic["wiki"]
+            if topic.get("source", {}).get("text"):
+                plan["seed"] = topic["source"]  # the real event's data: the first source the facts come from
             plan["keyword"] = topic["name"]  # English name for the "| Bhangarh Fort" title suffix (search)
             plan["hindi_name"] = topic.get("hindi", "")
             plan.setdefault("topic", topic["name"])
@@ -409,7 +452,7 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
 
     def researcher(state: State) -> State:
         plan = state["plan"]
-        sources = []
+        sources = [dict(plan["seed"])] if plan.get("seed") else []
         for q in plan["wiki_queries"][:3]:
             try:
                 page = wikipedia(q, max_chars=cfg.get("research", {}).get("max_chars", 3500))
@@ -659,6 +702,8 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
                  "sources": pending.get("sources", []), "series": {"part": 2}}
     else:
         fmt = pick_format(cfg, recent_formats or [])
+        if cfg["channel"].get("topic_source") == "live":
+            fmt = {**fmt, "structure": fmt["structure"] + LIVE_RULES}
         log(f"    [Format] {fmt['name']}")
         state = {"past_titles": past_titles, "fmt": fmt, "used_topics": used_topics or [], "blocked": blocked or {}}
         if fmt.get("series"):

@@ -59,6 +59,9 @@ def figures(topic: dict) -> set[str]:
 def avoid(cfg: dict, history: list[dict], topics: list[dict]) -> dict:
     """What the next video may not be about: {'subjects': set, 'characters': set}."""
     rep = cfg.get("repeats") or {}
+    if cfg["channel"].get("topic_source") == "live":
+        # Real events: each event id is used once (used_topics) and the kind of event rotates with the formats.
+        return {"subjects": set(), "characters": set()}
     subjects, characters = set(), set()
     if not topics:  # free-topic (space) channel: block subjects
         for h in _recent(history, int(rep.get("subject_days", 10))):

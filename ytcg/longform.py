@@ -205,7 +205,7 @@ def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], No
     from .repeats import prompt_note, repeats
     lf, P = cfg["long"], _pack(cfg)
     blocked = blocked or {}
-    topics = load_topics(cfg)
+    topics = [] if cfg["channel"].get("topic_source") == "live" else load_topics(cfg)
     used = set(used_topics or [])
     for _ in range(5):
         cands = _candidates(topics, used, {"categories": ["warrior", "astra", "curse_boon"]}, k=15,
@@ -255,14 +255,21 @@ def write_long_script(cfg: dict, past_titles: list[str], log: Callable[[str], No
     }
 
 
+def _long_avoid(cfg: dict, history: list[dict]) -> dict:
+    """Subjects/characters a long film may not repeat. A live-news channel's films still avoid recent subjects."""
+    from .repeats import avoid
+    if cfg["channel"].get("topic_source") == "live":
+        return avoid({**cfg, "channel": {**cfg["channel"], "topic_source": None}}, history, [])
+    return avoid(cfg, history, load_topics(cfg))
+
+
 def make_long(cfg: dict, log=print) -> dict:
     lf = cfg["long"]
     history = load_history(cfg)
     log("1/5 Agents writing the long-form script...")
-    from .repeats import avoid
     script = write_long_script(cfg, [h["title"] for h in history], log,
                                used_topics=[(h.get("script") or {}).get("topic_id") for h in history],
-                               blocked=avoid(cfg, history, load_topics(cfg)))
+                               blocked=_long_avoid(cfg, history))
     words = sum(len(s["text"].split()) for c in script["chapters"] for s in c["scenes"])
     log(f"    Title: {script['title']} ({len(script['chapters'])} chapters, {words} words)")
 

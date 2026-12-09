@@ -3,41 +3,45 @@
 channel:
   name: "Astra Chronicles"
   youtube_id: "UCs1uU23z_JzsiPCWwHNUp1Q"   # public stats feed for learning (ytcg/learn.py)
-  concept: "Cinematic Indian mythology and untold epic lore: tragic warriors, celestial weapons, curses and loopholes, cosmic battles and the immortals"
+  concept: "Myth on Trial: the most controversial acts of Indian mythology put on trial, argued from the epics, verdict by the viewer"
   audience: "Global anime/fantasy fans and the Indian diaspora (US, UK, Canada, India), English-speaking, 16-40, who love high-stakes lore and have often never heard these stories"
-  shorts_per_day: 2
+  shorts_per_day: 1          # one excellent Short a day
   topic_bank: "channels/myth_topics.yaml"
+  topic_source: "bank"      # curated topic bank (config.yaml's "live" real-event feeds are Cosmos only)
   fallback_search: "ancient battlefield at dusk"
   country: "IN"
   banner: "assets/branding/myth/banner.jpg"        # set by `python -m ytcg --channel myth channel`
   watermark: "assets/branding/myth/watermark.png"  # profile.png must be uploaded in Studio (no API)
   thumb_logo: "assets/branding/myth/watermark.png" # round portrait badge on long-video thumbnails
-  # The 5 content pillars are the formats (least-recently-used rotation), each tied to its topic categories.
+  # MYTH ON TRIAL: every Short puts one famous act from the epics on trial and hands the verdict to the viewer.
+  # Prosecution and defence argue ONLY from what the texts say; the twist is the evidence most people never heard.
+  # Revered figures (Rama, Sita, Krishna, Shiva, Hanuman, Vishnu, Durga...) are never "accused": their DECISION is
+  # examined with reverence ("Was it right?"), as scholars and devotees have debated for centuries.
   formats:
-    - name: "warrior_arc"
+    - name: "on_trial"
       categories: [warrior]
-      structure: "Untold warrior backstory. Cold open at the most dramatic moment of their life, then rewind: who they were, the injustice or vow that shaped them, the turning point, and the tragic or heroic twist at the end."
-      title_style: "Karna: The Greatest Archer Who Was Cursed to Forget"
-    - name: "astra_breakdown"
+      structure: "A warrior's most controversial act on trial. Line 1 states the charge like a court ('The charge: he abandoned his own brothers.'). Then the prosecution's strongest evidence from the epic, the defence's strongest evidence, and the twist evidence almost nobody knows. Last line hands the verdict to the viewer: guilty or not guilty?"
+      title_style: "Karna Stands Accused: Traitor or the Truest Hero?"
+    - name: "weapon_tribunal"
       categories: [astra]
-      structure: "A celestial weapon (astra) as the main character. Open on the moment it is unleashed, then: who could wield it and how they earned it, its rules and conditions, its most famous use, and the catch that makes it terrifying."
-      title_style: "The Brahmastra: The Weapon Even the Gods Feared to Use"
-    - name: "loophole"
+      structure: "The warrior who unleashed a celestial weapon is on trial for using it. Line 1: the charge and the weapon. Evidence: how they earned it, the rule they were given, the moment they broke or kept it, the damage. The defence's best argument, then the twist. Verdict to the viewer."
+      title_style: "Ashwatthama Fired the Brahmastra at the Unborn. The Case Against Him"
+    - name: "loophole_hearing"
       categories: [curse_boon]
-      structure: "A curse or boon that seemed unbeatable. State the exact wording of the boon/curse, show the terror it caused, then reveal step by step the clever loophole that defeated it, word for word."
-      title_style: "He Couldn't Be Killed by Man or Beast. So the Gods Found a Loophole"
-    - name: "cosmic_event"
+      structure: "A boon or curse defeated by a loophole: was it justice or cheating? Line 1: the exact words of the boon or curse. Prosecution: the loophole broke the spirit of the promise. Defence: it kept every word. The twist: who really set the trap. Verdict to the viewer: fair or foul?"
+      title_style: "No Man, No Beast, No Weapon: Was Narasimha's Loophole Fair?"
+    - name: "cosmic_court"
       categories: [cosmic]
-      structure: "A cosmic battle or origin at universe scale. Open on the stakes for all of creation, then the sides, the turning point, and the consequence that still shapes the myths today."
-      title_style: "When Gods and Demons Churned the Ocean for Immortality"
-    - name: "immortal"
+      structure: "A cosmic deal judged from the losing side. Line 1: what the losers say was taken from them. The case for the gods, the case for the other side, the detail in the text that changes everything. End by asking the viewer who was in the right, with reverence for the gods."
+      title_style: "The Churning of the Ocean: Were the Asuras Cheated?"
+    - name: "immortal_testimony"
       categories: [immortal]
-      structure: "A Chiranjeevi (an immortal said to still walk the earth). Open on the claim that they are alive today, then why: the boon or curse, the moment it happened, what the legends say they do now or will do at the end of this age, and end on the eerie question."
-      title_style: "Ashwatthama: Cursed to Walk the Earth for 3,000 Years"
-    - name: "versus"
+      structure: "An immortal said to still walk the earth gives testimony. Line 1: the claim that they are alive today and what they witnessed. Their deed or vow as evidence, what the texts say they do now, the eerie twist. For a revered immortal (Hanuman, Parashurama), examine the vow, never accuse. Verdict or question to the viewer."
+      title_style: "Ashwatthama Has Walked for 5,000 Years. What Was His Crime?"
+    - name: "cross_examination"
       categories: [warrior, astra]
-      structure: "Two legendary warriors or weapons head-to-head over 3 rounds (skill, weapons, boons), using only what the epics say. Build suspense; the answer is surprising and explained by the lore."
-      title_style: "Arjuna vs Karna: Who Was the Better Archer?"
+      structure: "Two legends accuse each other. Line 1: the moment the rules of war were broken. Each side's accusation and evidence from the epic, round by round. The twist that shows who broke the rules first. Verdict to the viewer: who was guilty?"
+      title_style: "Arjuna vs Karna: Who Broke the Rules First?"
   playlist:
     title: "Astra Chronicles | Indian Mythology Shorts"
     description: "Untold Indian mythology in under 60 seconds: tragic warriors, celestial weapons, curses, loopholes, cosmic battles and the immortals."
@@ -54,7 +58,7 @@ script:
   prompts: "myth"           # ytcg/prompts_myth.py writers' room
   units: "metric"           # no US unit conversion in lore
   scenes: [6, 9]
-  words: [115, 145]         # ~45-58 s at the narrator's pace
+  words: [105, 145]         # ~42-58 s at the narrator's pace (trials argue tight)
   word_slack: [6, 10]
   banned_openers: "^\\W*(imagine|picture this|have you ever|ever wondered|did you know|what if|in a world|let'?s|today|long ago|once upon a time|in ancient india|legend has it|meet\\b)"
 
@@ -130,7 +134,7 @@ upload:
   category_id: "24"                          # Entertainment
   contains_synthetic_media: true             # AI-generated images: disclose (YouTube policy)
   schedule_timezone: "America/New_York"
-  publish_times: ["11:00", "19:30"]          # US late morning + evening (diaspora + global fans)
+  publish_times: ["11:00"]                   # US late morning (one Short a day)
   hashtags: "#mythology #mahabharata #indianmythology #shorts"
   extra_tags: ["indian mythology", "hindu mythology", "mythology", "lore", "shorts"]
   sources_label: "Sources"

@@ -12,7 +12,7 @@ on:
     inputs:
       count:
         description: "Number of Shorts to make"
-        default: "2"
+        default: "1"
       preview:
         description: "Preview: make 1 Short, no YouTube upload (download it from the run's artifacts)"
         type: boolean
@@ -110,7 +110,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # backup footage if the image allowance runs out
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PYTHONIOENCODING: utf-8
-        run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '2', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}
+        run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '1', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
         if: always() && steps.gate.outputs.ready == 'true' && inputs.preview != true

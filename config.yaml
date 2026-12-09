@@ -1,38 +1,39 @@
 # YTCG — automated YouTube Shorts pipeline
 channel:
   youtube_id: "UCy78ZAU9NWlruVWmLIZbsFw"   # public stats feed for learning (ytcg/learn.py)
-  concept: "Science & Space What-Ifs and mind-blowing facts"
+  concept: "Real space events, told the day they happen: asteroids passing Earth, explosions in the sky, solar storms, real alien worlds, launches and sky shows you can watch"
   audience: "US first, India second, English-speaking global"
-  shorts_per_day: 2
+  shorts_per_day: 1            # one excellent Short a day beats two average ones
+  topic_source: "live"         # ytcg/skynews.py real-event feeds instead of a free-topic planner
   name: "What If Cosmos"        # rename in Studio > Customization (the API can't)
   banner: "assets/branding/banner.jpg"   # profile photo (assets/branding/profile.png) is Studio-only too
-  # Format engine: every Short uses a different storytelling format (least-recently-used rotation),
-  # so the channel keeps one brand but no two videos feel like the same script.
+  # REAL SKY: every Short is about a real event from NASA/JPL/NOAA data (ytcg/skynews.py), never a recycled
+  # space fact. One format per kind of event; least-recently-used rotation keeps the kinds alternating.
   formats:
-    - name: "what_if"
-      structure: "A bold 'What if...' scenario. Hook = the impossible moment itself. Escalate consequence by consequence; end on a twist."
-      title_style: "What If the Moon Fell Into the Ocean?"
-    - name: "countdown"
-      structure: "Ranked countdown of exactly 3 items (#3, #2, #1), each more shocking; #1 is the jaw-dropper. Hook teases #1 without revealing it."
-      title_style: "3 Places in Space That Would Kill You Instantly"
-    - name: "second_by_second"
-      structure: "A timeline: what happens in the first second, then minute, hour, day, year... Each scene jumps further in time and raises the stakes."
-      title_style: "What Happens the First Hour After Earth Stops Spinning"
-    - name: "pov"
-      structure: "Immersive POV: 'You are standing on...'. Second person, present tense, sensory details (what you see, hear, feel). The surprise is what you would experience."
-      title_style: "POV: You Wake Up on Titan"
-    - name: "myth_buster"
-      structure: "Start with something almost everyone believes, then reveal the real science step by step. Hook: 'Everything you know about X is wrong.'"
-      title_style: "The Sun Isn't Actually Yellow"
-    - name: "scale_shock"
-      structure: "Make an enormous size, distance or time feel real through vivid everyday comparisons (only with numbers from the facts). Each scene zooms out further."
-      title_style: "How Big Is a Black Hole, Really?"
-    - name: "mystery"
-      structure: "An unexplained or surprising space mystery told like a detective story: the strange clue, the suspects (theories), what scientists found, the open question."
-      title_style: "Something Is Pulling the Milky Way, and No One Knows What"
-    - name: "versus"
-      structure: "Head-to-head: X vs Y over 3 rounds (size, power, danger...). Build suspense; the winner is surprising."
-      title_style: "Jupiter vs the Sun: Which Would Win?"
+    - name: "close_call"
+      categories: [asteroid]
+      structure: "A REAL asteroid passing Earth (exact date, distance, size and speed from the facts). Open on the asteroid itself mid-flight. Make the distance felt against the Moon's distance, say what an object that size does if it hits (only from the facts), and why this one is no danger. End: when the next one comes, and a question."
+      title_style: "A Bus-Sized Asteroid Slips Inside the Moon's Orbit on Dec 10"
+    - name: "sky_explosion"
+      categories: [fireball]
+      structure: "A REAL fireball that exploded in the sky, told as a case file: where and when, how high, how fast, its energy compared with the Hiroshima bomb, and why almost nobody saw it. End on how often this happens."
+      title_style: "Something Exploded 17 Miles Above the Pacific in October"
+    - name: "sun_report"
+      categories: [solar]
+      structure: "A REAL solar flare or geomagnetic storm, this week. Open on the moment it erupted. Explain the flare scale (each letter 10x stronger), what it does to radios, satellites and auroras, and what to look for."
+      title_style: "The Sun Just Fired an M-Class Flare. Here's What It Hit"
+    - name: "alien_world"
+      categories: [exoplanet]
+      structure: "A REAL exoplanet as a travel report: second person, present tense, standing on it. Its size, temperature and year length from the facts, felt through the senses. End on how we know it exists and a question."
+      title_style: "A Year on This Planet Lasts 19 Hours"
+    - name: "launch_watch"
+      categories: [launch]
+      structure: "A REAL upcoming launch: exact date and site, what the rocket carries and why it matters, the riskiest moment of the flight. Only what the facts say; launch dates can slip, so say 'scheduled'."
+      title_style: "SpaceX Launches a Secret Spy Satellite on Dec 10"
+    - name: "look_up"
+      categories: [sky]
+      structure: "A REAL sky event the viewer can see themselves (meteor shower). Exact peak date, how many per hour, where meteors come from, and how to watch: when, where to look, no telescope needed."
+      title_style: "Up to 150 Meteors an Hour This Sunday Night"
   playlist:
     title: "What If? Space Shorts"
     description: "Every What If Cosmos Short in one place: the wildest space and science what-ifs, under 60 seconds each."
@@ -74,7 +75,7 @@ llm:
 agents:
   max_rewrites: 4          # editor <-> fact-checker fix rounds before giving up
   max_topic_retries: 6     # planner retries when a topic repeats past videos or a recent subject
-  critic_min_avg: 7         # Critic agent: average of hook, clarity, wow, flow, ending must reach this
+  critic_min_avg: 7.5       # Critic agent: average of hook, clarity, wow, flow, ending must reach this
   critic_min_score: 6       # ...and no single score below this
   critic_rounds: 3          # rewrites the Critic may request before the topic is dropped
 
@@ -180,7 +181,7 @@ upload:
   credit: "Footage: Pixabay (Pixabay Content License). Narration: AI voice."
   # Publish slots in US Eastern time (prime Shorts viewing). Scheduled uploads go live automatically.
   schedule_timezone: "America/New_York"
-  publish_times: ["12:00", "19:00"]
+  publish_times: ["12:00"]
   delete_after_upload: true     # remove the local video folder once it's on YouTube (saves disk)
 
 # Records (history, scripts, logs) go to PostgreSQL when DATABASE_URL is set in .env;
