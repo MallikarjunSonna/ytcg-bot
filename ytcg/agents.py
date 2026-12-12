@@ -656,8 +656,19 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         if s["approved"]:
             return reviewer if s.get("story_done") else "story"
         if s["rewrites"] >= ag["max_rewrites"]:
-            return END
+            # A polish broke a script the Fact-Checker had already approved: ship that one instead of failing.
+            return "revert" if s.get("pre_story") else END
         return "writer" if s.get("structural") else "editor"
+
+    def revert(state: State) -> State:
+        """Fall back to the last fact-checked script when the Story Editor/Critic polish can't be re-approved."""
+        log("    [Fact-Checker] polish not re-approved in time; using the last approved script")
+        return {"script": state["pre_story"], "approved": True, "story_done": True, "feedback": "",
+                # the Critic still reviews it once (and the Hindi Adapter runs), but can't send it back again
+                "critic_rounds": max(state.get("critic_rounds", 0), ag.get("critic_rounds", 2))}
+
+    g.add_node("revert", revert)
+    g.add_edge("revert", reviewer)
 
     g.add_conditional_edges("checker", after_check)
     g.add_node("critic", critic)
