@@ -34,6 +34,28 @@ channel:
       categories: [sky]
       structure: "A REAL sky event the viewer can see themselves (meteor shower). Exact peak date, how many per hour, where meteors come from, and how to watch: when, where to look, no telescope needed."
       title_style: "Up to 150 Meteors an Hour This Sunday Night"
+    # PROVEN FORMATS (2026-12-19): before the real-events switch these averaged 150-500 views; the real-event
+    # formats average under 60. They come back with fresh topics; learn.py weights decide how often each runs.
+    - name: "scale_shock"
+      evergreen: true
+      concept: "Mind-blowing space science made physical: real NASA numbers turned into everyday comparisons you can feel"
+      structure: "Make an enormous size, distance or time feel real through vivid everyday comparisons (only with numbers from the facts). Each scene zooms out further. Pick a subject a 14-year-old already knows."
+      title_style: "Sun as a Basketball: How Many Earths Fit Inside?"
+    - name: "countdown"
+      evergreen: true
+      concept: "Mind-blowing space science made physical: real NASA numbers turned into everyday comparisons you can feel"
+      structure: "Ranked countdown of exactly 3 items (#3, #2, #1), each more shocking; #1 is the jaw-dropper. Hook teases #1 without revealing it."
+      title_style: "3 Objects Heavier Than the Entire Solar System"
+    - name: "myth_buster"
+      evergreen: true
+      concept: "Mind-blowing space science made physical: real NASA numbers turned into everyday comparisons you can feel"
+      structure: "Start with something almost everyone believes about space, then reveal the real science step by step with numbers from the facts. Never open with 'Everything you know is wrong'."
+      title_style: "Black Holes Aren't Vacuum Cleaners"
+    - name: "what_if"
+      evergreen: true
+      concept: "Mind-blowing space science made physical: real NASA numbers turned into everyday comparisons you can feel"
+      structure: "A bold space scenario grounded in real physics. Hook = the impossible moment itself, shown, not 'imagine'. Escalate consequence by consequence with numbers from the facts; end on a twist."
+      title_style: "What Happens When a Black Hole Wanders Into Our Solar System?"
   playlist:
     title: "What If? Space Shorts"
     description: "Every What If Cosmos Short in one place: the wildest space and science what-ifs, under 60 seconds each."

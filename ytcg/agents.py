@@ -421,14 +421,16 @@ def build_graph(cfg: dict, log: Callable[[str], None]):
         past = state.get("past_titles", [])
         blocked = state.get("blocked") or {}
         f = state["fmt"]
-        common = dict(concept=ch["concept"], audience=ch["audience"], format_name=f["name"],
+        common = dict(concept=f.get("concept") or ch["concept"], audience=ch["audience"], format_name=f["name"],
                       format_structure=f["structure"], format_title=f["title_style"],
                       past=("\n".join(f"- {t}" for t in past[-80:]) or "- (none)")
                       + prompt_note(blocked)
                       + (f"\n\n{cfg['_insights']}" if cfg.get("_insights") else ""),
                       rejected="\n".join(f"- {t}" for t in state.get("rejected", [])) or "- (none)")
-        cands = _candidates(topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f,
-                            banned_characters=set(blocked.get("characters") or ()))
+        # an "evergreen" format on a live-events channel plans freely (proven science formats, no event feed)
+        cands = [] if (f.get("evergreen") and ch.get("topic_source") == "live") else _candidates(
+            topics, set(state.get("used_topics", [])) | set(state.get("rejected_ids", [])), f,
+            banned_characters=set(blocked.get("characters") or ()))
         if cands:
             listing = "\n".join(f"- id={t['id']} | {t['name']}" + (f" ({t['hindi']})" if t.get("hindi") else "")
                                 + f" | {t.get('category')} | {t.get('hook', '')}" for t in cands)
@@ -719,7 +721,7 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
                  "sources": pending.get("sources", []), "series": {"part": 2}}
     else:
         fmt = pick_format(cfg, recent_formats or [])
-        if cfg["channel"].get("topic_source") == "live":
+        if cfg["channel"].get("topic_source") == "live" and not fmt.get("evergreen"):
             fmt = {**fmt, "structure": fmt["structure"] + LIVE_RULES}
         elif fmt.get("trial"):
             fmt = {**fmt, "structure": fmt["structure"] + TRIAL_RULES}

@@ -10,7 +10,7 @@ from .config import resolve
 from .render import render
 from .store import load_history as _load_history, save_history as _save_history
 from .agents import write_script
-from .visuals import pick_visual, shot_fades, split_shots, stock_shots
+from .visuals import pick_visual, relight_shots, shot_fades, split_shots, stock_shots
 from .voice import narrate
 
 
@@ -87,6 +87,7 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
     if story.get("enabled"):  # storytelling pace: each line cut into 1-3 shots
         shots = split_shots(durations, float(story.get("shot_seconds", 2.4)), int(story.get("max_shots", 3)))
     images = None
+    from_stock = False
     if vis_cfg.get("source") == "ai" and not cfg.get("_ai_images_out"):
         log("3/5 Drawing and animating keyframes...")
         from .imagegen import QuotaExhausted
@@ -101,6 +102,7 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
     if images is None:
         log("3/5 Fetching visuals...")
         images = stock_shots(cfg, script, shots, work, used) if shots else []
+        from_stock = True
         for i, (scene, dur) in enumerate([] if shots else zip(script["scenes"], durations)):
             images.append(pick_visual(scene.get("search") or script["title"], work, i, used, dur,
                                       v["width"], v["height"], title=script.get("visual_title", script["title"]),
@@ -114,15 +116,27 @@ def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
         ass = work / "captions.ass"
         write_ass(cfg, script["scenes"], durations, ass, speech=getattr(narrate, "speech", None),
                   names=[c["name"] for c in cast])
-    if shots:  # storytelling: cut on every shot, dissolve between lines, sound bed follows the lines
-        fade = float(story.get("scene_fade", cfg["video"].get("crossfade", 0.4)))
-        video = render(cfg, work, images, [s["seconds"] for s in shots], voice_wav, ass, work / "short.mp4",
-                       fades=shot_fades(shots, fade), bed_durations=durations)
-    else:
-        video = render(cfg, work, images, durations, voice_wav, ass, work / "short.mp4")
+    def _render():
+        if shots:  # storytelling: cut on every shot, dissolve between lines, sound bed follows the lines
+            fade = float(story.get("scene_fade", cfg["video"].get("crossfade", 0.4)))
+            return render(cfg, work, images, [s["seconds"] for s in shots], voice_wav, ass, work / "short.mp4",
+                          fades=shot_fades(shots, fade), bed_durations=durations)
+        return render(cfg, work, images, durations, voice_wav, ass, work / "short.mp4")
+
+    video = _render()
     log(f"    Saved: {video}")
     from .qc import check
     problems = check(cfg, video, sum(durations))
+    stock = bool(shots) and from_stock and len(images) == len(shots)
+    for _ in range(2 if stock else 0):  # dark footage: swap the dark shots for bright ones and render again
+        if not any("black picture" in p for p in problems):
+            break
+        log(f"    [QC] {'; '.join(problems)} -> repairing")
+        if not relight_shots(cfg, images, shots, work, used, log):
+            break
+        fresh_ids = sorted(used - past_ids)
+        video = _render()
+        problems = check(cfg, video, sum(durations))
     if problems:  # never upload a broken file: the run remakes it (new topic) or a later run fills the slot
         raise RuntimeError("Quality check failed: " + "; ".join(problems))
     log("    [QC] passed: length, 4K picture, sound, no black or frozen stretches")

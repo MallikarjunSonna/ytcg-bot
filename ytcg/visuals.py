@@ -51,6 +51,11 @@ def shot_fades(shots: list[dict], scene_fade: float, cut: float = 0.04) -> list[
             for i, s in enumerate(shots)]
 
 
+# Bright, always-available footage: replaces a clip that would read as a black screen (deep-space starfields).
+BRIGHT_FOOTAGE = ["earth from space", "sun surface", "colorful nebula", "aurora borealis", "earth clouds orbit",
+                  "rocket launch", "moon surface", "planet earth"]
+
+
 def stock_shots(cfg: dict, script: dict, shots: list[dict], work: Path, used: set[str]) -> list[Path]:
     """Real footage for every shot: each cut inside a line gets a different clip of the same subject."""
     v, vis = cfg["video"], cfg.get("visuals") or {}
@@ -61,12 +66,73 @@ def stock_shots(cfg: dict, script: dict, shots: list[dict], work: Path, used: se
     for i, s in enumerate(shots):
         query = moods[i % len(moods)] if moods else script["scenes"][s["scene"]].get("search") or script["title"]
         title = moods[(i + 3) % len(moods)] if moods else script.get("visual_title", script["title"])
-        for _ in range(4):  # a nearly black clip is a swipe: skip it (its id stays used) and take the next one
-            clip = pick_visual(query, work, i, used, s["seconds"] + 0.5, v["width"], v["height"], title=title, cfg=cfg)
-            if _brightness(clip) >= float(vis.get("min_brightness", 22)):
-                break
-        clips.append(clip)
+        clips.append(_lit_clip(cfg, work, i, used, s["seconds"] + 0.5, query, title))
     return clips
+
+
+def _lit_clip(cfg: dict, work: Path, idx: int, used: set[str], seconds: float, query: str, title: str,
+              tries: int = 4) -> Path:
+    """A clip for one shot that will NOT read as black screen in the final QC: up to `tries` matches for the
+    scene, then bright fallback footage (each verified the same way the QC checks the finished video)."""
+    v, vis = cfg["video"], cfg.get("visuals") or {}
+    clip = None
+    for _ in range(tries):  # a nearly black clip is a swipe: skip it (its id stays used) and take the next one
+        try:
+            clip = pick_visual(query, work, idx, used, seconds, v["width"], v["height"], title=title, cfg=cfg)
+        except RuntimeError:
+            break
+        if is_lit(clip, seconds, vis):
+            return clip
+    bright = list(vis.get("bright_footage") or vis.get("fallback_queries") or BRIGHT_FOOTAGE)
+    random.shuffle(bright)
+    bcfg = {**cfg, "visuals": {**vis, "generic_footage": bright}}
+    for q in bright:
+        try:
+            alt = pick_visual(q, work, idx, used, seconds, v["width"], v["height"], title=q, cfg=bcfg)
+        except RuntimeError:
+            continue
+        clip = alt
+        if is_lit(clip, seconds, vis):
+            return clip
+    if clip is None:
+        raise RuntimeError(f"No stock video found for scene '{query}'")
+    return clip
+
+
+def is_lit(clip: Path, seconds: float, vis: dict | None = None) -> bool:
+    """True when the part of the clip we use is bright enough and has no black-screen stretch."""
+    vis = vis or {}
+    return (_brightness(clip) >= float(vis.get("min_brightness", 22))
+            and black_share(clip, seconds) <= float(vis.get("max_black_share", 0.1)))
+
+
+def black_share(clip: Path, seconds: float) -> float:
+    """Share (0-1) of the first `seconds` that the QC's black detector would flag as black picture."""
+    import re
+    import subprocess
+
+    from .render import FFMPEG
+    proc = subprocess.run([FFMPEG, "-hide_banner", "-t", f"{max(seconds, 0.5):.2f}", "-i", str(clip), "-an", "-vf",
+                           "scale=270:-2,blackdetect=d=0.4:pic_th=0.97", "-f", "null", "-"],
+                          capture_output=True, text=True, errors="replace")
+    black = sum(float(x) for x in re.findall(r"black_duration:([\d.]+)", proc.stderr))
+    return black / max(seconds, 0.5)
+
+
+def relight_shots(cfg: dict, clips: list[Path], shots: list[dict], work: Path, used: set[str], log=print) -> int:
+    """Repair pass after a black-picture QC failure: every dark shot gets bright footage. Returns shots replaced."""
+    vis = cfg.get("visuals") or {}
+    fixed = 0
+    for i, (clip, s) in enumerate(zip(clips, shots)):
+        sec = s["seconds"] + 0.5
+        if is_lit(clip, sec, vis):
+            continue
+        bright = list(vis.get("bright_footage") or vis.get("fallback_queries") or BRIGHT_FOOTAGE)
+        q = bright[i % len(bright)]
+        clips[i] = _lit_clip(cfg, work, i, used, sec, q, q, tries=1)
+        fixed += 1
+    log(f"    [QC] replaced {fixed} dark shot(s) with brighter footage")
+    return fixed
 
 
 def _brightness(clip: Path) -> float:
