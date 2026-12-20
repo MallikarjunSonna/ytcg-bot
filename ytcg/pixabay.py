@@ -2,6 +2,7 @@
 import os
 import random
 import re
+import time
 from pathlib import Path
 
 import requests
@@ -103,6 +104,30 @@ def _score(hit: dict, ratio: float = 9 / 16, theme: dict = SPACE_THEME) -> tuple
     return (min(_space_strength(hit, theme), 3), min(vis_w, vis_h) >= 1080, real, vis_w * vis_h, hit.get("likes", 0))
 
 
+_SEARCH_CACHE: dict[str, list[dict]] = {}
+
+
+def _search(q: str) -> list[dict]:
+    """Pixabay video search, cached for the run (the fallback chains repeat the same queries many times;
+    Pixabay also asks clients to cache). A 429 (100 requests/min limit) or 5xx waits and retries instead of
+    looking like 'no footage found', which used to fail whole Shorts."""
+    if q in _SEARCH_CACHE:
+        return _SEARCH_CACHE[q]
+    for attempt in range(4):
+        r = requests.get(API + "videos/", timeout=30, params={
+            "key": _key(), "q": q, "safesearch": "true", "per_page": 100, "order": "popular",
+        })
+        if r.status_code == 429 or r.status_code >= 500:
+            wait = int(r.headers.get("X-RateLimit-Reset", 0) or 0) + 2
+            time.sleep(min(max(wait, 10 * (attempt + 1)), 65))
+            continue
+        r.raise_for_status()
+        _SEARCH_CACHE[q] = r.json().get("hits", [])
+        return _SEARCH_CACHE[q]
+    r.raise_for_status()
+    return []
+
+
 def fetch_video(query: str, dest: Path, used: set[str], min_seconds: float,
                 need: int = 2, min_width: int = 1920, ratio: float = 9 / 16,
                 theme: dict = SPACE_THEME) -> Path | None:
@@ -114,12 +139,7 @@ def fetch_video(query: str, dest: Path, used: set[str], min_seconds: float,
     if not words:
         return None
     # Pixabay search works best with 1-3 words; long phrases return loose matches.
-    r = requests.get(API + "videos/", timeout=30, params={
-        "key": _key(), "q": " ".join(words[:3])[:100], "safesearch": "true", "per_page": 100,
-        "order": "popular",
-    })
-    r.raise_for_status()
-    hits = [h for h in r.json().get("hits", [])
+    hits = [h for h in _search(" ".join(words[:3])[:100])
             if f"pixabay-v{h['id']}" not in used and h.get("duration", 0) >= min_seconds
             and _relevant(h, words, need) and _on_theme(h, words, theme)
             and (_best_file(h) or {}).get("width", 0) >= min_width]
