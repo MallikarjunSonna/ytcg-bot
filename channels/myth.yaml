@@ -3,9 +3,9 @@
 channel:
   name: "Astra Chronicles"
   youtube_id: "UCs1uU23z_JzsiPCWwHNUp1Q"   # public stats feed for learning (ytcg/learn.py)
-  concept: "Myth on Trial: the most controversial acts of Indian mythology put on trial, argued from the epics, verdict by the viewer"
+  concept: "Untold Indian mythology told like an epic saga: curses and their loopholes, celestial weapons, cosmic battles and immortals. Lead with the most famous names (Shiva, Hanuman, Karna, Ravana, Krishna, Arjuna) and the single most shocking detail about them"
   audience: "Global anime/fantasy fans and the Indian diaspora (US, UK, Canada, India), English-speaking, 16-40, who love high-stakes lore and have often never heard these stories"
-  shorts_per_day: 1          # one excellent Short a day
+  shorts_per_day: 2          # 2026-12-19: two a day, more chances in the feed
   topic_bank: "channels/myth_topics.yaml"
   topic_source: "bank"      # curated topic bank (config.yaml's "live" real-event feeds are Cosmos only)
   fallback_search: "ancient battlefield at dusk"
@@ -13,41 +13,9 @@ channel:
   banner: "assets/branding/myth/banner.jpg"        # set by `python -m ytcg --channel myth channel`
   watermark: "assets/branding/myth/watermark.png"  # profile.png must be uploaded in Studio (no API)
   thumb_logo: "assets/branding/myth/watermark.png" # round portrait badge on long-video thumbnails
-  # MYTH ON TRIAL: every Short puts one famous act from the epics on trial and hands the verdict to the viewer.
-  # Prosecution and defence argue ONLY from what the texts say; the twist is the evidence most people never heard.
-  # Revered figures (Rama, Sita, Krishna, Shiva, Hanuman, Vishnu, Durga...) are never "accused": their DECISION is
-  # examined with reverence ("Was it right?"), as scholars and devotees have debated for centuries.
+  # 2026-12-26: trial formats REMOVED (they averaged under 20 views, many 0). Only the four formats that got
+  # views stay. Famous names (Shiva, Karna, Hanuman, Ravana, Vritra) beat obscure ones, so prefer them.
   formats:
-    - name: "on_trial"
-      trial: true
-      categories: [warrior]
-      structure: "A warrior's most controversial act on trial. Line 1 states the charge like a court ('The charge: he abandoned his own brothers.'). Then the prosecution's strongest evidence from the epic, the defence's strongest evidence, and the twist evidence almost nobody knows. Last line hands the verdict to the viewer: guilty or not guilty?"
-      title_style: "Karna Stands Accused: Traitor or the Truest Hero?"
-    - name: "weapon_tribunal"
-      trial: true
-      categories: [astra]
-      structure: "The warrior who unleashed a celestial weapon is on trial for using it. Line 1: the charge and the weapon. Evidence: how they earned it, the rule they were given, the moment they broke or kept it, the damage. The defence's best argument, then the twist. Verdict to the viewer."
-      title_style: "Ashwatthama Fired the Brahmastra at the Unborn. The Case Against Him"
-    - name: "loophole_hearing"
-      trial: true
-      categories: [curse_boon]
-      structure: "A boon or curse defeated by a loophole: was it justice or cheating? Line 1: the exact words of the boon or curse. Prosecution: the loophole broke the spirit of the promise. Defence: it kept every word. The twist: who really set the trap. Verdict to the viewer: fair or foul?"
-      title_style: "No Man, No Beast, No Weapon: Was Narasimha's Loophole Fair?"
-    - name: "cosmic_court"
-      trial: true
-      categories: [cosmic]
-      structure: "A cosmic deal judged from the losing side. Line 1: what the losers say was taken from them. The case for the gods, the case for the other side, the detail in the text that changes everything. End by asking the viewer who was in the right, with reverence for the gods."
-      title_style: "The Churning of the Ocean: Were the Asuras Cheated?"
-    - name: "immortal_testimony"
-      trial: true
-      categories: [immortal]
-      structure: "An immortal said to still walk the earth gives testimony. Line 1: the claim that they are alive today and what they witnessed. Their deed or vow as evidence, what the texts say they do now, the eerie twist. For a revered immortal (Hanuman, Parashurama), examine the vow, never accuse. Verdict or question to the viewer."
-      title_style: "Ashwatthama Has Walked for 5,000 Years. What Was His Crime?"
-    - name: "cross_examination"
-      trial: true
-      categories: [warrior, astra]
-      structure: "Two legends accuse each other. Line 1: the moment the rules of war were broken. Each side's accusation and evidence from the epic, round by round. The twist that shows who broke the rules first. Verdict to the viewer: who was guilty?"
-      title_style: "Arjuna vs Karna: Who Broke the Rules First?"
     # PROVEN FORMATS (2026-12-19): these averaged 40-200 views; the trial formats average under 25.
     # They come back with fresh topics; learn.py weights decide how often each runs.
     - name: "loophole"
@@ -85,9 +53,9 @@ channel:
 script:
   prompts: "myth"           # ytcg/prompts_myth.py writers' room
   units: "metric"           # no US unit conversion in lore
-  scenes: [6, 9]
-  words: [105, 145]         # ~42-58 s at the narrator's pace (trials argue tight)
-  word_slack: [6, 10]
+  scenes: [5, 7]
+  words: [70, 95]           # ~28-38 s: short Shorts are watched to the end and replayed (2026-12-19)
+  word_slack: [5, 8]
   banned_openers: "^\\W*(imagine|picture this|have you ever|ever wondered|did you know|what if|in a world|let'?s|today|long ago|once upon a time|in ancient india|legend has it|meet\\b)"
 
 voice:
@@ -95,7 +63,7 @@ voice:
   speed: 0.95
   lang: "en-us"
   gap: 0.28                 # a beat between lines: trailer pacing
-  hook_pause: 0.50
+  hook_pause: 0.20
   twist_pause: 0.85
   character_voices:         # words in "double quotes" are spoken by the character (Kokoro, British = regal)
     male: "bm_george"
@@ -162,7 +130,7 @@ upload:
   category_id: "24"                          # Entertainment
   contains_synthetic_media: true             # AI-generated images: disclose (YouTube policy)
   schedule_timezone: "America/New_York"
-  publish_times: ["11:00"]                   # US late morning (one Short a day)
+  publish_times: ["11:00", "19:30"]          # US late morning + evening
   hashtags: "#mythology #mahabharata #indianmythology #shorts"
   extra_tags: ["indian mythology", "hindu mythology", "mythology", "lore", "shorts"]
   sources_label: "Sources"

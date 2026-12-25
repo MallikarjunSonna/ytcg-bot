@@ -3,33 +3,18 @@ channel:
   youtube_id: "UCy78ZAU9NWlruVWmLIZbsFw"   # public stats feed for learning (ytcg/learn.py)
   concept: "Real space events, told the day they happen: asteroids passing Earth, explosions in the sky, solar storms, real alien worlds, launches and sky shows you can watch"
   audience: "US first, India second, English-speaking global"
-  shorts_per_day: 1            # one excellent Short a day beats two average ones
+  shorts_per_day: 2            # 2026-12-19: two a day, more chances in the feed
   topic_source: "live"         # ytcg/skynews.py real-event feeds instead of a free-topic planner
   name: "What If Cosmos"        # rename in Studio > Customization (the API can't)
   banner: "assets/branding/banner.jpg"   # profile photo (assets/branding/profile.png) is Studio-only too
   # REAL SKY: every Short is about a real event from NASA/JPL/NOAA data (ytcg/skynews.py), never a recycled
   # space fact. One format per kind of event; least-recently-used rotation keeps the kinds alternating.
+  # 2026-12-26: sky_explosion, sun_report, alien_world, launch_watch REMOVED (17-96 views, stale events).
   formats:
     - name: "close_call"
       categories: [asteroid]
       structure: "A REAL asteroid passing Earth (exact date, distance, size and speed from the facts). Open on the asteroid itself mid-flight. Make the distance felt against the Moon's distance, say what an object that size does if it hits (only from the facts), and why this one is no danger. End: when the next one comes, and a question."
       title_style: "A Bus-Sized Asteroid Slips Inside the Moon's Orbit on Dec 10"
-    - name: "sky_explosion"
-      categories: [fireball]
-      structure: "A REAL fireball that exploded in the sky, told as a case file: where and when, how high, how fast, its energy compared with the Hiroshima bomb, and why almost nobody saw it. End on how often this happens."
-      title_style: "Something Exploded 17 Miles Above the Pacific in October"
-    - name: "sun_report"
-      categories: [solar]
-      structure: "A REAL solar flare or geomagnetic storm, this week. Open on the moment it erupted. Explain the flare scale (each letter 10x stronger), what it does to radios, satellites and auroras, and what to look for."
-      title_style: "The Sun Just Fired an M-Class Flare. Here's What It Hit"
-    - name: "alien_world"
-      categories: [exoplanet]
-      structure: "A REAL exoplanet as a travel report: second person, present tense, standing on it. Its size, temperature and year length from the facts, felt through the senses. End on how we know it exists and a question."
-      title_style: "A Year on This Planet Lasts 19 Hours"
-    - name: "launch_watch"
-      categories: [launch]
-      structure: "A REAL upcoming launch: exact date and site, what the rocket carries and why it matters, the riskiest moment of the flight. Only what the facts say; launch dates can slip, so say 'scheduled'."
-      title_style: "SpaceX Launches a Secret Spy Satellite on Dec 10"
     - name: "look_up"
       categories: [sky]
       structure: "A REAL sky event the viewer can see themselves (meteor shower). Exact peak date, how many per hour, where meteors come from, and how to watch: when, where to look, no telescope needed."
@@ -107,7 +92,7 @@ voice:
   voice: "am_michael"           # Kokoro voices: am_michael, am_adam, af_heart, bf_emma, ...
   speed: 1.05
   lang: "en-us"
-  hook_pause: 0.40              # a beat after the hook so it lands
+  hook_pause: 0.15              # tiny beat only: dead air in the first 2 s causes swipes
   twist_pause: 0.70             # held breath before the twist (the last line)
 
 video:
@@ -203,7 +188,7 @@ upload:
   credit: "Footage: Pixabay (Pixabay Content License). Narration: AI voice."
   # Publish slots in US Eastern time (prime Shorts viewing). Scheduled uploads go live automatically.
   schedule_timezone: "America/New_York"
-  publish_times: ["12:00"]
+  publish_times: ["12:00", "19:00"]
   delete_after_upload: true     # remove the local video folder once it's on YouTube (saves disk)
 
 # Records (history, scripts, logs) go to PostgreSQL when DATABASE_URL is set in .env;

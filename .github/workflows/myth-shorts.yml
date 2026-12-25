@@ -110,7 +110,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # backup footage if the image allowance runs out
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PYTHONIOENCODING: utf-8
-        run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run --count {0} {1}', inputs.count || '1', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}
+        run: python -m ytcg --channel myth ${{ inputs.requeue == true && 'requeue' || format('run {0} {1}', inputs.count && format('--count {0}', inputs.count) || '', (github.event_name == 'schedule' || inputs.top_up == true) && '--top-up' || '') }}
 
       - name: Save history file (only used when DATABASE_URL is not set)
         if: always() && steps.gate.outputs.ready == 'true' && inputs.preview != true

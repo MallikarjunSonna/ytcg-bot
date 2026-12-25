@@ -1,11 +1,12 @@
 name: Astra Chronicles Long Videos (Wed + Sat)
 
 on:
-  schedule:
-    # 13:00 UTC: after the day's Shorts (04:20 UTC), so both fit the free daily image allowance
-    # (~4,400 + ~2,600 of 10,000 units) and don't compete for the free LLM quota at the same time.
-    - cron: "0 13 * * 2"    # Tuesday -> goes public Wednesday 14:00 US Eastern
-    - cron: "0 13 * * 5"    # Friday  -> goes public Saturday 14:00 US Eastern
+  # PAUSED 2026-12-26: long videos got 0-17 views each; all effort goes to Shorts. Run by hand if needed.
+  # schedule:
+  #   # 13:00 UTC: after the day's Shorts (04:20 UTC), so both fit the free daily image allowance
+  #   # (~4,400 + ~2,600 of 10,000 units) and don't compete for the free LLM quota at the same time.
+  #   - cron: "0 13 * * 2"    # Tuesday -> goes public Wednesday 14:00 US Eastern
+  #   - cron: "0 13 * * 5"    # Friday  -> goes public Saturday 14:00 US Eastern
   workflow_dispatch:
     inputs:
       upload:

@@ -67,7 +67,7 @@ class State(TypedDict, total=False):
 
 PLANNER = """You plan videos for a faceless YouTube Shorts channel.
 Concept: {concept}. Audience: {audience}.
-Pick ONE fresh, specific, highly clickable topic for a 40-second Short about planets, moons, stars, black holes,
+Pick ONE fresh, specific, highly clickable topic for a 30-second Short about planets, moons, stars, black holes,
 astronauts, spaceflight or physics, told in THIS FORMAT:
   Format: {format_name} - {format_structure}
   Title style example (match the style, not the topic): "{format_title}"
@@ -91,7 +91,13 @@ LIVE_RULES = (" REAL-EVENT RULES: everything is real and dated, so use the exact
               " the real numbers are dramatic enough. Mention once, naturally, where the data comes from (NASA, JPL"
               " or NOAA). End with a specific question about this event, never a filler like 'Ready?'.")
 
-TRIAL_RULES = (" TRIAL RULES (45 seconds, viewers have never heard of these people): the accused plus AT MOST two"
+# What the Shorts feed rewards: viewers who don't swipe in the first 2 seconds, watch to the end and replay.
+RETENTION_RULES = (" RETENTION RULES: line 1 is at most 10 words and states the single most shocking fact or image of the"
+                   " whole video as a plain statement, never a question and never a setup; the viewer must feel 'wait,"
+                   " what?' in 2 seconds. No introductions, no context before the payoff, no filler. Every line adds a"
+                   " new surprise or raises the stakes. The last line is a short punch that leads straight back into"
+                   " line 1, so the video loops seamlessly when it replays.")
+TRIAL_RULES = (" TRIAL RULES (35 seconds, viewers have never heard of these people): the accused plus AT MOST two"
                " other named characters, each introduced in a few plain words the first time ('Krishna, the god"
                " who was his cousin'). No extra names, kingdoms or back-story the viewer can't follow in one watch."
                " One charge, one piece of evidence per side, one twist. Line 1 shows the act itself as a vivid image,"
@@ -302,8 +308,8 @@ def banned_opener(text: str, cfg: dict | None = None) -> bool:
 
 
 # Per-channel script rules (`script:` in config); these defaults are the original English channel's.
-SCRIPT_DEFAULTS = {"prompts": "en", "units": "us", "scenes": [6, 9], "words": [100, 135],
-                   "word_slack": [5, 10], "banned_openers": None, "latin_allowed": True}
+SCRIPT_DEFAULTS = {"prompts": "en", "units": "us", "scenes": [5, 7], "words": [65, 90],
+                   "word_slack": [5, 8], "banned_openers": None, "latin_allowed": True}
 
 
 def _rules(cfg: dict | None) -> dict:
@@ -721,6 +727,7 @@ def write_script(cfg: dict, past_titles: list[str], log: Callable[[str], None] =
                  "sources": pending.get("sources", []), "series": {"part": 2}}
     else:
         fmt = pick_format(cfg, recent_formats or [])
+        fmt = {**fmt, "structure": fmt["structure"] + RETENTION_RULES}
         if cfg["channel"].get("topic_source") == "live" and not fmt.get("evergreen"):
             fmt = {**fmt, "structure": fmt["structure"] + LIVE_RULES}
         elif fmt.get("trial"):
