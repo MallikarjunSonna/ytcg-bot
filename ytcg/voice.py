@@ -80,8 +80,12 @@ def narrate(cfg: dict, scenes: list[dict], out_wav, speed: float | None = None,
             samples = np.concatenate(parts[:-1])
         else:  # other open-source engines (e.g. Veena via llama.cpp); heavy deps load only here
             try:
-                from .tts_engines import synth
-                samples, sr = synth(name, text, v, speed or v["speed"])
+                if name == "deepgram":
+                    from .deepgram import synth
+                    samples, sr = synth(text, v["voice"])
+                else:
+                    from .tts_engines import synth
+                    samples, sr = synth(name, text, v, speed or v["speed"])
                 samples = np.asarray(samples, dtype=np.float32)
             except Exception as e:
                 if not v.get("fallback"):

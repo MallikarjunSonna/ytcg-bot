@@ -112,6 +112,7 @@ video:
   max_seconds: 58               # stay under 60 s for Shorts
   font_file: "assets/fonts/Anton-Regular.ttf"  # open source (SIL OFL)
   font_name: "Anton"            # family name inside font_file
+  captions: false               # NO subtitles on any video (owner, 2026-12-29)
   caption_size: 62              # at 1080p (scaled for 4K): SMALL text, the picture stays visible
   caption_position: "bottom"    # bottom | top: never in the middle of the frame
   caption_margin: 400           # px above the bottom at 1080p: clears YouTube's title/channel overlay
