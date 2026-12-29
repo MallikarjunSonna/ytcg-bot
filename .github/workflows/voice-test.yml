@@ -1,0 +1,25 @@
+name: Voice test
+on:
+  push:
+    branches: [voice-test]
+permissions:
+  contents: read
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        line: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv venv -q --python 3.11 /tmp/v
+          uv pip install -q --python /tmp/v/bin/python --torch-backend cpu "setuptools<81" "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@cc812d31d4a9b05452a1b906b086f5417a4cbd4a"
+      - run: /tmp/v/bin/python ytcg/speak_cpu.py assets/voice/test_lines.json out assets/voice/hindi_male_ref.flac ${{ matrix.line }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: line-${{ matrix.line }}
+          path: out/

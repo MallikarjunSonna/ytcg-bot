@@ -1,0 +1,4 @@
+hindi_male_ref.flac: male Hindi reference recording from the Indic TTS database (IIT Madras), used under its
+End User License Agreement (derivative works allowed).
+COPYRIGHT 2016 TTS Consortium, TDIL, Meity represented by Hema A Murthy & S Umesh, DEPARTMENT OF Computer Science
+and Engineering and Electrical Engineering, IIT Madras. ALL RIGHTS RESERVED
