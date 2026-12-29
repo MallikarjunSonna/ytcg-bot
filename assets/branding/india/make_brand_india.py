@@ -60,5 +60,5 @@ if __name__ == "__main__":
     ImageDraw.Draw(dark).ellipse((420, 570, 2140, 920), fill=235)
     b.paste((5, 9, 18), mask=dark.filter(ImageFilter.GaussianBlur(70)))
     text(b, 690, "GEHRA KISSA", 138, 16, (255, 214, 130))
-    text(b, 800, "SACHCHI KAHANIYAN, ROZ SHAAM 7 BAJE", 36, 7, (226, 232, 242))
+    text(b, 800, "PRAKRITI KE GEHRE RAAZ, ROZ SHAAM 7 BAJE", 36, 7, (226, 232, 242))
     b.save(HERE / "banner.jpg", quality=93)

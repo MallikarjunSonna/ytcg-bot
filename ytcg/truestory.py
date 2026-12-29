@@ -88,6 +88,10 @@ def pick_topic(cfg: dict, history: list[dict]) -> dict:
     fresh = [t for t in _bank(cfg) if t["id"] not in used and t["id"] not in cfg.get("_failed_topics", ())]
     if not fresh:
         raise RuntimeError("Every topic in the bank is used: add more to " + cfg["channel"]["topic_bank"])
+    # mostly nature: at most 2 stories about people in any 7 days
+    people = {t["id"] for t in _bank(cfg) if t.get("people")}
+    if sum(p.get("topic_id") in people for p in past[-6:]) >= 2:
+        fresh = [t for t in fresh if t["id"] not in people] or fresh
     ready = [t for t in fresh if t["id"] in _written(cfg)]
     fresh = ready or fresh  # hand-written stories first; the automatic writer takes over after them
     order = [p.get("format") for p in past]

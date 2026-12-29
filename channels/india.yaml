@@ -1,9 +1,9 @@
-# India channel (Hindi): true stories and real wonders, told like a premium thriller over real 4K footage.
+# India channel (Hindi): nature first (birds, animals, forests, oceans), some people and places; all true, told like a premium thriller over real 4K footage.
 # Run with `python -m ytcg --channel india make --preview` (no history, no upload) or `run`.
 channel:
   name: "Gehra Kissa"          # runs on the emptied Astra Chronicles channel; the name itself is changed in Studio
   youtube_id: "UCs1uU23z_JzsiPCWwHNUp1Q"
-  concept: "True stories and real wonders of nature, places and people, told in Hindi like a thriller film"
+  concept: "Nature first: true stories of birds, animals, forests and oceans, with some people and places, told in Hindi like a thriller film"
   audience: "India, Hindi-speaking, 16-45"
   shorts_per_day: 1
   days_ahead: 3                # finished Shorts kept scheduled, so a bad day never leaves a slot empty
@@ -15,12 +15,12 @@ channel:
   watermark: "assets/branding/india/watermark.png"  # profile.png is uploaded in Studio (no API)
   playlist:
     title: "Gehra Kissa | सच्ची कहानियाँ"
-    description: "हर कहानी सच्ची। हर कहानी एक मिनट से कम। प्रकृति, इंसान, जगहें और दुनिया के गहरे राज़।"
+    description: "प्रकृति के गहरे राज़: पंछी, जानवर, जंगल और समंदर की सच्ची कहानियाँ। हर कहानी एक मिनट से कम।"
   keywords: ["gehra kissa", "hindi kahani", "sachi kahani", "true story hindi", "hindi facts", "rochak tathya",
              "nature", "history", "science hindi", "amazing facts hindi", "documentary hindi", "shorts"]
   description: |
-    गहरा क़िस्सा: दुनिया की सच्ची कहानियाँ, जो सुनने के बाद भी साथ रहती हैं।
-    इंसान, जानवर, जंगल, समंदर और ऐसी जगहें जिनका सच हैरान कर देता है। हर वीडियो एक मिनट से कम, असली 4K दृश्यों के साथ।
+    गहरा क़िस्सा: प्रकृति के गहरे राज़, एक कहानी की तरह।
+    पंछी, जानवर, जंगल, समंदर, और कभी कभी ऐसे इंसान और जगहें जिनका सच हैरान कर देता है। हर वीडियो एक मिनट से कम, असली 4K दृश्यों के साथ।
     हर कहानी के स्रोत वीडियो के description में दिए जाते हैं।
 
     हर रोज़ शाम 7 बजे एक नया क़िस्सा। Subscribe कीजिए, अगला क़िस्सा छूटना नहीं चाहिए।
