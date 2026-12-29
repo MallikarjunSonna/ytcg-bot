@@ -1,13 +1,7 @@
 name: Astra Chronicles Shorts
 
 on:
-  schedule:
-    # Publish slots 11:00 & 19:30 US Eastern; each run fills the next free slots (--top-up).
-    # GitHub delays or drops scheduled runs, so fire 3 times; later runs exit in ~1 min when nothing is due.
-    - cron: "20 4 * * *"    # 04:20 UTC main run
-    - cron: "47 7 * * *"    # backup
-    - cron: "13 11 * * *"   # last backup (before the 11:00 ET = 16:00 UTC slot)
-    - cron: "41 19 * * *"   # evening safety run: fills a missed 11:00 ET slot at once, tops up 19:30 ET
+  # Schedule removed 2026-12-29: Astra Chronicles is retired (manual runs only).
   workflow_dispatch:
     inputs:
       count:
