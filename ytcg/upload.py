@@ -100,10 +100,23 @@ def next_weekly_slot(cfg: dict, taken: set[str]) -> datetime:
     raise RuntimeError("No free long-form slot in the next 5 weeks")
 
 
+def check_channel(cfg: dict, youtube) -> None:
+    """Never post to the wrong channel: the login must belong to channel.youtube_id."""
+    want = cfg["channel"].get("youtube_id")
+    try:
+        got = {c["id"] for c in youtube.channels().list(part="id", mine=True).execute().get("items", [])}
+    except Exception as e:  # an upload-only login cannot read its own id
+        print(f"    (channel not verified: {str(e)[:120]})")
+        return
+    if want and got and want not in got:
+        raise RuntimeError(f"This YouTube login belongs to {got}, not to {cfg['channel']['name']} ({want}); nothing uploaded")
+
+
 def upload(cfg: dict, video_path, meta: dict, publish_at: datetime | None,
            playlist: dict | None = None, thumbnail=None) -> str:
     up = cfg["upload"]
     youtube = build("youtube", "v3", credentials=authorize(cfg), cache_discovery=False)
+    check_channel(cfg, youtube)
     status = {
         "privacyStatus": up["privacy"],
         "selfDeclaredMadeForKids": False,
