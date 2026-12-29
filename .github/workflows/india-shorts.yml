@@ -1,14 +1,14 @@
 name: Gehra Kissa Shorts
 
 on:
-  # Daily schedule is switched on once the owner approves the sample. Several runs a day because GitHub delays or
+  # Daily schedule, switched on 2026-12-30 with the owner's approval. Several runs a day because GitHub delays or
   # drops scheduled jobs; the first one makes the Short, YouTube publishes it at exactly 19:00 IST, the rest exit.
-  # schedule:
-  #   - cron: "20 3 * * *"    # 08:50 IST main run
-  #   - cron: "47 6 * * *"    # 12:17 IST backup
-  #   - cron: "13 9 * * *"    # 14:43 IST backup
-  #   - cron: "37 11 * * *"   # 17:07 IST last backup before the 19:00 slot
-  #   - cron: "23 14 * * *"   # 19:53 IST safety run: a missed slot is filled at once
+  schedule:
+    - cron: "20 3 * * *"    # 08:50 IST main run
+    - cron: "47 6 * * *"    # 12:17 IST backup
+    - cron: "13 9 * * *"    # 14:43 IST backup
+    - cron: "37 11 * * *"   # 17:07 IST last backup before the 19:00 slot
+    - cron: "23 14 * * *"   # 19:53 IST safety run: a missed slot is filled at once
   workflow_dispatch:
     inputs:
       preview:
