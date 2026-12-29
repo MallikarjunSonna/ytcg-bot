@@ -108,7 +108,7 @@ video:
   vignette: true
   # Cinematic grade: a touch more contrast and colour, slightly deeper blacks.
   grade: "eq=contrast=1.07:saturation=1.18:gamma=0.97"
-  min_seconds: 30
+  min_seconds: 22
   max_seconds: 58               # stay under 60 s for Shorts
   font_file: "assets/fonts/Anton-Regular.ttf"  # open source (SIL OFL)
   font_name: "Anton"            # family name inside font_file
