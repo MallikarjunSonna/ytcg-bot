@@ -14,6 +14,7 @@ import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -144,9 +145,10 @@ def write_story(cfg: dict, topic: dict, log=print) -> dict:
         ask += f"\n\nWHAT THIS CHANNEL'S VIEWERS WATCHED (learn from it, facts still come first):\n{lessons}"
     ready = _written(cfg).get(topic["id"])
     if ready:
-        beats = [dict(zip(("say", "see", "search"), (x.strip() for x in b.split("|")))) for b in ready["beats"]]
+        beats = [dict(zip(("say", "see", "search", "clips"), (x.strip() for x in b.split("|")))) for b in ready["beats"]]
         for b in beats:
             b["search"] = [q.strip() for q in b["search"].split(";")]
+            b["clips"] = re.findall(r"px\d+", b.get("clips", ""))
         log(f"    Hand-written story, {len(beats)} beats")
         return {**ready, "beats": beats, "topic_id": topic["id"], "format": topic["kind"],
                 "sources": [{k: w[k] for k in ("title", "url")} for w in sources]}
@@ -211,14 +213,15 @@ def _transcribe(wav: Path, piece: float = 9.0) -> list[dict]:
     def ask(k: int) -> list[dict]:
         buf = io.BytesIO()
         sf.write(buf, d[cuts[k] * hop:cuts[k + 1] * hop], sr, format="WAV")
-        for attempt in range(4):
+        for attempt in range(6):  # each model has its own free allowance (100 requests a day)
+            model = "whisper-large-v3-turbo" if attempt % 2 else "whisper-large-v3"
             r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions",
                               headers={"Authorization": f"Bearer {key}"}, files={"file": ("a.wav", buf.getvalue())},
-                              timeout=60, data={"model": "whisper-large-v3", "language": "hi", "temperature": "0",
+                              timeout=60, data={"model": model, "language": "hi", "temperature": "0",
                                                 "response_format": "verbose_json", "timestamp_granularities[]": "word"})
             if r.status_code != 429 and r.status_code < 500:
                 break
-            time.sleep(8 * (attempt + 1))
+            time.sleep(8 * attempt)
         r.raise_for_status()
         at = cuts[k] * hop / sr
         return [{"word": w["word"], "start": w["start"] + at} for w in r.json().get("words") or []]
@@ -288,21 +291,33 @@ BAD_TAGS = {"cartoon", "animation", "animated", "3d", "render", "cgi", "illustra
             "background", "motion graphics", "green screen", "chroma key", "ai generated"}
 
 
+@lru_cache(maxsize=2000)
+def _library(**what) -> tuple:
+    """Raw Pixabay answers, asked once each; waits when the limit (100 a minute) is reached."""
+    for _ in range(4):
+        r = _web.get("https://pixabay.com/api/videos/", timeout=30, params={
+            "key": os.environ["PIXABAY_API_KEY"].strip().strip('"'), **what})
+        if r.status_code != 429:
+            break
+        time.sleep(20)
+    return tuple(r.json().get("hits", [])) if r.ok else ()
+
+
+def _clip(h: dict) -> dict:
+    return {"id": f"px{h['id']}", "url": h["videos"]["large"]["url"], "seconds": h["duration"],
+            "tags": ", ".join(h.get("tags", "").split(", ")[:9]),
+            "thumb": h["videos"]["small"].get("thumbnail") or h["videos"]["medium"].get("thumbnail")}
+
+
 def _search(query: str, need: float, used: set[str]) -> list[dict]:
-    r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
-        "key": os.environ["PIXABAY_API_KEY"].strip().strip('"'), "q": query[:90], "per_page": 50, "video_type": "film",
-        "safesearch": "true"})
-    if not r.ok:
-        return []
     out = []
-    for h in r.json().get("hits", []):
+    for h in _library(q=query[:90], per_page=50, video_type="film", safesearch="true"):
         big = h["videos"].get("large") or {}
         tags = {t.strip().lower() for t in h.get("tags", "").split(",")}
         if (h.get("isAiGenerated") or tags & BAD_TAGS or f"px{h['id']}" in used or not big.get("url")
                 or max(big["width"], big["height"]) < 3840 or h["duration"] < need + 1.5):
             continue
-        out.append({"id": f"px{h['id']}", "url": big["url"], "seconds": h["duration"],
-                    "thumb": h["videos"]["medium"].get("thumbnail") or h["videos"]["small"].get("thumbnail")})
+        out.append(_clip(h))
     return out
 
 
@@ -312,10 +327,14 @@ def _num(x) -> int:
     return int(found[-1]) if found else 0
 
 
+_web = requests.Session()  # kept-open connections: many small pictures arrive several times faster
+_web.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=8))
+
+
 def _get(url: str) -> bytes:
     for attempt in range(3):
         try:
-            r = requests.get(url, timeout=180)
+            r = _web.get(url, timeout=180)
             r.raise_for_status()
             return r.content
         except requests.RequestException:
@@ -346,6 +365,20 @@ def choose_footage(script: dict, lengths: list[float], used: set[str], log=print
     taken = set(used)
     opening = script.get("opening", 0)  # which of these beats opens the video (None when only fixing later shots)
     story = script.get("story") or " ".join(b["say"] for b in beats)
+    for i, b in enumerate(beats):  # clips picked by hand for the written stories
+        for pin in b.get("clips") or []:
+            hit = next(iter(_library(id=pin.removeprefix("px"))), None)
+            if hit and pin not in used and (hit["videos"].get("large") or {}).get("url") and hit["duration"] >= lengths[i] + 0.5:
+                c = _clip(hit)
+                try:
+                    picks[i] = {**c, "img": Image.open(io.BytesIO(_get(c["thumb"]))).convert("RGB"), "score": 10,
+                                "hand": True}
+                except Exception:
+                    continue
+                taken.add(pin)
+                break
+    if picks:
+        log(f"    [Footage] {len(picks)}/{len(beats)} shots picked by hand")
     for round_ in range(5):
         todo = [i for i in range(len(beats)) if picks.get(i, {}).get("score", 0) < 7]
         if not todo:
@@ -377,7 +410,8 @@ def choose_footage(script: dict, lengths: list[float], used: set[str], log=print
             for i in group:
                 row = [(f"{i + 1}-{k + 1}", o["img"]) for k, o in enumerate(choices[i])]
                 cells += row + [("", None)] * (10 - len(row))
-            want = "\n".join(f"BEAT {i + 1}: spoken: {beats[i]['say']} | wanted picture: {beats[i]['see']}" for i in group)
+            want = "\n".join(f"BEAT {i + 1}: spoken: {beats[i]['say']} | wanted picture: {beats[i]['see']}\n" + "\n".join(
+                f"  {i + 1}-{k + 1} is tagged: {o['tags']}" for k, o in enumerate(choices[i])) for i in group)
             reply = gemini.ask_json(
                 f"You are the picture editor of a premium cinematic documentary Short. Full story: {story}\n\n{want}\n\n"
                 "The sheet has 10 real clips per beat, labelled beat-option in yellow. For each beat rank its best clips: "
@@ -385,11 +419,13 @@ def choose_footage(script: dict, lengths: list[float], used: set[str], log=print
                 "vertical crop, and never contradict the story (wrong animal, wrong era, cartoon, text on screen, "
                 "funny or cheap look). A person on screen is read as "
                 "the person in the story: same gender, about the same age, plausible clothes and place; a man shown for a "
-                "girl scores 0, as does a beach for a jungle. When no person fits, prefer hands, feet, shadows or the "
+                "girl scores 0, as does a beach for a jungle. The tags tell where and what a clip really is: another city "
+                "or country than the story's, or an object from the wrong century, scores 0. When no person fits, prefer hands, feet, shadows or the "
                 "place itself. " + (f"Beat {opening + 1} opens the video: only a bright enough, instantly striking picture "
                                     "scores 7. " if opening in group else "") +
                 "score 0-10; under 7 means it does not really fit. If nothing scores 7, give "
-                "`search`: 3 new 1-3 word stock searches for something commonly filmed that would work.\n"
+                "`search`: 3 new 1-3 word stock searches for something different and commonly filmed that would still tell "
+                "the line (an object, hands, light, weather, a place).\n"
                 "Return JSON {\"beats\": [{\"beat\": 1, \"best\": [{\"option\": 3, \"score\": 8}, ...up to 3], "
                 "\"search\": []}]}", images=[_sheet(cells, 10)], temperature=0.2)
             for a in reply.get("beats") or []:
@@ -407,11 +443,16 @@ def choose_footage(script: dict, lengths: list[float], used: set[str], log=print
                         break
                 if a.get("search"):
                     beats[i]["search"] = [str(q) for q in a["search"]][:3]
-        log(f"    [Footage] round {round_ + 1}: {sum(p['score'] >= 7 for p in picks.values())}/{len(beats)} shots chosen")
-        if round_ < 4 and len(picks) == len(beats):
-            for i, search in _second_look(beats, picks, story).items():
-                log(f"    [Footage] shot {i + 1} rejected on the second look, new search: {search}")
-                picks[i]["score"] = min(picks[i]["score"], 5)  # stays only if nothing better turns up
+        log(f"    [Footage] round {round_ + 1}: {sum(p['score'] >= 7 for p in picks.values())}/{len(beats)} shots good")
+        if len(picks) == len(beats):
+            for i, (search, wrong) in _second_look(beats, picks, story).items():
+                if picks[i].get("hand"):
+                    continue  # chosen by a person
+                log(f"    [Footage] shot {i + 1} rejected ({'wrong' if wrong else 'weak'}), new search: {search}")
+                if wrong:
+                    taken.add(picks.pop(i)["id"])
+                else:
+                    picks[i]["score"] = min(picks[i]["score"], 5)  # stays only if nothing better turns up
                 beats[i]["search"] = search or beats[i]["search"]
     missing = [i + 1 for i in range(len(beats)) if picks.get(i, {}).get("score", 0) < 5]
     if missing:
@@ -419,20 +460,24 @@ def choose_footage(script: dict, lengths: list[float], used: set[str], log=print
     return [picks[i] for i in range(len(beats))]
 
 
-def _second_look(beats: list[dict], picks: dict, story: str) -> dict[int, list[str]]:
-    """A strict second opinion on the chosen shots, side by side and larger. Returns {beat: new searches} to replace."""
+def _second_look(beats: list[dict], picks: dict, story: str) -> dict[int, tuple[list[str], bool]]:
+    """A strict second opinion on the chosen shots, side by side and larger. Returns {beat: (new searches, contradicts the story)}."""
     order = sorted(picks)
-    lines = "\n".join(f"SHOT {i + 1}: spoken: {beats[i]['say']} | wanted: {beats[i]['see']}" for i in order)
+    lines = "\n".join(f"SHOT {i + 1}: spoken: {beats[i]['say']} | wanted: {beats[i]['see']} | clip tags: "
+                      f"{picks[i]['tags']}" for i in order)
     reply = gemini.ask_json(
         f"You are the strict director of a premium documentary Short. Full story: {story}\n\n{lines}\n\n"
         "The sheet shows the chosen shot for every line, labelled by number. First describe what each picture really "
         "shows in a few words, then judge it. Reject a shot when a viewer would feel it does not belong: wrong place or "
         "climate (desert, paved road, park, beach or bare winter trees in a jungle story), wrong person (man for a "
         "woman, small children for a teenager, happy people in a tragic line), two shots that look the same, or a "
-        "dull, ugly picture. Moody and symbolic shots are fine. Give a rejected shot 3 new 1-3 word stock searches.\n"
-        "Return JSON {\"shots\": [{\"shot\": 1, \"shows\": \"...\", \"ok\": true, \"search\": []}]}",
+        "dull, ugly picture. Moody and symbolic shots are fine. `wrong` is true when the shot contradicts the story: "
+        "another city or country (read the tags), wrong person, wrong century, wrong animal. Give a rejected shot 3 new "
+        "1-3 word stock searches for a different idea that is commonly filmed.\n"
+        "Return JSON {\"shots\": [{\"shot\": 1, \"shows\": \"...\", \"ok\": true, \"wrong\": false, "
+        "\"search\": []}]}",
         images=[_sheet([(str(i + 1), picks[i]["img"]) for i in order], 4, 480, 270)], temperature=0.1)
-    return {_num(s.get("shot")) - 1: [str(q) for q in s.get("search") or []][:3]
+    return {_num(s.get("shot")) - 1: ([str(q) for q in s.get("search") or []][:3], bool(s.get("wrong")))
             for s in reply.get("shots") or [] if s.get("ok") is False and _num(s.get("shot")) - 1 in picks}
 
 
@@ -503,9 +548,9 @@ def compose(script: dict, clips: list[dict], lengths: list[float], work: Path) -
             i, k = _num(s.get("shot")) - 1, _num(s.get("option")) - 1
             if i in group and 0 <= k < len(options[i]):
                 clips[i]["start"], clips[i]["x"], clips[i]["crop"] = options[i][k]
-                if float(s.get("score", 0)) < 7:
+                if float(s.get("score", 0)) < 7 and not clips[i].get("hand"):  # a person's choice is only reframed
                     weak.append(i)
-        return weak + [i for i in group if "crop" not in clips[i]]
+        return weak + [i for i in group if "crop" not in clips[i] and not clips[i].get("hand")]
 
     for i, c in enumerate(clips):
         c.pop("crop", None)
@@ -601,7 +646,7 @@ def make_story(cfg: dict, log=print) -> dict:
         log("4/5 Rendering in 4K...")
         video = work / "short.mp4"
         render_story(cfg, clips, ends, work / "voice.wav", video)
-        bad = review(script, video, ends)
+        bad = [i for i in review(script, video, ends) if not clips[i].get("hand")]
         if bad:
             log(f"    [Review] replacing shot(s) {[i + 1 for i in bad]}")
             replace_shots(script, clips, lengths, bad, past, work, log)
