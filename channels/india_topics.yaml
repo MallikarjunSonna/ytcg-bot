@@ -1,0 +1,37 @@
+# True stories and real wonders for the India channel. kind = story | wonder | place | nature | animal (rotated, so
+# the channel never tells the same kind twice in a row). wiki = the articles the facts must come from.
+- {id: fell-from-sky, kind: story, wiki: ["Juliane Koepcke"], angle: "A 17-year-old girl falls about 3 km from a broken plane, still strapped to her seat, and then has to walk out of the Amazon alone"}
+- {id: sahara-feeds-amazon, kind: nature, wiki: ["Bodélé Depression", "Saharan dust"], angle: "The Sahara, a dead desert, feeds the greatest rainforest on Earth with dust that crosses an ocean"}
+- {id: sold-eiffel-tower, kind: story, wiki: ["Victor Lustig"], angle: "The con man who sold the Eiffel Tower for scrap, and why his victim never went to the police"}
+- {id: loneliest-whale, kind: animal, wiki: ["52-hertz whale"], angle: "A whale that has called for decades on a frequency no other whale uses"}
+- {id: halfway-to-hell, kind: place, wiki: ["Golden Gate Bridge", "Joseph Strauss (engineer)"], angle: "The net under the Golden Gate Bridge and the men who fell into it and lived"}
+- {id: bees-dance-map, kind: wonder, wiki: ["Waggle dance"], angle: "A bee dances in the dark and the others know exactly how far and which way to fly"}
+- {id: mountain-man, kind: story, wiki: ["Dashrath Manjhi"], angle: "A poor man in Bihar cuts a road through a mountain with a hammer and chisel for 22 years, for his wife"}
+- {id: godwit-flight, kind: animal, wiki: ["Bar-tailed godwit"], angle: "A bird that flies across the whole Pacific without landing, eating or drinking"}
+- {id: venice-on-wood, kind: place, wiki: ["Venice", "Venetian Lagoon"], angle: "A city of stone that stands on wooden piles driven into mud under the sea"}
+- {id: lightning-heat, kind: nature, wiki: ["Lightning"], angle: "What really happens in the split second of a lightning strike, hotter than the surface of the sun"}
+- {id: forest-man, kind: story, wiki: ["Jadav Payeng", "Molai forest"], angle: "One man in Assam plants a forest on a dead sandbar, alone, and then the elephants come"}
+- {id: trees-talk, kind: wonder, wiki: ["Mycorrhizal network"], angle: "The hidden fungal threads under a forest that connect one tree to another"}
+- {id: door-to-hell, kind: place, wiki: ["Darvaza gas crater"], angle: "A crater in the desert that has been burning for decades"}
+- {id: cuckoo-crime, kind: animal, wiki: ["Common cuckoo", "Brood parasitism"], angle: "The perfect crime: a bird that makes strangers raise its chick, and what the chick does first"}
+- {id: unsinkable-woman, kind: story, wiki: ["Violet Jessop"], angle: "The woman who was on three sister ships, Olympic, Titanic and Britannic, through three disasters"}
+- {id: mirror-of-sky, kind: place, wiki: ["Salar de Uyuni"], angle: "The largest mirror on Earth, so flat that satellites use it"}
+- {id: frozen-frog, kind: wonder, wiki: ["Wood frog"], angle: "A frog whose heart stops as it freezes in winter, and starts again in spring"}
+- {id: hachiko, kind: story, wiki: ["Hachikō"], angle: "The dog who waited at a station for his dead owner for more than nine years"}
+- {id: elephants-mourn, kind: animal, wiki: ["Elephant cognition"], angle: "How elephants behave around the bones of their dead"}
+- {id: deepest-place, kind: place, wiki: ["Mariana Trench", "Challenger Deep"], angle: "The deepest place in the ocean and what was waiting at the bottom"}
+- {id: man-saved-world, kind: story, wiki: ["Stanislav Petrov", "1983 Soviet nuclear false alarm incident"], angle: "One night in 1983 a screen said nuclear missiles were coming, and one man decided not to believe it"}
+- {id: glowing-sea, kind: nature, wiki: ["Bioluminescence", "Milky seas effect"], angle: "Nights when the sea itself glows, and the living things that make the light"}
+- {id: honey-forever, kind: wonder, wiki: ["Honey"], angle: "Why honey can last for so long without going bad"}
+- {id: emperor-fathers, kind: animal, wiki: ["Emperor penguin"], angle: "Fathers who stand through the Antarctic winter without food, holding one egg on their feet"}
+- {id: great-banyan, kind: place, wiki: ["The Great Banyan"], angle: "A forest near Kolkata that is really one single tree, still alive after losing its main trunk"}
+- {id: wojtek-soldier, kind: story, wiki: ["Wojtek (bear)"], angle: "The bear who was enlisted as a soldier in the Second World War"}
+- {id: aurora-shield, kind: nature, wiki: ["Aurora", "Earth's magnetic field"], angle: "The beautiful lights that are really Earth defending itself"}
+- {id: octopus-mind, kind: animal, wiki: ["Octopus"], angle: "An animal with three hearts, blue blood and arms that can act on their own"}
+- {id: living-bridges, kind: place, wiki: ["Living root bridge"], angle: "Bridges in Meghalaya that are not built but grown, and get stronger with age"}
+- {id: monarch-relay, kind: animal, wiki: ["Monarch butterfly migration"], angle: "A journey so long that no butterfly that starts the round trip finishes it"}
+- {id: cher-ami, kind: story, wiki: ["Cher Ami"], angle: "The pigeon said to have saved a surrounded battalion"}
+- {id: salmon-home, kind: animal, wiki: ["Salmon run"], angle: "A fish that crosses an ocean and finds the river where it was born, to die there"}
+- {id: volcano-winter, kind: nature, wiki: ["Year Without a Summer", "1815 eruption of Mount Tambora"], angle: "The volcano that cancelled summer on the other side of the world"}
+- {id: pyramid-secret, kind: wonder, wiki: ["Great Pyramid of Giza"], angle: "How people without iron machines raised the tallest building on Earth for thousands of years"}
+- {id: jantar-mantar, kind: wonder, wiki: ["Jantar Mantar, Jaipur"], angle: "A stone instrument in Jaipur that tells time from the sun"}

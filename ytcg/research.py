@@ -13,7 +13,11 @@ def _get(params: dict) -> dict:
         r = requests.get(WIKI_API, headers=HEADERS, timeout=30, params=params)
         if r.status_code not in (429, 500, 502, 503, 504):
             r.raise_for_status()
-            return r.json()
+            data = r.json()
+            if "query" in data:
+                return data
+            if attempt == 4:  # busy servers also answer 200 with {"error": ...}
+                raise RuntimeError(f"Wikipedia: {str(data.get('error'))[:200]}")
         time.sleep(float(r.headers.get("Retry-After") or 0) or 5 * 2 ** attempt)
     r.raise_for_status()
     return r.json()

@@ -1,0 +1,86 @@
+name: Gehra Kissa Shorts
+
+on:
+  # Daily schedule is switched on once the owner approves the sample. Several runs a day because GitHub delays or
+  # drops scheduled jobs; the first one makes the Short, YouTube publishes it at exactly 19:00 IST, the rest exit.
+  # schedule:
+  #   - cron: "20 3 * * *"    # 08:50 IST main run
+  #   - cron: "47 6 * * *"    # 12:17 IST backup
+  #   - cron: "13 9 * * *"    # 14:43 IST backup
+  #   - cron: "37 11 * * *"   # 17:07 IST last backup before the 19:00 slot
+  #   - cron: "23 14 * * *"   # 19:53 IST safety run: a missed slot is filled at once
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Preview: make 1 Short, no upload (download it from the run's artifacts)"
+        type: boolean
+        default: true
+      top_up:
+        description: "Only fill empty publish slots (never makes extra Shorts)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write           # to commit data/insights-india.json back
+
+concurrency:
+  group: india-shorts
+  cancel-in-progress: false
+
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write YouTube credentials
+        if: inputs.preview != true
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN_MYTH || secrets.YT_TOKEN_HINDI }}   # same channel login, either name
+        run: |
+          mkdir -p secrets
+          printf '%s' "$YT_CLIENT_SECRET" > secrets/client_secret.json
+          printf '%s' "$YT_TOKEN" > secrets/token.myth.json
+
+      - name: Make the Short
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}     # story, footage choice, voice (free tier)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_MYTH: ${{ secrets.GROQ_API_KEY_MYTH }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}       # backup writer only
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PYTHONIOENCODING: utf-8
+        run: python -m ytcg --channel india ${{ inputs.preview == true && 'make --preview' || (github.event_name == 'schedule' || inputs.top_up == true) && 'run --top-up' || 'run' }}
+
+      - name: Save insights
+        if: always() && inputs.preview != true
+        run: |
+          git config user.name "ytcg-bot"
+          git config user.email "ytcg-bot@users.noreply.github.com"
+          for f in data/history-india.json data/insights-india.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet || git commit -m "Update Gehra Kissa history and insights [skip ci]"
+          git pull --rebase --autostash || true
+          git push
+
+      - name: Keep the video for 3 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gehra-kissa-${{ github.run_number }}
+          path: |
+            output/*/short.mp4
+            output/*/script.json
+          retention-days: 3
+          if-no-files-found: ignore

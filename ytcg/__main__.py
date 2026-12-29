@@ -23,7 +23,8 @@ def main() -> int:
     parser.add_argument("--channel", default=None, help="channel overlay in channels/<name>.yaml (default: cosmos)")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth")
-    sub.add_parser("make")
+    mk = sub.add_parser("make")
+    mk.add_argument("--preview", action="store_true", help="do not save it in history (true-story channels)")
     sub.add_parser("channel")
     lng = sub.add_parser("long")
     lng.add_argument("--no-upload", action="store_true")
@@ -129,6 +130,7 @@ def main() -> int:
         return None
 
     if args.cmd == "make":
+        cfg["_preview"] = args.preview
         return 0 if make_with_retries() else 1
 
     if args.cmd == "requeue":
@@ -150,6 +152,7 @@ def main() -> int:
         upcoming = [h for h in load_history(cfg)
                     if h.get("kind", "short") == "short" and h.get("video_id") and h.get("publish_at")
                     and datetime.fromisoformat(str(h["publish_at"])) > now]
+        count = max(count, int(cfg["channel"].get("days_ahead", 0)) * cfg["channel"]["shorts_per_day"])
         log(f"Top-up: {len(upcoming)} Short(s) already scheduled ahead, target {count}.")
         count = max(0, count - len(upcoming))
         from .upload import missed_slots

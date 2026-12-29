@@ -33,6 +33,9 @@ def pending_part2(history: list[dict]) -> dict | None:
 
 def make_short(cfg: dict, log=print, script: dict | None = None) -> dict:
     """Make one Short. `script` skips writing (used for the best Critic-rejected script as a last resort)."""
+    if (cfg.get("script") or {}).get("engine") == "truestory":  # India channel: its own writers' room and editor
+        from .truestory import make_story
+        return make_story(cfg, log)
     history = _load_history(cfg)
     v = cfg["video"]
 
