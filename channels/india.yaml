@@ -38,11 +38,9 @@ voice:
   engine: "gemini"             # soft Indian female voice, designed for this channel; owner said go 2026-12-30. One voice only.
   voice: "voice_tdu632wceysh"  # bright, lively (Gemini voice design, original). The softer voice_bw7ij3ywzfwq sounded slow and dull.
   style: >-
-    active, energetic young Indian woman presenting an amazing fact in a popular Hindi infotainment reel. Bright,
-    lively, upbeat and confident, smiling voice, quick and crisp pace, strong punch on the numbers and surprising
-    words, questions asked with real curiosity and answered fast. She is informing people, not telling a story.
-    Clear, professional and natural. Never sad, never emotional, never serious or slow, no dramatic pauses, no
-    whispering, not a bedtime story, not a documentary narrator.
+    young Indian woman, native Hindi speaker, smooth and clear Instagram reels explainer, warm confident tone,
+    relaxed and conversational like talking to a friend, flowing connected sentences, lively medium-fast pace,
+    gentle emphasis on the surprising words, never shouting, never whispering, not a news reader, not an advert
 
 video:
   output_size: [2160, 3840]

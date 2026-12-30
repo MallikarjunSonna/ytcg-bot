@@ -38,6 +38,7 @@ LANGUAGE: lively, clear spoken Hindi in Devanagari, viewer addressed as "आप"
 HOW IT SOUNDS
 - Line 1 is the most surprising fact or number itself, said straight away. No scene-setting, no greeting, no "kya aap jaante hain".
 - Quick question, instant answer: "और टोटल दूरी? साढ़े तेरह हज़ार किलोमीटर!" Two to four of these.
+- Talk TO the viewer ("आप पूछेंगे", "मान लीजिए", "कंपेयर कीजिए"). Never a list of "ये ... करता है, वो ... करता है": at most 2 such lines.
 - One new piece of information in every line, always with the reason or the how. Compare numbers with things people know.
 - Short punchy lines, present tense where possible, "!" on real surprises (3 to 9 in all). No "...", no suspense, no sadness, no moral.
 - At most 4 lines may end in "है" or "हैं": never line after line of "जाता है / होता है".
@@ -46,10 +47,10 @@ HOW IT SOUNDS
 - Every fact must be in the SOURCE. If the source calls it a claim or a legend, say so. Do not invent numbers, dates or details.
 
 EXAMPLE of the standard to reach (do not reuse it):
-ग्यारह दिन, बिना रुके, लगातार उड़ान! नीचे सिर्फ़ समंदर, लैंड करने की कोई जगह नहीं, और टोटल दूरी? साढ़े तेरह हज़ार किलोमीटर! ये कमाल करता है एक छोटा सा पंछी, गॉडविट।
-इसका रूट देखिए, अलास्का से सीधा ऑस्ट्रेलिया के तस्मानिया तक, नॉनस्टॉप! अब सवाल ये है, कि इतना फ़्यूल आता कहाँ से है? जवाब है चर्बी! उड़ने से पहले ये जमकर खाता है, और शरीर को फ़्यूल टैंक बना लेता है। और इसकी सबसे स्मार्ट ट्रिक? ये अपना पाचन तंत्र ही छोटा कर लेता है!
-क्योंकि रास्ते में खाना मिलेगा नहीं, तो एक्स्ट्रा वज़न क्यों उठाना? सीधा फ़ायदा, वज़न कम, उड़ान लंबी! तूफ़ान हो या रात, ये उड़ता रहता है, अब ज़रा कंपेयर कीजिए, दुनिया की सबसे लंबी पैसेंजर फ़्लाइट, क़रीब उन्नीस घंटे की,
-और ये पंछी, दो सौ साठ घंटे से भी ज़्यादा! और हाँ, ये रिकॉर्ड किसी एक्सपर्ट पंछी का नहीं, सिर्फ़ कुछ महीने के एक बच्चे का है! तो अगली बार कोई पंछी दिखे, तो उसे हल्के में मत लीजिएगा!"""
+ग्यारह दिन लगातार उड़ान, एक भी ब्रेक नहीं! और नीचे सिर्फ़ समंदर, लैंडिंग का कोई ऑप्शन ही नहीं, डिस्टेंस? साढ़े तेरह हज़ार किलोमीटर! मिलिए गॉडविट से, साइज़ में छोटा, पर रिकॉर्ड में सबसे आगे।
+अलास्का से सीधा तस्मानिया, नॉनस्टॉप! अब आप पूछेंगे, इतना फ़्यूल आता कहाँ से है? सिंपल, चर्बी से! उड़ने से पहले जमकर खाना, और पूरा शरीर फ़्यूल टैंक। और असली ट्रिक? पाचन तंत्र ही छोटा!
+जैसे आप ट्रिप पर फ़ालतू सामान घर छोड़ देते हैं, बिल्कुल वैसे, वज़न कम, उड़ान लंबी! ना रात का ब्रेक, ना खाने का ब्रेक, अब इसे अपनी फ़्लाइट से कंपेयर कीजिए, दुनिया की सबसे लंबी पैसेंजर फ़्लाइट, क़रीब उन्नीस घंटे,
+और गॉडविट? दो सौ साठ घंटे से भी ज़्यादा! आपको लगेगा, ये तो कोई एक्सपर्ट पंछी होगा, जी नहीं, सिर्फ़ कुछ महीने का बच्चा! तो अगली बार सफ़र लंबा लगे, तो गॉडविट को ज़रूर याद कीजिएगा!"""
 
 SHAPE = """Return JSON:
 {"title": "Hindi/Hinglish title in Devanagari, max 60 characters, curiosity without lying, no emoji, no hashtag",
