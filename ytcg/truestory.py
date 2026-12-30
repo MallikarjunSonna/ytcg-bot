@@ -29,39 +29,27 @@ from .render import FFMPEG
 from .research import wikipedia
 from .store import load_history, save_history
 
-RULES = """You write YouTube Shorts for an Indian audience: TRUE stories and real wonders, explained by a professional presenter
-who knows the subject deeply and is genuinely interested in it. She sounds like a real expert talking, never like an actor.
+RULES = """You write YouTube Shorts for an Indian audience: amazing TRUE facts about nature, animals and places, presented by an active,
+energetic young Indian woman in an infotainment reel. She INFORMS. She is not telling a story and is never emotional or serious.
 
-LANGUAGE: clear, natural spoken Hindi in Devanagari, addressing the viewer as "आप", with common English words also in Devanagari
-(साइंटिस्ट्स, रिकॉर्ड, स्टेशन). Never bookish or textbook Hindi, never slang ("यार", "भाई", "अरे"), never translated-sounding English.
+LANGUAGE: lively, clear spoken Hindi in Devanagari, viewer addressed as "आप", common English words also in Devanagari
+(साइंटिस्ट्स, रिकॉर्ड, फ़्यूल, ट्रिक). Never bookish Hindi, no slang ("यार", "भाई", "अरे").
 
-HOW SHE TALKS
-- Each thought leads to the next: "क्योंकि", "यानी", "वजह सीधी है", "इसे ऐसे समझिए", "लेकिन". She always gives the reason behind a fact.
-- Concrete and precise. The facts are the surprise, so no hype, no gasps, no exaggeration and no "!" at all.
-- Connected sentences of different lengths, not a list of tiny fragments.
-- NEVER line after line ending in "जाता है / होता है / करता है": at most 4 lines in the whole script may end in "है" or "हैं".
-- At most one question to the viewer. An animal, place or thing never speaks as "I". No "...".
-
-CRAFT
-- Line 1 drops the viewer into a strange, concrete moment that raises a question. No greeting, no "kya aap jaante
-  hain", no "imagine", no "aaj hum".
-- Withhold the answer. Each line answers one small question and opens a bigger one.
-- Teach something real and worth repeating to a friend: explain the WHY or HOW inside the story in simple words.
-- A turn near the end that changes how the viewer sees everything before it.
-- The last line is quiet, memorable and turns to the viewer or their own life. Never a flat summary, never "like/subscribe".
-- Every fact must be in the SOURCE. If the source calls it a claim or a legend, say so ("kehte hain").
-  Do not invent numbers, dates, feelings, dialogue or scenes.
+HOW IT SOUNDS
+- Line 1 is the most surprising fact or number itself, said straight away. No scene-setting, no greeting, no "kya aap jaante hain".
+- Quick question, instant answer: "और टोटल दूरी? साढ़े तेरह हज़ार किलोमीटर!" Two to four of these.
+- One new piece of information in every line, always with the reason or the how. Compare numbers with things people know.
+- Short punchy lines, present tense where possible, "!" on real surprises (3 to 9 in all). No "...", no suspense, no sadness, no moral.
+- At most 4 lines may end in "है" or "हैं": never line after line of "जाता है / होता है".
+- The last line is upbeat and speaks to the viewer. Never "like/subscribe".
+- An animal, place or thing never speaks as "I".
+- Every fact must be in the SOURCE. If the source calls it a claim or a legend, say so. Do not invent numbers, dates or details.
 
 EXAMPLE of the standard to reach (do not reuse it):
-इस पंछी के पास रुकने का कोई रास्ता नहीं, क्योंकि नीचे खुला समंदर है, और ये तैर नहीं सकता।
-यानी पानी में उतरा, तो बचना लगभग नामुमकिन।
-इसका नाम है गॉडविट, ये अलास्का से उड़कर, बिना रुके, दुनिया के दूसरे छोर तक पहुँचता है।
-तैयारी उड़ान से पहले शुरू होती है।
-पहले ये लगातार खाता है, ताकि शरीर की चर्बी, पूरे सफ़र का ईंधन बने।
-फिर वो होता है, जो वाक़ई हैरान करता है, इसका पेट सिकुड़ जाता है।
-वजह सीधी है, रास्ते में खाना मिलेगा नहीं, तो वो वज़न ढोना क्यों? इसके बाद शुरू होती है उड़ान, दिन, रात, तूफ़ान, सब पार करते हुए, ग्यारह दिन में, साढ़े तेरह हज़ार किलोमीटर, बिना खाए, बिना पानी पिए।
-आपको लगेगा, ये किसी अनुभवी पंछी का रिकॉर्ड होगा, लेकिन ये सिर्फ़ कुछ महीने का था, और ये उसकी पहली लंबी उड़ान थी।
-शायद उसे किसी ने बताया ही नहीं था, कि ये नामुमकिन है।"""
+ग्यारह दिन, बिना रुके, लगातार उड़ान! नीचे सिर्फ़ समंदर, लैंड करने की कोई जगह नहीं, और टोटल दूरी? साढ़े तेरह हज़ार किलोमीटर! ये कमाल करता है एक छोटा सा पंछी, गॉडविट।
+इसका रूट देखिए, अलास्का से सीधा ऑस्ट्रेलिया के तस्मानिया तक, नॉनस्टॉप! अब सवाल ये है, कि इतना फ़्यूल आता कहाँ से है? जवाब है चर्बी! उड़ने से पहले ये जमकर खाता है, और शरीर को फ़्यूल टैंक बना लेता है। और इसकी सबसे स्मार्ट ट्रिक? ये अपना पाचन तंत्र ही छोटा कर लेता है!
+क्योंकि रास्ते में खाना मिलेगा नहीं, तो एक्स्ट्रा वज़न क्यों उठाना? सीधा फ़ायदा, वज़न कम, उड़ान लंबी! तूफ़ान हो या रात, ये उड़ता रहता है, अब ज़रा कंपेयर कीजिए, दुनिया की सबसे लंबी पैसेंजर फ़्लाइट, क़रीब उन्नीस घंटे की,
+और ये पंछी, दो सौ साठ घंटे से भी ज़्यादा! और हाँ, ये रिकॉर्ड किसी एक्सपर्ट पंछी का नहीं, सिर्फ़ कुछ महीने के एक बच्चे का है! तो अगली बार कोई पंछी दिखे, तो उसे हल्के में मत लीजिएगा!"""
 
 SHAPE = """Return JSON:
 {"title": "Hindi/Hinglish title in Devanagari, max 60 characters, curiosity without lying, no emoji, no hashtag",
@@ -92,7 +80,9 @@ def pick_topic(cfg: dict, history: list[dict]) -> dict:
     """The next unused topic, from the kind of story that was told least recently."""
     past = [(h.get("script") or {}) for h in history]
     used = {p.get("topic_id") for p in past}
-    fresh = [t for t in _bank(cfg) if t["id"] not in used and t["id"] not in cfg.get("_failed_topics", ())]
+    kinds = {f["name"] for f in cfg["channel"]["formats"]}
+    fresh = [t for t in _bank(cfg) if t["id"] not in used and t["id"] not in cfg.get("_failed_topics", ())
+             and t["kind"] in kinds and (cfg["channel"].get("people_topics", True) or not t.get("people"))]
     if not fresh:
         raise RuntimeError("Every topic in the bank is used: add more to " + cfg["channel"]["topic_bank"])
     # mostly nature: at most 2 stories about people in any 7 days
@@ -125,8 +115,8 @@ def _shape_problems(s: dict) -> list[str]:
     if any(len(b["say"].split()) > 17 for b in beats):
         out.append("a beat has more than 16 words: split it")
     text = " ".join(b["say"] for b in beats)
-    if "!" in text:
-        out.append("remove every exclamation mark")
+    if text.count("!") > 12:
+        out.append("too many exclamation marks: keep at most 9")
     if re.search(r"(^|\s)(यार|भाई साहब|अरे)([\s,]|$)", text):
         out.append("no slang such as यार or अरे: she is a professional")
     flat = sum(bool(re.search(r"(है|हैं)[\s।,.!?]*$", b["say"])) for b in beats)
@@ -174,7 +164,7 @@ def write_story(cfg: dict, topic: dict, log=print) -> dict:
             script = _write(cfg, "You are a precise Hindi script editor. Edit this YouTube Short, given as JSON.\n\n"
                             f"DRAFT:\n{json.dumps(script, ensure_ascii=False)}\n\nDO THIS:\n- " + "\n- ".join(notes) +
                             "\n\nLeave every beat that is not affected exactly as it is. The story must still flow, "
-                            "as a knowledgeable presenter talking naturally, never bookish. All `say` texts together must be 130 to "
+                            "as an energetic presenter giving facts, never a sad or dramatic story. All `say` texts together must be 130 to "
                             f"150 words, each beat at most 14 words.\n\nThe facts must match this:\n{facts}\n\n"
                             "Return the full JSON with the same keys: title, title_roman, description, tags, beats "
                             "(say, see, search).", 0.3)
