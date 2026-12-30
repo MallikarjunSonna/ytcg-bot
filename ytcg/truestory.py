@@ -29,21 +29,18 @@ from .render import FFMPEG
 from .research import wikipedia
 from .store import load_history, save_history
 
-RULES = """You write YouTube Shorts for an Indian audience: TRUE stories and real wonders, told the way a popular young Indian
-woman YouTuber tells a friend something crazy she just found out. It must sound TALKED, never read out.
+RULES = """You write YouTube Shorts for an Indian audience: TRUE stories and real wonders, explained by a professional presenter
+who knows the subject deeply and is genuinely interested in it. She sounds like a real expert talking, never like an actor.
 
-LANGUAGE: everyday spoken Hindi in Devanagari, with common English words also in Devanagari (साइंटिस्ट्स, प्लान, स्टेशन). Never
-bookish Hindi, never translated-sounding English, never a documentary or textbook.
+LANGUAGE: clear, natural spoken Hindi in Devanagari, addressing the viewer as "आप", with common English words also in Devanagari
+(साइंटिस्ट्स, रिकॉर्ड, स्टेशन). Never bookish or textbook Hindi, never slang ("यार", "भाई", "अरे"), never translated-sounding English.
 
-HOW REAL PEOPLE TALK
-- Sentences run into each other with commas; few full stops. Some lines are only half a sentence.
-- Reactions and asides: "यार", "ये सुनो", "हाँ सच में", "मतलब सोचो", "पता है क्यों?", "अरे". Use each at most twice, never in every line.
-- Ask the viewer a quick question and answer it yourself.
-- NEVER line after line ending in "जाता है / होता है / करता है": at most 3 lines in the whole script may end in "है" or "हैं".
-  Drop the verb, use the past tense, or turn it into a question.
-- "!" only for real surprise, at most 7. No "...".
-- The narrator may react ("मुझे तो यक़ीन नहीं हुआ"), but an animal, place or thing never speaks as "I".
-- Match the mood: playful for a funny fact, simple and tender for a loss. No jokes about death.
+HOW SHE TALKS
+- Each thought leads to the next: "क्योंकि", "यानी", "वजह सीधी है", "इसे ऐसे समझिए", "लेकिन". She always gives the reason behind a fact.
+- Concrete and precise. The facts are the surprise, so no hype, no gasps, no exaggeration and no "!" at all.
+- Connected sentences of different lengths, not a list of tiny fragments.
+- NEVER line after line ending in "जाता है / होता है / करता है": at most 4 lines in the whole script may end in "है" or "हैं".
+- At most one question to the viewer. An animal, place or thing never speaks as "I". No "...".
 
 CRAFT
 - Line 1 drops the viewer into a strange, concrete moment that raises a question. No greeting, no "kya aap jaante
@@ -56,11 +53,15 @@ CRAFT
   Do not invent numbers, dates, feelings, dialogue or scenes.
 
 EXAMPLE of the standard to reach (do not reuse it):
-यार इस पंछी की हिम्मत देखो, नीचे पूरा समंदर और इसे तैरना तक नहीं आता, मतलब एक बार गिरा तो खेल ख़त्म! नाम है गॉडविट, और इसका प्लान सुनो,
-अलास्का से उड़ना और बिना रुके सीधा दुनिया के दूसरे कोने में लैंड करना। तो तैयारी कैसे की? पहले तो इतना खाया, इतना खाया कि बॉडी में बस चर्बी ही चर्बी,
-और फिर, ये सुनो, इसने अपना पेट ही सिकोड़ लिया! हाँ सच में, अरे जब रास्ते में खाना मिलना ही नहीं तो एक्स्ट्रा वज़न कौन उठाए? बस फिर भर ली उड़ान,
-पूरे ग्यारह दिन, साढ़े तेरह हज़ार किलोमीटर, बिना खाए बिना पिए! और तुम सोच रहे होगे कोई एक्सपर्ट पंछी होगा, नहीं यार, कुछ महीने का बच्चा था,
-और वो भी पहली उड़ान! पता है मुझे क्या लगता है, उसे किसी ने बताया ही नहीं कि ये नामुमकिन है।"""
+इस पंछी के पास रुकने का कोई रास्ता नहीं, क्योंकि नीचे खुला समंदर है, और ये तैर नहीं सकता।
+यानी पानी में उतरा, तो बचना लगभग नामुमकिन।
+इसका नाम है गॉडविट, ये अलास्का से उड़कर, बिना रुके, दुनिया के दूसरे छोर तक पहुँचता है।
+तैयारी उड़ान से पहले शुरू होती है।
+पहले ये लगातार खाता है, ताकि शरीर की चर्बी, पूरे सफ़र का ईंधन बने।
+फिर वो होता है, जो वाक़ई हैरान करता है, इसका पेट सिकुड़ जाता है।
+वजह सीधी है, रास्ते में खाना मिलेगा नहीं, तो वो वज़न ढोना क्यों? इसके बाद शुरू होती है उड़ान, दिन, रात, तूफ़ान, सब पार करते हुए, ग्यारह दिन में, साढ़े तेरह हज़ार किलोमीटर, बिना खाए, बिना पानी पिए।
+आपको लगेगा, ये किसी अनुभवी पंछी का रिकॉर्ड होगा, लेकिन ये सिर्फ़ कुछ महीने का था, और ये उसकी पहली लंबी उड़ान थी।
+शायद उसे किसी ने बताया ही नहीं था, कि ये नामुमकिन है।"""
 
 SHAPE = """Return JSON:
 {"title": "Hindi/Hinglish title in Devanagari, max 60 characters, curiosity without lying, no emoji, no hashtag",
@@ -124,11 +125,13 @@ def _shape_problems(s: dict) -> list[str]:
     if any(len(b["say"].split()) > 17 for b in beats):
         out.append("a beat has more than 16 words: split it")
     text = " ".join(b["say"] for b in beats)
-    if text.count("!") > 9:
-        out.append("too many exclamation marks: keep at most 7")
+    if "!" in text:
+        out.append("remove every exclamation mark")
+    if re.search(r"(^|\s)(यार|भाई साहब|अरे)([\s,]|$)", text):
+        out.append("no slang such as यार or अरे: she is a professional")
     flat = sum(bool(re.search(r"(है|हैं)[\s।,.!?]*$", b["say"])) for b in beats)
     if flat > 5:  # line after line of "जाता है, होता है" sounds read out by a robot
-        out.append(f"{flat} beats end in है/हैं: reword until at most 3 do")
+        out.append(f"{flat} beats end in है/हैं: reword until at most 4 do")
     if not s.get("title") or len(s["title"]) > 75:
         out.append("title missing or longer than 60 characters")
     return out
@@ -171,7 +174,7 @@ def write_story(cfg: dict, topic: dict, log=print) -> dict:
             script = _write(cfg, "You are a precise Hindi script editor. Edit this YouTube Short, given as JSON.\n\n"
                             f"DRAFT:\n{json.dumps(script, ensure_ascii=False)}\n\nDO THIS:\n- " + "\n- ".join(notes) +
                             "\n\nLeave every beat that is not affected exactly as it is. The story must still flow, "
-                            "as natural talk to a friend, never bookish. All `say` texts together must be 130 to "
+                            "as a knowledgeable presenter talking naturally, never bookish. All `say` texts together must be 130 to "
                             f"150 words, each beat at most 14 words.\n\nThe facts must match this:\n{facts}\n\n"
                             "Return the full JSON with the same keys: title, title_roman, description, tags, beats "
                             "(say, see, search).", 0.3)

@@ -38,11 +38,10 @@ voice:
   engine: "gemini"             # soft Indian female voice, designed for this channel; owner said go 2026-12-30. One voice only.
   voice: "voice_bw7ij3ywzfwq"  # made with Gemini voice design (original, not a copy of anyone); lives in the GEMINI_API_KEY project
   style: >-
-    popular young Indian woman YouTuber talking to her camera, totally unscripted, telling a friend a crazy true story, sentences
-    flowing into each other. Soft, smooth, warm voice, low-medium in pitch, never shrill. Real conversation: rushes through easy
-    words, takes a small breath mid-thought, half laughs in disbelief at the funny parts, turns quiet and tender at the sad parts,
-    teases before the reveal, leans in and gets quieter on the last line. Every sentence has a different melody and speed.
-    Never sounds like reading, never a narrator, never an advert.
+    professional Indian woman presenter who knows this subject deeply and is explaining it to one intelligent viewer. Genuine and
+    believable, calm confidence, soft smooth warm voice, low-medium pitch. Natural conversational Hindi at a confident, fairly
+    brisk pace with no long gaps: connected phrases, a clear light stress on the key fact, short breaths where the thought ends. Interest is real but
+    restrained. Not acting, not excited, no giggling, no whispering, no drama, no sing-song, not reading from a page, not an advert.
 
 video:
   output_size: [2160, 3840]
