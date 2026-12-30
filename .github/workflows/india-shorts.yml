@@ -52,6 +52,21 @@ jobs:
           printf '%s' "$YT_CLIENT_SECRET" > secrets/client_secret.json
           printf '%s' "$YT_TOKEN" > secrets/token.myth.json
 
+      - name: Check that the narrator's voice exists for this key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import requests
+          from ytcg import gemini
+          from ytcg.config import load_config
+          voice = load_config(channel="india")["voice"]["voice"]
+          r = requests.get(gemini.BASE + "voices/" + voice, headers={"x-goog-api-key": gemini._key()}, timeout=60)
+          print(voice, "HTTP", r.status_code)
+          if r.status_code in (403, 404):
+              raise SystemExit("This GEMINI_API_KEY cannot use the narrator's voice")
+          PY
+
       - name: Make the Short
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}     # story, footage choice, voice (free tier)
