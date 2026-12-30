@@ -110,7 +110,8 @@ def speak(text: str, voice: str, style: str) -> tuple[np.ndarray, int]:
             "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voice}]}}
     errors = []
     for round_ in range(len(PAUSES)):
-        for model in VOICES:
+        # the full model sounds the most human: the lighter one only steps in when it stays unavailable
+        for model in VOICES[:1] if round_ < 3 else VOICES:
             try:
                 reply = _post("interactions", {"model": model, **body}, 150)
                 audio = [c for s in reply["steps"] if s.get("type") == "model_output" for c in s["content"]

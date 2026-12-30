@@ -29,31 +29,38 @@ from .render import FFMPEG
 from .research import wikipedia
 from .store import load_history, save_history
 
-RULES = """You write YouTube Shorts for an Indian audience: TRUE stories and real wonders told like a premium thriller film.
-The narrator is a calm, deep, intimate Hindi storyteller. Third person only: he tells ABOUT the subject.
+RULES = """You write YouTube Shorts for an Indian audience: TRUE stories and real wonders, told the way a popular young Indian
+woman YouTuber tells a friend something crazy she just found out. It must sound TALKED, never read out.
 
-LANGUAGE: natural spoken Hindi in Devanagari, the way an educated Indian friend talks. A few everyday English words
-stay in English letters (scientists, lab, mask, plane). Never bookish Hindi, never translated-sounding English.
+LANGUAGE: everyday spoken Hindi in Devanagari, with common English words also in Devanagari (साइंटिस्ट्स, प्लान, स्टेशन). Never
+bookish Hindi, never translated-sounding English, never a documentary or textbook.
+
+HOW REAL PEOPLE TALK
+- Sentences run into each other with commas; few full stops. Some lines are only half a sentence.
+- Reactions and asides: "यार", "ये सुनो", "हाँ सच में", "मतलब सोचो", "पता है क्यों?", "अरे". Use each at most twice, never in every line.
+- Ask the viewer a quick question and answer it yourself.
+- NEVER line after line ending in "जाता है / होता है / करता है": at most 3 lines in the whole script may end in "है" or "हैं".
+  Drop the verb, use the past tense, or turn it into a question.
+- "!" only for real surprise, at most 7. No "...".
+- The narrator may react ("मुझे तो यक़ीन नहीं हुआ"), but an animal, place or thing never speaks as "I".
+- Match the mood: playful for a funny fact, simple and tender for a loss. No jokes about death.
 
 CRAFT
 - Line 1 drops the viewer into a strange, concrete moment that raises a question. No greeting, no "kya aap jaante
-  hain", no "ruko", no "imagine", no "aaj hum".
+  hain", no "imagine", no "aaj hum".
 - Withhold the answer. Each line answers one small question and opens a bigger one.
-- One human feeling runs through it (fear, loyalty, loss, wonder, justice).
 - Teach something real and worth repeating to a friend: explain the WHY or HOW inside the story in simple words.
 - A turn near the end that changes how the viewer sees everything before it.
-- The last line is quiet, memorable and turns to the viewer or their own life. Never a flat summary, never
-  "...ke paas hai", never "like/subscribe".
-- Short sentences. Use "..." for a held breath, at most 7 times. No shouting, no "!" at all.
+- The last line is quiet, memorable and turns to the viewer or their own life. Never a flat summary, never "like/subscribe".
 - Every fact must be in the SOURCE. If the source calls it a claim or a legend, say so ("kehte hain").
   Do not invent numbers, dates, feelings, dialogue or scenes.
 
 EXAMPLE of the standard to reach (do not reuse it):
-मध्य प्रदेश का एक आदमी... तीन साल तक, घर से डंडा लेकर निकलता रहा। किसी इंसान के डर से नहीं... कौवों के डर से। एक दिन उसने, जाल में
-फँसे कौवे के बच्चे को बचाना चाहा। लेकिन बच्चे ने, उसी के हाथों में दम तोड़ दिया। उसका कहना है, कौवों ने उसे ही क़ातिल समझ लिया।
-पर क्या कौवे, सच में चेहरा याद रखते हैं? Scientists ने एक mask पहनकर, कुछ कौवे पकड़े... और छोड़ दिए। सालों बाद, वही mask दोबारा दिखा।
-कौवे चीख़ पड़े। और उनमें वो कौवे भी थे... जो उस दिन, पैदा भी नहीं हुए थे। तो अगली बार, छत पर बैठा कौवा आपको घूरे...
-तो याद रखिएगा। शायद वो आपको, पहले से जानता है।"""
+यार इस पंछी की हिम्मत देखो, नीचे पूरा समंदर और इसे तैरना तक नहीं आता, मतलब एक बार गिरा तो खेल ख़त्म! नाम है गॉडविट, और इसका प्लान सुनो,
+अलास्का से उड़ना और बिना रुके सीधा दुनिया के दूसरे कोने में लैंड करना। तो तैयारी कैसे की? पहले तो इतना खाया, इतना खाया कि बॉडी में बस चर्बी ही चर्बी,
+और फिर, ये सुनो, इसने अपना पेट ही सिकोड़ लिया! हाँ सच में, अरे जब रास्ते में खाना मिलना ही नहीं तो एक्स्ट्रा वज़न कौन उठाए? बस फिर भर ली उड़ान,
+पूरे ग्यारह दिन, साढ़े तेरह हज़ार किलोमीटर, बिना खाए बिना पिए! और तुम सोच रहे होगे कोई एक्सपर्ट पंछी होगा, नहीं यार, कुछ महीने का बच्चा था,
+और वो भी पहली उड़ान! पता है मुझे क्या लगता है, उसे किसी ने बताया ही नहीं कि ये नामुमकिन है।"""
 
 SHAPE = """Return JSON:
 {"title": "Hindi/Hinglish title in Devanagari, max 60 characters, curiosity without lying, no emoji, no hashtag",
@@ -63,9 +70,8 @@ SHAPE = """Return JSON:
  "beats": [{"say": "the exact Hindi words spoken during this shot",
             "see": "what the viewer sees, in English: one simple, real, filmable subject",
             "search": ["3 stock-footage searches of 1-3 common English words, most exact first"]}]}
-BEATS: 15 to 20 beats, 4 to 8 words each; together they are the whole script: 90 to 110 words in
-all, never more: about 16 beats of 6 words (it is spoken slowly; leave out side facts and keep the one thread that grips). Split at
-natural pauses. Footage is real stock video: ask for things that are commonly filmed (animals, sea, sky, forest,
+BEATS: 15 to 18 beats, 4 to 14 words each; together they are the whole script: 130 to 150 words in
+all, never more (leave out side facts and keep the one thread that grips). Split at natural pauses. Footage is real stock video: ask for things that are commonly filmed (animals, sea, sky, forest,
 city, hands, silhouettes, old streets, machines), never a named person, a logo, or an event nobody filmed. When the
 exact thing is unlikely to exist, choose a strong image with the same mood. Vary scale: wide, close, detail. The
 first beat's picture must stop a scrolling thumb."""
@@ -110,18 +116,19 @@ def _shape_problems(s: dict) -> list[str]:
     if not all(isinstance(b, dict) and b.get("say") and b.get("see") and b.get("search") for b in beats):
         return ["every beat needs say, see and search"]
     n = _words(s)
-    if not 85 <= n <= 130:
-        out.append(f"the script has {n} words; it must have 90 to 110: " +
-                   (f"cut at least {n - 112} words, drop whole side facts" if n > 130 else "add what makes it grip"))
+    if not 120 <= n <= 160:
+        out.append(f"the script has {n} words; it must have 130 to 150: " +
+                   (f"cut at least {n - 148} words, drop whole side facts" if n > 160 else "add what makes it grip"))
     if not 13 <= len(beats) <= 22:
-        out.append(f"{len(beats)} beats; there must be 15 to 20")
-    if any(len(b["say"].split()) > 13 for b in beats):
-        out.append("a beat has more than 12 words: split it")
+        out.append(f"{len(beats)} beats; there must be 15 to 18")
+    if any(len(b["say"].split()) > 17 for b in beats):
+        out.append("a beat has more than 16 words: split it")
     text = " ".join(b["say"] for b in beats)
-    if "!" in text:
-        out.append("remove every exclamation mark")
-    if re.search(r"(^|\s)(मैं|मेरा|मेरी|मेरे|मुझे)(\s|$)", text):
-        out.append("the narrator must never speak as 'I'")
+    if text.count("!") > 9:
+        out.append("too many exclamation marks: keep at most 7")
+    flat = sum(bool(re.search(r"(है|हैं)[\s।,.!?]*$", b["say"])) for b in beats)
+    if flat > 5:  # line after line of "जाता है, होता है" sounds read out by a robot
+        out.append(f"{flat} beats end in है/हैं: reword until at most 3 do")
     if not s.get("title") or len(s["title"]) > 75:
         out.append("title missing or longer than 60 characters")
     return out
@@ -164,8 +171,8 @@ def write_story(cfg: dict, topic: dict, log=print) -> dict:
             script = _write(cfg, "You are a precise Hindi script editor. Edit this YouTube Short, given as JSON.\n\n"
                             f"DRAFT:\n{json.dumps(script, ensure_ascii=False)}\n\nDO THIS:\n- " + "\n- ".join(notes) +
                             "\n\nLeave every beat that is not affected exactly as it is. The story must still flow, "
-                            "in natural spoken Hindi, no '!', third person. All `say` texts together must be 90 to "
-                            f"115 words, each beat at most 10 words.\n\nThe facts must match this:\n{facts}\n\n"
+                            "as natural talk to a friend, never bookish. All `say` texts together must be 130 to "
+                            f"150 words, each beat at most 14 words.\n\nThe facts must match this:\n{facts}\n\n"
                             "Return the full JSON with the same keys: title, title_roman, description, tags, beats "
                             "(say, see, search).", 0.3)
         notes = _shape_problems(script)
